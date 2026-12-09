@@ -25,3 +25,5 @@ better on the surface.
 on a touch screen, and the separator insets to the label. On its own, give it
 a `label`; `sub` adds one line saying what ticking it means. `disabled` fades
 it to 50%.
+
+Under `data-density="comfortable"` (see `guidelines/density.md`) it is drawn larger, with its 44px tap area for any pointer, not only a touch one.

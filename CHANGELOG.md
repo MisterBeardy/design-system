@@ -11,6 +11,38 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Upgrading
+
+- **An app that imports the token files one by one, or vendors them, adds
+  `tokens/density.css`** if it wants the new density (below). Without the
+  file nothing changes: every component falls back to the size it has always
+  had. `styles.css` imports it already.
+- **Don't define these variables in an app's own CSS:** `--row-pad-y`,
+  `--button-pad`, `--button-pad-sm`, `--control-pad`, `--segment-pad`,
+  `--segment-pad-sm`, `--chip-pad`, `--switch-width`, `--switch-height` and
+  `--checkbox-size`. The components now read them (that is how the density
+  reaches them), so an app that happens to use one of the names resizes the
+  system's controls. None of the portfolio's apps does today.
+- **`GlyphTile` now carries the classes `ds-glyph` and `ds-glyph-auto`**
+  beside any `className` the app passes. Nothing is styled from them at the
+  default density.
+
+### Added
+
+- **A second density, `data-density="comfortable"`**, for a screen that is
+  touched or read from further away: a workbench tablet, a kiosk, a wall
+  dashboard. Set it on `<html>`, or on one page's wrapper. Every small type
+  role goes up about two pixels (row labels 13 to 15px, section heads 10 to
+  12px, text fields 14 to 16px, nothing under 11px), rows, glyph tiles and
+  the chrome grow with it, and `Button`, `Input`, `Select`, `Segmented` and a
+  one-line `Row` are drawn at 44px or more for any pointer; `Switch`, `Checkbox`,
+  `Swatches` and `SideNav`'s rail grow too. It is an attribute and variables
+  (`tokens/density.css`), with no prop, so a Jinja or static page gets it the
+  same way. Use it in place of redefining `--type-*` in an app's stylesheet.
+  `guidelines/density.md` has every value and where it stops.
+- Guideline placeholders `{{comfortable:…}}`, `{{comfortable-px:…}}` and
+  `{{comfortable-spec:…}}`, which state a token's value at that density.
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

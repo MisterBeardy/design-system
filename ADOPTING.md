@@ -108,6 +108,7 @@ import every other file yourself — everything except `fonts.css`:
 @import "@misterbeardy/design-system/tokens/spacing.css";
 @import "@misterbeardy/design-system/tokens/motion.css";
 @import "@misterbeardy/design-system/tokens/materials.css";
+@import "@misterbeardy/design-system/tokens/density.css";
 @import "@misterbeardy/design-system/core.css";   /* ← easy to forget */
 ```
 
@@ -143,6 +144,13 @@ declared on a descendant, and every descendant then inherits the broken value.
   the same classes and tokens.
 - This is the one sanctioned copy. Recording the version is what makes it
   refreshable instead of drift.
+
+**A screen that is touched, or read from a distance** (a workbench tablet, a
+kiosk, a wall dashboard): set `data-density="comfortable"` on `<html>`, or on
+that page's wrapper, instead of redefining `--type-*` in the app. It raises the
+small type and draws controls at 44px; `guidelines/density.md` lists what
+changes. If you import the token files one by one, or vendor them, add
+`tokens/density.css` after the others.
 
 ## 3. Accent override
 

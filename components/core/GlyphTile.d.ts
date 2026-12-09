@@ -19,7 +19,8 @@ export interface GlyphTileProps extends HTMLAttributes<HTMLSpanElement> {
    *  Overrides `data` and `tone`. Isn't themed, and its glyph stays white, so
    *  prefer `data` unless the colour itself is the information. */
   color?: string;
-  /** Defaults to `--glyph-size` (23px). A `Row` leading with this tile moves
+  /** Defaults to `--glyph-size` (23px; 28px under `data-density="comfortable"`,
+   * where the glyph inside grows with it. A tile given `size` keeps its glyph). A `Row` leading with this tile moves
    *  its separator inset to match. */
   size?: number;
   /** An SVG icon. Not an emoji — the system bans emoji in UI chrome. */

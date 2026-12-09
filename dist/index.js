@@ -12,8 +12,8 @@ var VARIANTS = {
   ghost: { background: "transparent", color: "var(--text-muted)", borderColor: "transparent" }
 };
 var SIZES = {
-  sm: { font: "var(--type-button-sm)", padding: "7px 13px" },
-  md: { font: "var(--type-button)", padding: "10px 19px" }
+  sm: { font: "var(--type-button-sm)", padding: "var(--button-pad-sm, 7px 13px)" },
+  md: { font: "var(--type-button)", padding: "var(--button-pad, 10px 19px)" }
 };
 function Button({ variant = "primary", size = "md", disabled = false, className, children, style, ...props }) {
   return /* @__PURE__ */ jsx(
@@ -78,7 +78,7 @@ function Chip({ tone = "neutral", mono = true, children, style, ...props }) {
         font: mono ? "var(--type-chip)" : "var(--type-chip-display)",
         letterSpacing: mono ? "var(--tracking-caps)" : "normal",
         borderRadius: "var(--radius-pill)",
-        padding: "5px 12px",
+        padding: "var(--chip-pad, 5px 12px)",
         ...tones[tone],
         ...style
       },
@@ -120,7 +120,8 @@ function controlStyle({ bare, invalid, disabled }) {
     // by weight as well as colour.
     boxShadow: invalid ? "inset 0 0 0 1px var(--danger)" : void 0,
     borderRadius: "var(--radius-md)",
-    padding: "12px 14px"
+    // tokens/density.css sets this; the fallback is the default size.
+    padding: "var(--control-pad, 12px 14px)"
   };
 }
 var isInvalid = (v) => v === true || v === "true";
@@ -227,7 +228,7 @@ var TONE_ON = {
   info: "var(--on-info)",
   neutral: "var(--on-neutral)"
 };
-function GlyphTile({ tone = "neutral", color, data, size, children, style, ...props }) {
+function GlyphTile({ tone = "neutral", color, data, size, children, className, style, ...props }) {
   const background = color ?? (data ? `var(--data-${data})` : TONE_BG[tone]);
   const glyph = color ? "#fff" : data ? "var(--on-data)" : TONE_ON[tone];
   return /* @__PURE__ */ jsx7(
@@ -235,6 +236,7 @@ function GlyphTile({ tone = "neutral", color, data, size, children, style, ...pr
     {
       "aria-hidden": true,
       ...props,
+      className: cx("ds-glyph", size == null && "ds-glyph-auto", className),
       style: {
         display: "inline-flex",
         flexShrink: 0,
@@ -405,8 +407,8 @@ function Row({
 // components/core/Segmented.jsx
 import { jsx as jsx10, jsxs as jsxs4 } from "react/jsx-runtime";
 var SIZES2 = {
-  sm: { padding: "4px 8px", font: "var(--type-segment-sm)" },
-  md: { padding: "6px 12px", font: "var(--type-segment)" }
+  sm: { padding: "var(--segment-pad-sm, 4px 8px)", font: "var(--type-segment-sm)" },
+  md: { padding: "var(--segment-pad, 6px 12px)", font: "var(--type-segment)" }
 };
 var truncate2 = { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 function Segmented({ options, value, onChange, label, size = "md", className, style, ...props }) {
@@ -496,8 +498,11 @@ function Switch({ checked, onChange, disabled = false, label, className, style, 
             className: "ds-switch-track",
             style: {
               display: "block",
-              width: 37,
-              height: 22,
+              // tokens/density.css sets the two sizes; the fallbacks are the
+              // default 37 by 22. The knob is 4px shorter than the track and
+              // travels the difference between the two.
+              width: "var(--switch-width, 37px)",
+              height: "var(--switch-height, 22px)",
               borderRadius: "var(--radius-pill)",
               background: checked ? "var(--success)" : "var(--border)"
             }
@@ -511,14 +516,14 @@ function Switch({ checked, onChange, disabled = false, label, className, style, 
             style: {
               position: "absolute",
               left: 2,
-              width: 18,
-              height: 18,
+              width: "calc(var(--switch-height, 22px) - 4px)",
+              height: "calc(var(--switch-height, 22px) - 4px)",
               borderRadius: "var(--radius-pill)",
               // On, the knob sits on --success and takes its on-colour, dark in the
               // dark theme. Off, it stays white against the neutral track.
               background: checked ? "var(--on-success)" : "#fff",
               pointerEvents: "none",
-              transform: checked ? "translateX(15px)" : "translateX(0)",
+              transform: checked ? "translateX(calc(var(--switch-width, 37px) - var(--switch-height, 22px)))" : "translateX(0)",
               boxShadow: "0 1px 3px rgb(0 0 0 / 0.3)"
             }
           }
@@ -847,6 +852,11 @@ function Popover({
   const [edge, setEdge] = useState3(align);
   const beside = anchor != null;
   const [pos, setPos] = useState3(null);
+  const [density, setDensity] = useState3(void 0);
+  useLayoutEffect(() => {
+    if (!open || !beside) return;
+    setDensity(wrap.current?.closest("[data-density]")?.getAttribute("data-density") ?? void 0);
+  }, [open, beside]);
   const replace = useRef3(null);
   const lastWidth = useRef3(null);
   const anchorNow = useRef3(anchor);
@@ -1067,6 +1077,7 @@ function Popover({
       tabIndex: -1,
       ref: panel,
       "data-ds-side": beside && !sheet ? pos?.side : void 0,
+      "data-density": beside ? density : void 0,
       ...props,
       className: cx("ds-popover", className),
       style: {
@@ -1296,8 +1307,8 @@ function Checkbox({ checked, onChange, label, sub, disabled = false, row = false
         cursor: disabled ? "default" : "pointer",
         opacity: disabled && !row ? 0.5 : void 0,
         // In a row the box stands where a GlyphTile would, so the separator
-        // insets to the label's edge past a 20px box instead of a 23px tile.
-        ...row ? { "--row-inset": "calc(var(--row-pad-x) + 20px + var(--row-gap))" } : null,
+        // insets to the label's edge past the box instead of a glyph tile.
+        ...row ? { "--row-inset": "calc(var(--row-pad-x) + var(--checkbox-size, 20px) + var(--row-gap))" } : null,
         ...style
       },
       children: [
@@ -1323,8 +1334,8 @@ function Checkbox({ checked, onChange, label, sub, disabled = false, row = false
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              width: 20,
-              height: 20,
+              width: "var(--checkbox-size, 20px)",
+              height: "var(--checkbox-size, 20px)",
               borderRadius: "var(--radius-sm)",
               // Ticking is an interactive choice, so it spends the accent.
               ...checked ? { background: "var(--accent)", border: "1px solid transparent", color: "var(--on-accent)" } : { background: "var(--surface)", border: "1.5px solid var(--text-muted)", color: "transparent" }
@@ -1564,7 +1575,7 @@ function Skeleton({ variant = "rows", count = 3, label = "Loading", className, s
           i
         )) : items.map((i) => (
           // The Row's own class: same padding, gap and inset separators.
-          /* @__PURE__ */ jsxs14("div", { "aria-hidden": "true", className: "ds-row", "data-glyph": "true", style: { minHeight: 44 }, children: [
+          /* @__PURE__ */ jsxs14("div", { "aria-hidden": "true", className: "ds-row", "data-glyph": "true", style: { minHeight: "calc(var(--row-pad-y, 10px) * 2 + 24px)" }, children: [
             /* @__PURE__ */ jsx22(Bar, { width: "var(--glyph-size)", height: "var(--glyph-size)", radius: "var(--radius-sm)" }),
             /* @__PURE__ */ jsxs14("span", { style: { flex: 1, display: "flex", flexDirection: "column", gap: 5 }, children: [
               /* @__PURE__ */ jsx22(Bar, { width: LABEL_WIDTHS[i % LABEL_WIDTHS.length], height: 10 }),

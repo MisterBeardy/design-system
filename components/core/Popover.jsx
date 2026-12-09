@@ -56,6 +56,14 @@ export function Popover({
   // the panel is never remounted (which would drop focus).
   const beside = anchor != null;
   const [pos, setPos] = useState(null);
+  // `beside` is drawn in document.body, outside any subtree that set
+  // data-density, so the box carries the attribute across itself. Read where
+  // the trigger sits each time it opens, before the box is painted.
+  const [density, setDensity] = useState(undefined);
+  useLayoutEffect(() => {
+    if (!open || !beside) return;
+    setDensity(wrap.current?.closest("[data-density]")?.getAttribute("data-density") ?? undefined);
+  }, [open, beside]);
   const replace = useRef(null);
   const lastWidth = useRef(null);
   // Read through a ref so an inline `anchor={() => ...}` doesn't re-run the effect.
@@ -301,6 +309,7 @@ export function Popover({
       tabIndex={-1}
       ref={panel}
       data-ds-side={beside && !sheet ? pos?.side : undefined}
+      data-density={beside ? density : undefined}
       {...props}
       className={cx("ds-popover", className)}
       style={{

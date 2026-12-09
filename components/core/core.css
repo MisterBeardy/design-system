@@ -500,19 +500,243 @@
 
 /* --- SideNav --------------------------------------------------------- */
 
+/* The rail's whole layout is here, not inline in SideNav.jsx, so a page with
+   no React can write the same markup (SideNav.prompt.md has it) and get the
+   same rail. Item rules double the class: the button reset at the top of
+   this file out-ranks a single class, and an app's `a:hover` or
+   `button:hover` must not restyle an item. */
 .ds-sidenav-rail {
   --sidenav-item-height: 34px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
 }
 
-.ds-sidenav-item {
+/* Rail and page side by side. SideNav sets data-layout itself; the phone
+   list uses the same wrapper without it. */
+.ds-sidenav-layout[data-layout="rail"] {
+  display: grid;
+  grid-template-columns: var(--sidenav-width, minmax(160px, 220px)) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.ds-sidenav-layout[data-layout="rail"][data-collapsed="true"] {
+  grid-template-columns: var(--sidenav-width-collapsed, 52px) minmax(0, 1fr);
+}
+
+/* Beside a page the rail stays in view, and scrolls inside itself when it
+   is taller than the window, so its last items and its footer can be reached. */
+.ds-sidenav-layout[data-layout="rail"] > .ds-sidenav-rail {
+  position: sticky;
+  top: var(--space-4);
+  align-self: start;
+  max-height: calc(100dvh - var(--space-4) * 2);
+}
+
+.ds-sidenav-content {
+  min-width: 0;
+}
+
+.ds-sidenav-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ds-sidenav-header {
+  flex-shrink: 0;
+  padding-bottom: var(--space-3);
+}
+
+/* Pinned to the bottom of a rail that is given a height. */
+.ds-sidenav-footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.ds-sidenav-group + .ds-sidenav-group {
+  margin-top: var(--space-3);
+}
+
+.ds-sidenav-group[data-divider="true"] {
+  padding-top: var(--space-3);
+  border-top: var(--hairline) solid var(--border);
+}
+
+.ds-sidenav-heading {
+  padding: 2px 10px 6px;
+  font: var(--type-section);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* An app's `nav ul { padding-left }` or `li + li { margin-top }` stops here. */
+.ds-sidenav-items.ds-sidenav-items,
+.ds-sidenav-items.ds-sidenav-items > li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-sidenav-items.ds-sidenav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ds-sidenav-items.ds-sidenav-sub {
+  margin-top: 2px;
+}
+
+/* Plain HTML closes a section by setting `hidden` on its list, which the
+   display rule above would otherwise undo. */
+.ds-sidenav-items.ds-sidenav-items[hidden] {
+  display: none;
+}
+
+.ds-sidenav-item.ds-sidenav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--sidenav-item-height);
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-ink);
+  font: var(--type-row-label);
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
   transition: background-color var(--duration-base) var(--ease-out);
 }
 
-/* Set as a variable the item's inline background reads, not as a
-   background: an app's `button:hover { background }` can't reach it, and the
-   current item's own tint (inline) stays put. */
-.ds-sidenav-item:hover:not([aria-current="page"]) {
-  --sidenav-item-bg: var(--surface-alt);
+.ds-sidenav-item > svg {
+  flex-shrink: 0;
+}
+
+/* A section's pages: indented under its name (further when the rail has
+   icons, to line up with the labels), and quieter. */
+.ds-sidenav-sub .ds-sidenav-item.ds-sidenav-item {
+  padding-left: 22px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.ds-sidenav-rail[data-icons="true"] .ds-sidenav-sub .ds-sidenav-item.ds-sidenav-item {
+  padding-left: 38px;
+}
+
+.ds-sidenav-item.ds-sidenav-item:hover {
+  background: var(--surface-alt);
+}
+
+/* The current page: the one accent on the rail. data-current marks a closed
+   section (or, collapsed, a section's icon) that holds it. After the hover
+   rule, so hovering the current item doesn't take its tint away. */
+.ds-sidenav-item.ds-sidenav-item:is([aria-current="page"], [data-current="true"]),
+.ds-sidenav-sub .ds-sidenav-item.ds-sidenav-item[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.ds-sidenav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-sidenav-chevron {
+  color: var(--text-muted);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.ds-sidenav-item[aria-expanded="false"] > .ds-sidenav-chevron {
+  transform: rotate(-90deg);
+}
+
+/* A count beside a label. Its edge keeps it apart from the hover tint, which
+   is the same --surface-alt. */
+.ds-sidenav-badge {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text-ink);
+  font: var(--type-chip);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ds-sidenav-item:is([aria-current="page"], [data-current="true"]) .ds-sidenav-badge {
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--accent-text);
+}
+
+/* Collapsed: icons only. Labels, headings and counts are taken out of sight,
+   not out of the page, so each item keeps its name for a screen reader. */
+.ds-sidenav-rail[data-collapsed="true"] .ds-sidenav-item.ds-sidenav-item {
+  position: relative;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.ds-sidenav-rail[data-collapsed="true"] :is(.ds-sidenav-label, .ds-sidenav-heading) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A heading that can't be read still divides the rail. */
+.ds-sidenav-rail[data-collapsed="true"] .ds-sidenav-group[role="group"]:not(:first-child) {
+  padding-top: var(--space-3);
+  border-top: var(--hairline) solid var(--border);
+}
+
+.ds-sidenav-rail[data-collapsed="true"] .ds-sidenav-chevron {
+  display: none;
+}
+
+/* The count becomes a dot at the icon's corner; its text is still read. */
+.ds-sidenav-rail[data-collapsed="true"] .ds-sidenav-badge {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 5px);
+  width: 8px;
+  min-width: 0;
+  height: 8px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--accent);
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+}
+
+/* An item with no icon shows its first letter. */
+.ds-sidenav-initial {
+  width: 18px;
+  font: var(--type-label);
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .ds-sidenav-item:focus-visible,
@@ -531,7 +755,7 @@
 
 /* In high contrast the current item's tint isn't its only mark. */
 @media (prefers-contrast: more) {
-  .ds-sidenav-item.ds-sidenav-item[aria-current="page"] {
+  .ds-sidenav-item.ds-sidenav-item:is([aria-current="page"], [data-current="true"]) {
     box-shadow: inset 0 0 0 1px currentColor;
   }
 }

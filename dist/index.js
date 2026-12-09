@@ -1802,7 +1802,7 @@ function TabBar({
 
 // components/core/SideNav.jsx
 import { useEffect as useEffect4, useId as useId3, useLayoutEffect as useLayoutEffect2, useRef as useRef5, useState as useState5 } from "react";
-import { jsx as jsx28, jsxs as jsxs19 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx28, jsxs as jsxs19 } from "react/jsx-runtime";
 var useIsoLayoutEffect = typeof window === "undefined" ? useEffect4 : useLayoutEffect2;
 function useNarrow(narrow) {
   const query = `(max-width: ${narrow - 0.02}px)`;
@@ -1816,8 +1816,9 @@ function useNarrow(narrow) {
   }, [query]);
   return match;
 }
-var parentOf = (items, value) => items.find((it) => it.children?.some((c) => c.value === value));
+var parentOf = (items, value) => value == null ? void 0 : items.find((it) => it.children?.some((c) => c.value === value));
 var findItem = (items, value) => {
+  if (value == null) return void 0;
   for (const it of items) {
     if (it.value === value) return it;
     const child = it.children?.find((c) => c.value === value);
@@ -1826,7 +1827,21 @@ var findItem = (items, value) => {
   return void 0;
 };
 var glyphFor = (icon, size) => typeof icon === "string" ? /* @__PURE__ */ jsx28(Icon, { name: icon, size }) : icon;
-var list = { listStyle: "none", margin: 0, padding: 0 };
+function groupsOf(items) {
+  const groups = [];
+  let current = null;
+  items.forEach((it, i) => {
+    if (it.heading != null) groups.push(current = { key: i, heading: it.heading, divider: !!current?.divider && !current.items.length, items: [] });
+    else if (it.divider) groups.push(current = { key: i, divider: true, items: [] });
+    else {
+      if (!current) groups.push(current = { key: i, items: [] });
+      current.items.push(it);
+    }
+  });
+  return groups.filter((g) => g.items.length);
+}
+var plainClick = (e) => !e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && (!e.currentTarget?.target || e.currentTarget.target === "_self");
+var initialOf = (label) => typeof label === "string" ? label.trim().charAt(0) : "";
 function SideNav({
   items,
   value,
@@ -1835,6 +1850,11 @@ function SideNav({
   layout = "auto",
   narrow = 700,
   headingLevel = 2,
+  linkAs,
+  backHref,
+  header,
+  footer,
+  collapsed = false,
   children,
   className,
   style,
@@ -1870,8 +1890,11 @@ function SideNav({
     if (value != null) lastPage.current = value;
   }, [showPage, mode, value]);
   const idBase = useId3();
+  const groups = groupsOf(items);
+  const LinkTag = linkAs ?? "a";
   if (showPage) {
     const current = findItem(items, value);
+    const BackTag = backHref != null ? LinkTag : "button";
     return /* @__PURE__ */ jsxs19(
       "div",
       {
@@ -1887,11 +1910,10 @@ function SideNav({
               headingLevel,
               title: current?.label,
               leading: /* @__PURE__ */ jsxs19(
-                "button",
+                BackTag,
                 {
-                  type: "button",
+                  ...backHref != null ? { href: backHref, onClick: (e) => plainClick(e) && onChange?.(null) } : { type: "button", onClick: () => onChange?.(null) },
                   className: "ds-button ds-sidenav-back",
-                  onClick: () => onChange(null),
                   style: {
                     display: "flex",
                     alignItems: "center",
@@ -1904,6 +1926,7 @@ function SideNav({
                     background: "transparent",
                     color: "var(--accent-text)",
                     font: "var(--type-button-sm)",
+                    textDecoration: "none",
                     cursor: "pointer"
                   },
                   children: [
@@ -1920,11 +1943,27 @@ function SideNav({
     );
   }
   if (mode === "list") {
-    const groups = [];
-    for (const it of items) {
-      if (it.children?.length) groups.push({ header: it.label, key: it.value, rows: it.children });
-      else if (groups.length && !groups[groups.length - 1].header) groups[groups.length - 1].rows.push(it);
-      else groups.push({ key: it.value, rows: [it] });
+    const lists = [];
+    for (const g of groups) {
+      let run = null;
+      let heading = g.heading;
+      for (const it of g.items) {
+        if (it.children?.length) {
+          lists.push({ header: heading != null ? /* @__PURE__ */ jsxs19(Fragment3, { children: [
+            heading,
+            " \xB7 ",
+            it.label
+          ] }) : it.label, key: `s${it.value}`, rows: it.children });
+          heading = void 0;
+          run = null;
+        } else {
+          if (!run) {
+            lists.push(run = { header: heading, key: `p${it.value}`, rows: [] });
+            heading = void 0;
+          }
+          run.rows.push(it);
+        }
+      }
     }
     const nav = /* @__PURE__ */ jsx28(
       "nav",
@@ -1934,15 +1973,18 @@ function SideNav({
         "aria-label": label,
         className: cx("ds-sidenav", "ds-sidenav-list", !hasPage && className),
         style: { display: "flex", flexDirection: "column", gap: "var(--space-5)", ...hasPage ? null : style },
-        children: groups.map((g) => /* @__PURE__ */ jsx28(Group, { header: g.header, children: g.rows.map((it) => /* @__PURE__ */ jsx28(
+        children: lists.map((g) => /* @__PURE__ */ jsx28(Group, { header: g.header, children: g.rows.map((it) => /* @__PURE__ */ jsx28(
           Row,
           {
+            ...it.href != null ? { ...it.linkProps, href: it.href, as: linkAs } : null,
             "data-sidenav-value": it.value,
             "aria-current": it.value === value ? "page" : void 0,
+            selected: it.value === value,
             glyph: it.icon ? /* @__PURE__ */ jsx28(GlyphTile, { children: glyphFor(it.icon, 13) }) : void 0,
             label: it.label,
+            value: it.badge,
             chevron: true,
-            onClick: () => onChange(it.value)
+            onClick: (e) => (it.href == null || plainClick(e)) && onChange?.(it.value)
           },
           it.value
         )) }, g.key))
@@ -1951,111 +1993,107 @@ function SideNav({
     return hasPage ? /* @__PURE__ */ jsx28("div", { ...props, className: cx("ds-sidenav-layout", className), style, children: nav }) : nav;
   }
   const withIcons = items.some((it) => it.icon);
-  const itemStyle = (current, depth) => ({
-    display: "flex",
-    alignItems: "center",
-    gap: 10,
-    width: "100%",
-    boxSizing: "border-box",
-    minHeight: "var(--sidenav-item-height)",
-    padding: depth ? `6px 10px 6px ${withIcons ? 38 : 22}px` : "6px 10px",
-    border: "none",
-    borderRadius: "var(--radius-md)",
-    // The hover tint arrives through --sidenav-item-bg (core.css), so an
-    // app's own `button:hover` background can't replace it.
-    background: current ? "var(--accent-soft)" : "var(--sidenav-item-bg, transparent)",
-    color: current ? "var(--accent-text)" : depth ? "var(--text-muted)" : "var(--text-ink)",
-    font: "var(--type-row-label)",
-    fontWeight: current || !depth ? 500 : 400,
-    textAlign: "start",
-    cursor: "pointer"
-  });
-  const text = { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
-  const rail = /* @__PURE__ */ jsx28(
+  const item = (it, { current, depth = 0, attrs, onPick, trailing }) => {
+    const isLink = it.href != null;
+    const Tag = isLink ? LinkTag : "button";
+    return /* @__PURE__ */ jsxs19(
+      Tag,
+      {
+        ...isLink ? { ...it.linkProps, href: it.href } : { type: "button" },
+        className: "ds-sidenav-item",
+        "aria-current": current ? "page" : void 0,
+        title: typeof it.label === "string" ? it.label : void 0,
+        onClick: (e) => (!isLink || plainClick(e)) && onPick(),
+        ...attrs,
+        children: [
+          depth === 0 && it.icon ? glyphFor(it.icon, 18) : depth === 0 && collapsed && /* @__PURE__ */ jsx28("span", { className: "ds-sidenav-initial", "aria-hidden": "true", children: initialOf(it.label) }),
+          /* @__PURE__ */ jsx28("span", { className: "ds-sidenav-label", children: it.label }),
+          it.badge != null && it.badge !== false && /* @__PURE__ */ jsx28("span", { className: "ds-sidenav-badge", children: it.badge }),
+          trailing
+        ]
+      }
+    );
+  };
+  const entry = (it, key) => {
+    const sections = it.children?.length ? it.children : null;
+    if (!sections) {
+      return /* @__PURE__ */ jsx28("li", { children: item(it, {
+        current: it.value === value,
+        attrs: { "data-sidenav-value": it.value },
+        onPick: () => onChange?.(it.value)
+      }) }, it.value);
+    }
+    const first = sections[0];
+    const holdsCurrent = it.value === holder;
+    if (collapsed) {
+      return /* @__PURE__ */ jsx28("li", { children: item({ ...it, href: first.href, linkProps: first.linkProps }, {
+        attrs: { "data-current": holdsCurrent ? "true" : void 0, "aria-current": holdsCurrent ? "true" : void 0 },
+        onPick: () => onChange?.(first.value)
+      }) }, it.value);
+    }
+    const isOpen = open.has(it.value);
+    const listId = `${idBase}-s${key}`;
+    return /* @__PURE__ */ jsxs19("li", { children: [
+      item({ ...it, href: void 0 }, {
+        attrs: {
+          "aria-expanded": isOpen,
+          "aria-controls": isOpen ? listId : void 0,
+          // Closed over the current page, the section carries its mark.
+          "data-current": holdsCurrent && !isOpen ? "true" : void 0,
+          "aria-current": holdsCurrent && !isOpen ? "true" : void 0
+        },
+        onPick: () => {
+          const next = new Set(open);
+          if (isOpen) next.delete(it.value);
+          else next.add(it.value);
+          setOpen(next);
+          if (!isOpen && !holdsCurrent && first.href == null) onChange?.(first.value);
+        },
+        trailing: /* @__PURE__ */ jsx28(Icon, { name: "chevron-down", size: 14, className: "ds-sidenav-chevron" })
+      }),
+      isOpen && /* @__PURE__ */ jsx28("ul", { id: listId, role: "list", className: "ds-sidenav-items ds-sidenav-sub", children: sections.map((c) => /* @__PURE__ */ jsx28("li", { children: item(c, {
+        current: c.value === value,
+        depth: 1,
+        attrs: { "data-sidenav-value": c.value },
+        onPick: () => onChange?.(c.value)
+      }) }, c.value)) })
+    ] }, it.value);
+  };
+  const rail = /* @__PURE__ */ jsxs19(
     "nav",
     {
       ...hasPage ? {} : props,
       ref: navRef,
       "aria-label": label,
       className: cx("ds-sidenav", "ds-sidenav-rail", !hasPage && className),
-      style: hasPage ? { position: "sticky", top: "var(--space-4)", alignSelf: "start" } : style,
-      children: /* @__PURE__ */ jsx28("ul", { role: "list", style: { ...list, display: "flex", flexDirection: "column", gap: 2 }, children: items.map((it, i) => {
-        const sections = it.children?.length ? it.children : null;
-        if (!sections) {
-          const current = it.value === value;
-          return /* @__PURE__ */ jsx28("li", { children: /* @__PURE__ */ jsxs19(
-            "button",
-            {
-              type: "button",
-              className: "ds-sidenav-item",
-              "data-sidenav-value": it.value,
-              "aria-current": current ? "page" : void 0,
-              title: typeof it.label === "string" ? it.label : void 0,
-              onClick: () => onChange(it.value),
-              style: itemStyle(current, 0),
-              children: [
-                it.icon && glyphFor(it.icon, 18),
-                /* @__PURE__ */ jsx28("span", { style: text, children: it.label })
-              ]
-            }
-          ) }, it.value);
-        }
-        const isOpen = open.has(it.value);
-        const holdsCurrent = it.value === holder;
-        const listId = `${idBase}-${i}`;
-        return /* @__PURE__ */ jsxs19("li", { children: [
-          /* @__PURE__ */ jsxs19(
-            "button",
-            {
-              type: "button",
-              className: "ds-sidenav-item",
-              "aria-expanded": isOpen,
-              "aria-controls": isOpen ? listId : void 0,
-              title: typeof it.label === "string" ? it.label : void 0,
-              onClick: () => {
-                const next = new Set(open);
-                if (isOpen) next.delete(it.value);
-                else next.add(it.value);
-                setOpen(next);
-                if (!isOpen && !holdsCurrent) onChange(sections[0].value);
-              },
-              style: itemStyle(false, 0),
-              children: [
-                it.icon && glyphFor(it.icon, 18),
-                /* @__PURE__ */ jsx28("span", { style: text, children: it.label }),
-                /* @__PURE__ */ jsx28(
-                  Icon,
-                  {
-                    name: "chevron-down",
-                    size: 14,
-                    style: {
-                      color: "var(--text-muted)",
-                      transform: isOpen ? "none" : "rotate(-90deg)",
-                      transition: "transform var(--duration-base) var(--ease-out)"
-                    }
-                  }
-                )
-              ]
-            }
-          ),
-          isOpen && /* @__PURE__ */ jsx28("ul", { id: listId, role: "list", style: { ...list, display: "flex", flexDirection: "column", gap: 2, marginTop: 2 }, children: sections.map((c) => {
-            const current = c.value === value;
-            return /* @__PURE__ */ jsx28("li", { children: /* @__PURE__ */ jsx28(
-              "button",
+      "data-icons": withIcons ? "true" : void 0,
+      "data-collapsed": collapsed ? "true" : void 0,
+      style: hasPage ? void 0 : style,
+      children: [
+        header != null && header !== false && /* @__PURE__ */ jsx28("div", { className: "ds-sidenav-header", children: header }),
+        /* @__PURE__ */ jsx28("div", { className: "ds-sidenav-scroll", children: groups.map((g, gi) => {
+          const headingId = `${idBase}-h${gi}`;
+          return (
+            // A heading names its group; it is not a list item, and not an
+            // h2 either, so it stays out of the page's outline.
+            /* @__PURE__ */ jsxs19(
+              "div",
               {
-                type: "button",
-                className: "ds-sidenav-item",
-                "data-sidenav-value": c.value,
-                "aria-current": current ? "page" : void 0,
-                title: typeof c.label === "string" ? c.label : void 0,
-                onClick: () => onChange(c.value),
-                style: itemStyle(current, 1),
-                children: /* @__PURE__ */ jsx28("span", { style: text, children: c.label })
-              }
-            ) }, c.value);
-          }) })
-        ] }, it.value);
-      }) })
+                className: "ds-sidenav-group",
+                role: g.heading != null ? "group" : void 0,
+                "aria-labelledby": g.heading != null ? headingId : void 0,
+                "data-divider": g.divider && gi > 0 ? "true" : void 0,
+                children: [
+                  g.heading != null && /* @__PURE__ */ jsx28("div", { id: headingId, className: "ds-sidenav-heading", children: g.heading }),
+                  /* @__PURE__ */ jsx28("ul", { role: "list", className: "ds-sidenav-items", children: g.items.map((it, i) => entry(it, `${gi}-${i}`)) })
+                ]
+              },
+              g.key
+            )
+          );
+        }) }),
+        footer != null && footer !== false && /* @__PURE__ */ jsx28("div", { className: "ds-sidenav-footer", children: footer })
+      ]
     }
   );
   if (!hasPage) return rail;
@@ -2064,16 +2102,12 @@ function SideNav({
     {
       ...props,
       className: cx("ds-sidenav-layout", className),
-      style: {
-        display: "grid",
-        gridTemplateColumns: "minmax(160px, 220px) minmax(0, 1fr)",
-        gap: "var(--space-5)",
-        alignItems: "start",
-        ...style
-      },
+      "data-layout": "rail",
+      "data-collapsed": collapsed ? "true" : void 0,
+      style,
       children: [
         rail,
-        /* @__PURE__ */ jsx28("div", { style: { minWidth: 0 }, children })
+        /* @__PURE__ */ jsx28("div", { className: "ds-sidenav-content", children })
       ]
     }
   );

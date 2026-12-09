@@ -168,7 +168,11 @@ export function Popover({
       window.removeEventListener("scroll", follow, true);
       watch?.disconnect();
     };
-  }, [open, beside, placement, narrow, topInset, width]);
+    // `density` is here because the box is first measured before the
+    // attribute above reaches it. Both land in the same commit, so this runs
+    // again and measures the real size before anything is painted. Without
+    // it the box was drawn one frame from its default-density size.
+  }, [open, beside, placement, narrow, topInset, width, density]);
 
   // A different `anchor` while open: place again.
   useEffect(() => {

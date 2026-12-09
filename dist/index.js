@@ -948,7 +948,7 @@ function Popover({
       window.removeEventListener("scroll", follow, true);
       watch?.disconnect();
     };
-  }, [open, beside, placement, narrow, topInset, width]);
+  }, [open, beside, placement, narrow, topInset, width, density]);
   useEffect2(() => {
     replace.current?.();
   }, [anchor]);

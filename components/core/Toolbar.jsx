@@ -24,7 +24,9 @@ export function Toolbar({ label, wrap = false, children, className, style, ...pr
         display: "flex",
         alignItems: "center",
         gap: "var(--space-2)",
-        padding: "var(--space-3) 0 var(--space-2)",
+        // A variable so a PageShell can zero it (core.css): there the
+        // section gap is the space above and below, and this would add to it.
+        padding: "var(--toolbar-pad, var(--space-3) 0 var(--space-2))",
         ...(wrap
           ? { flexWrap: "wrap" }
           : // More filters than fit: they scroll sideways rather than wrapping

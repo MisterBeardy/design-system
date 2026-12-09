@@ -1,0 +1,16 @@
+<!-- @dsCard group="Pages" viewport="700x250" subtitle="Three page widths, one gutter, one gap" name="Pages" -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<div style="display:flex; flex-direction:column; gap:var(--space-2); font:var(--type-row-value); color:var(--accent-text);">
+  <div style="width:calc({{px:--page-narrow}} / {{px:--page-wide}} * 100%); background:var(--accent-soft); border-radius:var(--radius-sm); padding:var(--space-2) var(--space-3); box-sizing:border-box;"><b>--page-narrow</b> · {{--page-narrow}} · forms, settings</div>
+  <div style="width:calc({{px:--page}} / {{px:--page-wide}} * 100%); background:var(--accent-soft); border-radius:var(--radius-sm); padding:var(--space-2) var(--space-3); box-sizing:border-box;"><b>--page</b> · {{--page}} · lists, detail pages</div>
+  <div style="width:100%; background:var(--accent-soft); border-radius:var(--radius-sm); padding:var(--space-2) var(--space-3); box-sizing:border-box;"><b>--page-wide</b> · {{--page-wide}} · dashboards, tables</div>
+</div>
+<div class="ds-page-heading" style="margin-top:var(--space-5);">
+  <div class="ds-page-heading-text">
+    <h1 class="ds-page-heading-title">Jobs</h1>
+    <p class="ds-page-heading-sub">12 open, 3 waiting on parts</p>
+  </div>
+  <div class="ds-page-heading-actions" style="font:var(--type-row-value); color:var(--text-muted);">actions</div>
+</div>
+<div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-top:var(--space-3);">gutter {{px:--space-4}} to {{px:--space-6}} · section gap {{px:--section-gap}}</div>

@@ -11,7 +11,7 @@ Use the `--text-*` shorthands (each packs weight/size/line-height/family) rather
 | Token | Spec | Role |
 |---|---|---|
 | `--type-display` | {{spec:--type-display}} | Page hero |
-| `--type-heading` | {{spec:--type-heading}} | Section heading |
+| `--type-heading` | {{spec:--type-heading}} | Section heading, `PageHeading` title |
 | `--type-subhead` | {{spec:--type-subhead}} | Subheading |
 | `--type-body` | {{spec:--type-body}} | Body copy (all UI text) |
 | `--type-label` | {{spec:--type-label}} | Mono label, uppercase |
@@ -40,7 +40,7 @@ The components set their own type from a third group of role tokens, so the scal
 | `--type-tile-value` | {{spec:--type-tile-value}} | `StatTile` number |
 | `--type-tile-sub` | {{spec:--type-tile-sub}} | `StatTile` sub-line |
 | `--type-message-title` | {{spec:--type-message-title}} | `Banner` and `ErrorState` title, `Toast` message, `Popover` title |
-| `--type-message` | {{spec:--type-message}} | `Banner` and `ErrorState` sentence |
+| `--type-message` | {{spec:--type-message}} | `Banner` and `ErrorState` sentence, `PageHeading` sub-line |
 | `--type-page-sub` | {{spec:--type-page-sub}} | `PageHeader` sub-line |
 | `--type-tab` | {{spec:--type-tab}} | `TabBar` label |
 

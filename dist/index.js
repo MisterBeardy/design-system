@@ -183,6 +183,7 @@ function Group({ header, footer, children, style, ...props }) {
     /* @__PURE__ */ jsx6(
       "div",
       {
+        className: "ds-group-list",
         style: {
           background: "var(--surface)",
           border: "1px solid var(--border)",
@@ -322,12 +323,16 @@ function Row({
   help,
   defaultHelpOpen = false,
   onClick,
+  href,
+  as: Link,
+  selected = false,
   disabled = false,
   className,
   style,
   ...props
 }) {
-  const interactive = typeof onClick === "function";
+  const link = href != null;
+  const interactive = typeof onClick === "function" || link;
   const hasHelp = help != null && help !== false && !interactive;
   const [helpOpen, setHelpOpen] = useState(defaultHelpOpen);
   const helpId = useId();
@@ -339,9 +344,9 @@ function Row({
     glyph,
     /* @__PURE__ */ jsxs3("span", { style: { minWidth: 0, flex: 1, textAlign: "left" }, children: [
       /* @__PURE__ */ jsx9("span", { style: { display: "block", font: "var(--type-row-label)", color: "var(--text-ink)", ...textStyle }, title: titleOf(label), children: label }),
-      sub && /* @__PURE__ */ jsx9("span", { style: { display: "block", font: "var(--type-row-sub)", color: "var(--text-muted)", marginTop: 1, ...textStyle }, title: titleOf(sub), children: sub })
+      sub && /* @__PURE__ */ jsx9("span", { style: { display: "block", font: "var(--type-row-sub)", color: "var(--row-muted, var(--text-muted))", marginTop: 1, ...textStyle }, title: titleOf(sub), children: sub })
     ] }),
-    value !== void 0 && value !== null && /* @__PURE__ */ jsx9("span", { style: { flexShrink: 0, font: "var(--type-row-value)", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }, children: value }),
+    value !== void 0 && value !== null && /* @__PURE__ */ jsx9("span", { style: { flexShrink: 0, font: "var(--type-row-value)", color: "var(--row-muted, var(--text-muted))", fontVariantNumeric: "tabular-nums" }, children: value }),
     trailing,
     hasHelp && /* @__PURE__ */ jsx9(
       "button",
@@ -394,12 +399,20 @@ function Row({
     "data-glyph": glyph ? "true" : void 0,
     "data-interactive": interactive && !disabled ? "true" : void 0,
     "data-disabled": disabled ? "true" : void 0,
+    "data-selected": selected ? "true" : void 0,
     style: hasHelp ? { flexWrap: "wrap", rowGap: 6, ...rowStyle } : rowStyle
   };
-  if (interactive) {
-    return /* @__PURE__ */ jsx9("button", { type: "button", onClick, disabled, ...props, ...shared, children: body });
+  if (link) {
+    if (disabled) {
+      return /* @__PURE__ */ jsx9("a", { role: "link", "aria-disabled": "true", ...props, ...shared, children: body });
+    }
+    const Tag = Link ?? "a";
+    return /* @__PURE__ */ jsx9(Tag, { href, onClick, "aria-current": selected ? "page" : void 0, ...props, ...shared, children: body });
   }
-  return /* @__PURE__ */ jsx9("div", { ...props, ...shared, children: body });
+  if (interactive) {
+    return /* @__PURE__ */ jsx9("button", { type: "button", onClick, disabled, "aria-current": selected ? "true" : void 0, ...props, ...shared, children: body });
+  }
+  return /* @__PURE__ */ jsx9("div", { "aria-current": selected ? "true" : void 0, ...props, ...shared, children: body });
 }
 
 // components/core/Segmented.jsx

@@ -12,8 +12,8 @@ classes, no provider, no build step required.**
 2. **Tint the page.** Set the app background to `var(--bg)` (a warm off-white
    `#f6f5f3`, never pure white). The system is deliberately **flat — no
    shadows**; depth comes entirely from the `--surface`/`--bg` contrast plus 1px
-   borders. (Only three things float over the page and carry a shadow token:
-   a `Sheet`, a `Popover` and a `Toast`. The translucent `TabBar` has none.)
+   borders. (Only four things float over the page and carry a shadow token:
+   a `Sheet`, a `Popover`, a `Dialog` and a `Toast`. The translucent `TabBar` has none.)
    A `Group` or `Card` on a white page looks like it's floating; the
    fix is the page background, not a shadow.
 3. **Dark mode** is `[data-theme="dark"]` on a root element — every token has a
@@ -71,7 +71,7 @@ tint is the message.)
 - **`Switch`** is on/off *now* (track goes `--success`, not accent). **`Segmented`**
   is "one of a few peers" (3–4 max). **`Chip`** is `mono` uppercase for status.
 - One headline metric per screen sets `accent` on `StatTile`/`StatStrip`.
-- **Elevation is two components, nothing else.** `Sheet` is a panel over live
+- **Elevation is three components, nothing else.** `Dialog` is a centred modal panel for a confirmation or a short form, the only thing that dims the page. `Sheet` is a panel over live
   content (a map, a video): translucent, never dims what's behind, not modal.
   `Popover` is a small panel anchored to its trigger (`trigger={<Button …/>}`),
   focus trapped, Escape closes. Everything else stays flat — no shadows.
@@ -80,7 +80,7 @@ tint is the message.)
   Field draws the control bare and wires the label, `aria-invalid` and
   `aria-describedby`. Errors go in Field's `error`. Yes/no on submit is
   `<Checkbox row … />`; takes-effect-now is `Switch`. Boxed `Input`/`Select`/
-  `Textarea` only for a lone control (a search box).
+  `Textarea` only for a lone control; a search box is `SearchField`.
 - **Feedback and states.** `Banner` for an outcome that stays until it's dealt
   with (errors, offline is a warning Banner); `Toast` only for "that worked",
   one at a time, never an error. Loading is a `Skeleton` in the shape of the

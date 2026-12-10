@@ -1,3 +1,5 @@
+import { cx } from "./cx.js";
+
 const TONE_BG = {
   accent:  "var(--accent)",
   success: "var(--success)",
@@ -18,7 +20,7 @@ const TONE_ON = {
   neutral: "var(--on-neutral)",
 };
 
-export function GlyphTile({ tone = "neutral", color, data, size, children, style, ...props }) {
+export function GlyphTile({ tone = "neutral", color, data, size, children, className, style, ...props }) {
   // Precedence: a raw `color`, then a palette slot (data={1…6}), then `tone`.
   // A palette slot brings a glyph colour for each theme (--on-data); a raw
   // colour is the consumer's own and isn't themed, so its glyph stays white.
@@ -28,6 +30,10 @@ export function GlyphTile({ tone = "neutral", color, data, size, children, style
     <span
       aria-hidden
       {...props}
+      // ds-glyph-auto marks a tile at the token size: under
+      // data-density="comfortable" the tile grows, and core.css grows the
+      // glyph in it to match. A tile given its own `size` keeps its glyph.
+      className={cx("ds-glyph", size == null && "ds-glyph-auto", className)}
       style={{
         display: "inline-flex",
         flexShrink: 0,

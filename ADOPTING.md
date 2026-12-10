@@ -43,7 +43,9 @@ Every app owns exactly one hue. Check `app-registry.js` in this package:
   `transpilePackages` entry left from before 0.3.0; it's harmless but no longer
   needed.
 - Import `"@misterbeardy/design-system/styles.css"` once at the app root,
-  before app-local styles.
+  before app-local styles. An app that loads the two faces itself imports
+  `styles-without-fonts.css` instead. Those are the two supported routes;
+  "Which stylesheet to import", below, says which is yours.
 - **The two faces come with the package**, so nothing is fetched from Google:
   `styles.css` declares them (`tokens/fonts.css`, files in `fonts/`, every
   subset Google served: latin, latin-ext, Vietnamese, and Cyrillic and Greek
@@ -96,43 +98,82 @@ Every app owns exactly one hue. Check `app-registry.js` in this package:
   ```
   Usage rules are in the `.prompt.md` beside each component source.
 
-**If you can't import `styles.css`** — it starts by downloading the fonts
-from Google (`tokens/fonts.css`), which a strict `font-src` CSP will block,
-and some bundlers (Turbopack) reject an `@import` that isn't first in the
-file. In that case self-host the two faces (e.g. `next/font/google`) and
-import every other file yourself — everything except `fonts.css`:
+#### Which stylesheet to import
 
-```css
-@import "@misterbeardy/design-system/tokens/typography.css"; /* ← the type scale */
-@import "@misterbeardy/design-system/tokens/colors.css";
-@import "@misterbeardy/design-system/tokens/spacing.css";
-@import "@misterbeardy/design-system/tokens/motion.css";
-@import "@misterbeardy/design-system/tokens/materials.css";
-@import "@misterbeardy/design-system/core.css";   /* ← easy to forget */
+There are two, and every setup uses exactly one of them.
+
+| Import | When |
+|---|---|
+| `@misterbeardy/design-system/styles.css` | The default. Everything: the two faces, the tokens and `core.css`. |
+| `@misterbeardy/design-system/styles-without-fonts.css` | The app loads the faces itself (`next/font`, or faces of its own that it maps onto `--font-display` and `--font-mono`). The same files as `styles.css` minus `tokens/fonts.css`. |
+
+```js
+// app/layout.tsx, main.tsx: before the app's own styles
+import "@misterbeardy/design-system/styles.css";
 ```
 
-`typography.css` is not optional either, and it downloads nothing: it's the
-type scale every component sets its text from (`--type-button`,
-`--type-row-label`, …). Before 1.0 it also carried the font download,
-so apps that couldn't take it left it out, and their Buttons,
-Chips and StatTiles fell back to the page's font. Never copy its values into
-your own CSS instead; import it.
+```css
+/* or from CSS: globals.css, straight after Tailwind's own import */
+@import "tailwindcss";
+@import "@misterbeardy/design-system/styles-without-fonts.css";
+```
 
-`core.css` is not optional. It carries the rules that can't be inline styles —
-`Row`'s hairline separators, `:last-child`, hover, focus rings, and the
-`box-sizing` the rows depend on. Skip it and the list still renders, just
-subtly wrong and with no focus rings, which is the worst kind of broken.
+Either works from JavaScript or from CSS, with two things to know:
 
-Self-hosting the fonts? `fonts.css` is the one file you skip, so declare what
-it would have: map your faces onto the two names the type scale reads —
+- **From CSS, put it at the top, with the other imports.** An `@import` may
+  follow another `@import` but nothing else: it has to come before every
+  other rule in the file, and some bundlers (Turbopack) reject one that
+  doesn't.
+- **`styles.css` through `postcss-import`: import it from JavaScript
+  instead.** That tool inlines the file without rebasing `url()`, so the font
+  paths in `fonts.css` would resolve against your own CSS.
+  `styles-without-fonts.css` has no `url()` and is safe either way.
+
+**Don't import the token files one by one.** Earlier versions of this guide
+offered that as the route for an app that couldn't take `fonts.css`, and five
+apps took it. It works until the package gains a file: an app listing
+`typography.css`, `colors.css`, `spacing.css`, `motion.css`, `materials.css`
+and `core.css` by hand gets nothing from a seventh until someone edits its
+import list, and nothing tells them to. Replace the list with one line:
+
+```diff
+-@import "@misterbeardy/design-system/tokens/typography.css";
+-@import "@misterbeardy/design-system/tokens/colors.css";
+-@import "@misterbeardy/design-system/tokens/spacing.css";
+-@import "@misterbeardy/design-system/tokens/motion.css";
+-@import "@misterbeardy/design-system/tokens/materials.css";
+-@import "@misterbeardy/design-system/core.css";
++@import "@misterbeardy/design-system/styles-without-fonts.css";
+```
+
+(With `tokens/fonts.css` at the top of that list, the one line is
+`styles.css`.) The single files stay exported, for a tool that wants one of
+them: a script reading `colors.css`, a page that needs only the tokens. An
+app's own stylesheet should not be that tool.
+
+Neither file is optional in parts. `typography.css` is the type scale every
+component sets its text from (`--type-button`, `--type-row-label`, …) and
+downloads nothing; without it Buttons, Chips and StatTiles fall back to the
+page's font. `core.css` draws `Button`, `Input`, `Select`, `Textarea`, `Card`
+and `Chip` outright, and carries the rules the other components can't express
+inline: `Row`'s hairline separators, `:last-child`, hover, focus rings, and
+the `box-sizing` the rows depend on. Without it those six are bare browser
+controls. Both entry points include both, which is the
+reason to use an entry point.
+
+Loading the fonts yourself? `fonts.css` is the one file you skip, so declare
+what it would have: map your faces onto the two names the type scale reads —
 `--font-display` and `--font-mono` — and declare the font variables on
 `<html>`, not `<body>`: a `:root` custom property can't resolve a variable
 declared on a descendant, and every descendant then inherits the broken value.
 
 **Non-React JS app with a build step**
 - Install and import `styles.css` the same way.
-- Replicate component shapes from `guidelines/*.card.html` and the inline
-  styles in `components/core/*.jsx`, always via tokens.
+- `Button`, `Input`, `Select`, `Textarea`, `Card` and `Chip` need no
+  replicating: write the markup in `guidelines/plain-html.md` and `core.css`
+  draws them.
+- Replicate the other component shapes from `guidelines/*.card.html` and the
+  inline styles in `components/core/*.jsx`, always via tokens.
 
 **Static HTML / no npm**
 - Vendor `styles.css` + `tokens/*.css` + `components/core/core.css` into the
@@ -143,6 +184,14 @@ declared on a descendant, and every descendant then inherits the broken value.
   the same classes and tokens.
 - This is the one sanctioned copy. Recording the version is what makes it
   refreshable instead of drift.
+
+**A screen that is touched, or read from a distance** (a workbench tablet, a
+kiosk, a wall dashboard): set `data-density="comfortable"` on `<html>`, or on
+that page's wrapper, instead of redefining `--type-*` in the app. It raises the
+small type and draws controls at 44px; `guidelines/density.md` lists what
+changes. Both stylesheets above include it. An app that still imports the
+token files one by one, or vendors them, adds `tokens/density.css` after the
+others.
 
 ## 3. Accent override
 
@@ -205,8 +254,81 @@ components inherit them:
   reference` block (`--radius-sm: 0.25rem;` …) and drop it when the
   screens move over. `--ease-out` and `--ease-in-out` are shared names
   too, with the same curves as Tailwind's, so they change nothing.
-- **shadcn/ui**: map its CSS vars (`--background`, `--foreground`,
-  `--primary`, `--border`, …) to the tokens in `globals.css`.
+  For breakpoints, set the two variants the app uses to the design
+  system's widths, in rem as Tailwind's own are:
+  `@theme { --breakpoint-md: 45rem; --breakpoint-lg: 68.75rem; }` (720px
+  and 1100px, see `guidelines/breakpoints.md`). Then `md:` means "tablet
+  and up" and `lg:` "desktop and up", at the same widths as `SideNav` and
+  `Popover` (at the browser's default 16px font; rem queries move with a
+  reader's own font size, px ones don't).
+- **shadcn/ui** (on Tailwind v4, where a colour is used as
+  `var(--background)`; the older `hsl(var(--background))` form needs the
+  wrapper removed first): replace the values shadcn generated in `:root`
+  with this map, and delete its `.dark` block. The tokens change with the
+  theme, so the map follows; left in, `.dark` brings shadcn's own colours
+  back in dark mode.
+
+  ```css
+  :root {
+    --background: var(--bg);
+    --foreground: var(--text-ink);
+    --card: var(--surface);
+    --card-foreground: var(--text-ink);
+    --popover: var(--surface);
+    --popover-foreground: var(--text-ink);
+    --primary: var(--accent);
+    --primary-foreground: var(--on-accent);
+    --secondary: var(--surface-alt);
+    --secondary-foreground: var(--text-ink);
+    --muted: var(--surface-alt);
+    --muted-foreground: var(--text-muted);
+    --destructive: var(--danger);
+    --destructive-foreground: var(--on-danger);   /* older shadcn only */
+    --input: var(--border);
+    --ring: var(--accent);
+    --chart-1: var(--data-1);   /* and so on to --chart-5 */
+    --sidebar: var(--surface);
+    --sidebar-foreground: var(--text-ink);
+    --sidebar-primary: var(--accent);
+    --sidebar-primary-foreground: var(--on-accent);
+    --sidebar-accent: var(--surface-alt);
+    --sidebar-accent-foreground: var(--text-ink);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--accent);
+  }
+  ```
+
+  shadcn and the design system both use three names, so they are not in
+  that list. Delete shadcn's own definitions of `--border`, `--accent` and
+  `--accent-foreground` (in `:root` and in `.dark`), or they replace the
+  design system's wherever `globals.css` loads after the tokens.
+
+  - **`--border`** is the same name and the same idea. With shadcn's
+    definition gone, the design system's value reaches shadcn unchanged.
+  - **`--accent`** is shadcn's hover tint, and the design system's brand
+    colour. Never set `--accent` to a tint. Point shadcn's utility at the
+    soft pair instead, in the `@theme inline` block shadcn generated:
+
+    ```css
+    @theme inline {
+      --color-accent: var(--accent-soft);
+      --color-accent-foreground: var(--accent-text);
+    }
+    ```
+
+  - **`--radius`**. shadcn builds its scale from one value: its generated
+    `@theme inline` block has `--radius-sm: calc(var(--radius) - 4px)` up
+    to `--radius-xl: calc(var(--radius) + 4px)`, which is 6, 8, 10 and 14px
+    at shadcn's default (newer templates go on to `--radius-4xl`). The design system's `--radius-sm/md/lg/xl` are 6,
+    10, 14 and 20px. With both in place, shadcn's components are rounded on
+    one scale and the design system's on the other, side by side on the
+    same screen. Delete the `--radius-sm`, `-md`, `-lg` and `-xl` lines from
+    the `@theme inline` block: `rounded-md` and the rest then read the
+    design system's tokens, and a shadcn `Button` gets the same corners as
+    the system's. Keep `--radius` itself, because the larger steps and some
+    components still calculate from it. `rounded-md`, `-lg` and `-xl` get
+    rounder (`-sm` stays 6px), so do it in a pull request that is allowed
+    to change how things look, with before and after screenshots.
 - **MUI / styled-components**: feed the CSS vars into the theme object.
 
 New and touched UI migrates toward the system primitives. Migration is
@@ -228,7 +350,7 @@ version, because it's what most conversions are:
 - `tone` is for colour that means **state**; `color` is for colour that
   encodes **data** (category palettes, per-vehicle colours, medal tiers). Data
   colour never collapses into the accent.
-- Tab rows and year/range pickers become `Segmented`. Settings checkboxes
+- Short tab rows and year/range pickers become `Segmented`; a row of five or more page sections becomes `Tabs`. Settings checkboxes
   become `Switch`.
 - Cards stay flat. The one sanctioned elevation and the one sanctioned
   translucency are the same thing: a panel floating over live content
@@ -246,6 +368,11 @@ palette was never the hard part.
 - Status renders as short uppercase mono chips, not verbose copy.
 - Labels are literal; no emoji in UI chrome; numbers set in JetBrains Mono;
   at most one solid-accent action per view.
+- A desktop page sits in the page shell: `<PageShell>` with a `<PageHeading>`
+  first (plain HTML: `class="ds-page"` and `class="ds-page-heading"`). Pick
+  one of the three widths by what the page is (`narrow` for a form, the
+  default for a list, `wide` for a dashboard) and don't write a `max-width`,
+  a page padding or a title size of your own. See `guidelines/page.md`.
 
 ## 7. Record it in the app's CLAUDE.md
 
@@ -262,13 +389,14 @@ Uses @misterbeardy/design-system (github.com/MisterBeardy/design-system).
 - Type: page text in var(--font-display) (Space Grotesk), numbers and data in
   var(--font-mono) (JetBrains Mono, tabular). No other faces loaded. Tailwind:
   --font-sans → var(--font-display); --font-mono stays out of @theme.
-- Styles imported: <styles.css | every token file but fonts.css, plus core.css, because …>
+- Styles imported: <styles.css | styles-without-fonts.css, because the app loads the faces with …>
 - Settings/list/stats UI uses Group/Row/GlyphTile/Segmented/Switch/StatStrip.
   Colour goes on the glyph tile, never on the card surface. Data colour
   (<name the app's categorical palettes>) never collapses into the accent.
 - Before UI work, read node_modules/@misterbeardy/design-system/readme.md —
   especially "Visual language" — and the .prompt.md beside each component used.
 - Never copy tokens; never hardcode a color that exists as a token.
+- CI runs `npx ds-check`; ds-check.json holds the baseline. Lower it, never raise it.
 ```
 
 ## 8. Show it off: the presskit
@@ -297,10 +425,10 @@ language (Group/Row/GlyphTile/Segmented/Switch/StatStrip) so I can see it
 land. Then stop — the rest of the screens migrate incrementally as they're
 touched, never in a mass restyle pass.
 
-Two things that are easy to get wrong: if you can't import styles.css (a
-bundler restriction, say), you must still import
-typography.css and core.css explicitly, or components lose their type and
-separators and focus rings silently won't render. And don't bridge the app's
+Two things that are easy to get wrong: import one of the two entry points
+(styles.css, or styles-without-fonts.css if the app loads the fonts itself),
+never the token files one by one, or the app misses any file a later release
+adds. And don't bridge the app's
 categorical/data colours to the accent — data colour is sacred; it comes from
 the data palette (--data-1 … --data-6, <GlyphTile data={n}>), in the order
 dataOrderFor("<app-key>") gives.
@@ -310,3 +438,72 @@ Already adopted an older version? Same prompt — it's incremental by
 construction. Point it at the latest tag and it'll reconcile what's missing
 (most likely: the grouped-list primitives, `core.css`, and the motion and
 materials tokens, none of which existed before v0.2.0).
+
+## 10. Keep it that way: `ds-check`
+
+An app that has adopted the tokens drifts back one literal at a time: a
+`#1f2937` here, a `font-size: 13px` there. `ds-check` ships with the package
+and stops that. It counts four kinds of hard-coded value in the app's source
+and fails when any count goes up:
+
+| Kind | What it counts |
+|---|---|
+| `colours` | `#hex`, `rgb()`, `hsl()`, `oklch()`, `oklab()` written out |
+| `palette` | Tailwind's own palette classes (`bg-slate-800`, `text-red-500`) |
+| `fontSizes` | `font-size` or `fontSize` with a number, `text-[13px]` |
+| `radii` | `border-radius` or `borderRadius` with a number, `rounded-[6px]` |
+
+It is a ratchet, not a gate. The app starts from whatever it has today:
+
+```sh
+npx ds-check            # prints the counts and, before there is a baseline, the ten worst files
+npx ds-check --update   # writes ds-check.json; commit it
+```
+
+Then add one step to the app's CI, after `npm ci`:
+
+```yaml
+- run: npx ds-check
+```
+
+From then on a pull request can lower a count but not raise it. A failure
+names the kind, the files that went up and the tokens to use instead.
+`npx ds-check --list colours` prints every line that has one, with its file
+and line number (add a folder to narrow it: `--list colours src/app`).
+
+A count that went down fails as well, until the new baseline is committed:
+run `npx ds-check --update` in the pull request that did the work. That is
+what locks the gain in; otherwise the next pull request could add the same
+number back.
+
+What it leaves alone, and how to tell it about the rest:
+
+- **Tokens being defined.** A line that gives a custom property its value
+  (`--brand: #123456;`) is not counted, so the accent block from
+  `accentCssFor()` and an app's own tokens pass.
+- **Comments, and these folders at any depth:** `node_modules`, `vendor`,
+  `dist`, `build`, `out`, `coverage`, `public`, `__tests__`, `ios`,
+  `android`, and `design-system` (a vendored copy of this package). Also
+  `*.test.*`, `*.spec.*`, `*.stories.*`, `*.min.*`, hidden folders and
+  symbolic links. A `tests/` or `e2e/` folder is checked unless you list it
+  in `ignore`.
+- **Real exceptions.** A colour that is data (a team's kit colour from an
+  API), or a brand asset. Put `ds-check-ignore` in a comment on that line and
+  say why, or wrap a block in `ds-check-disable` and `ds-check-enable`
+  comments.
+- **Folders that aren't the app's UI** (design documents, mock-ups, email
+  templates). List them in `ds-check.json`:
+
+  ```json
+  { "include": ["src", "app"], "ignore": ["docs/", "src/emails/"] }
+  ```
+
+  `include` is what the baseline covers. A folder named there that doesn't
+  exist stops the check with an error, so a renamed `src/` can't pass as
+  "nothing found".
+
+The counts come from patterns, not a parser, so they are close, not exact.
+That is enough for a ratchet, which only needs the same answer for the same
+code. An app that doesn't install the package with npm (it copies the CSS in)
+runs the script from a checkout or with
+`npx --package=github:MisterBeardy/design-system#vX.Y.Z ds-check`.

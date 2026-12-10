@@ -97,6 +97,12 @@ the steps are the same.
 
 ## 4. CSS imports
 
+> **Since `styles-without-fonts.css` (1.6.0):** an app that
+> hosts its own fonts imports that one file instead of the list at the end of
+> this step, and gets every token file a later release adds. The steps below
+> are kept for an app still on the file-by-file list while it moves to 1.0.
+> See `ADOPTING.md`, "Which stylesheet to import".
+
 If you import the barrel, `@misterbeardy/design-system/styles.css`, this
 whole step is already done: skip to 5. It's for apps that import the token
 files one by one, usually because a strict `font-src` CSP or Turbopack won't

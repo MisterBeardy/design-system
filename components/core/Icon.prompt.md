@@ -6,8 +6,8 @@ Icon — the house glyphs, drawn in the colour of whatever holds them.
 <Icon name="alert" size={24} label="Sync failed" />
 ```
 
-Sixteen glyphs on one 20×20 grid, with a 1.75 stroke and round caps and joins:
-`check`, `close`, `plus`, `chevron-right`, `chevron-down`, `alert`, `info`,
+Eighteen glyphs on one 20×20 grid, with a 1.75 stroke and round caps and joins:
+`check`, `close`, `plus`, `more`, `chevron-left`, `chevron-right`, `chevron-down`, `alert`, `info`,
 `inbox`, `search`, `calendar`, `pin`, `map`, `bolt`, `ruler`, `thermometer`,
 `trophy`. `ICON_NAMES` lists them. Use these before drawing your own, so the
 same idea looks the same in every app. Never use an emoji instead.
@@ -28,6 +28,12 @@ It draws in `currentColor`. Inside a `GlyphTile` it takes the tile's on-colour
 themes. Beside text it takes the text's colour. Set `color` on it, or on its
 parent, only to follow a rule that already exists: `--text-muted` for a quiet
 glyph, a status `-text` token in a message.
+
+It is a block, so a flex or grid parent places it and nothing hangs under it.
+Directly inside a `Button` or a `Chip` it joins the line of text instead, so
+`<Icon name="plus" /> Add trip` reads on one line; the gap is the space typed
+between them. In a line of copy of your own, give it
+`style={{ display: "inline-block", verticalAlign: "middle" }}`.
 
 It's hidden from screen readers unless you give it a `label`. Give one only
 when the glyph is the only thing saying what something is; when a word

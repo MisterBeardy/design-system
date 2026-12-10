@@ -24,19 +24,25 @@
 // accent, in either theme. `npm run check` recomputes it and fails when it's
 // stale. (It used to be one `dataLast` slot, measured in light only, which left
 // IdleAirport's first series an ochre beside its amber accent in dark.)
+//
+// One row per app, and an app uses the row with its own key: a row is what the
+// app looks like, so an app that calls accentCssFor() with another app's key
+// makes both rows wrong. An app folded into another one takes that app's row
+// and its own row is deleted (through ALIASES if anything still asks for the
+// old key). A row no app uses yet says so in its `note`, and stays so its hue
+// is kept clear for whatever takes it.
 const ROWS = [
   { key: 'oneofus',        name: 'OneOfUs',              hue: 70,  chroma: 0.17, dataOrder: [2, 3, 4, 6, 1, 5], note: 'Real brand color #d97706' },
   { key: 'idleairport',    name: 'IdleAirport',          hue: 75,  chroma: 0.14, dataOrder: [2, 3, 4, 6, 1, 5], note: 'Real brand color #ffd24a' },
   { key: 'wescup',         name: 'Wes Cup',              hue: 95,  chroma: 0.15, dataOrder: [2, 3, 4, 6, 5, 1] },
   { key: 'parametricchaos',name: 'ParametricChaos',      hue: 155, chroma: 0.13, dataOrder: [1, 2, 4, 5, 6, 3] },
-  { key: 'fivebucks',      name: "That'll Be 5 Bucks",   hue: 185, chroma: 0.13, dataOrder: [1, 2, 4, 5, 6, 3] },
+  { key: 'fivebucks',      name: "That'll Be 5 Bucks",   hue: 45,  chroma: 0.15, dataOrder: [1, 2, 3, 4, 6, 5], note: 'The orange added in 1.4.0 as `commandcenter` for the surfacebuddy web app, since archived and folded into this one' },
   { key: 'washmycar',      name: 'WashMyCar',            hue: 230, chroma: 0.13, dataOrder: [1, 2, 5, 6, 3, 4] },
   { key: 'idrovewhere',    name: 'iDroveWhere',          hue: 256, chroma: 0.15, dataOrder: [1, 2, 5, 3, 6, 4] },
   { key: 'modeler',        name: 'Modeler',              hue: 300, chroma: 0.16, dataOrder: [1, 3, 5, 2, 6, 4] },
   { key: 'scoreacardgame', name: 'ScoreACardGame',       hue: 20,  chroma: 0.16, dataOrder: [1, 3, 4, 6, 2, 5] },
   { key: 'sessionlog',     name: 'Session Log',          hue: 340, chroma: 0.15, dataOrder: [1, 3, 6, 5, 4, 2] },
   { key: 'infraconsole',   name: 'Infra Console',        hue: 125, chroma: 0.13, dataOrder: [2, 3, 4, 5, 6, 1] },
-  { key: 'commandcenter',  name: 'Command Center',       hue: 45,  chroma: 0.15, dataOrder: [1, 2, 3, 4, 6, 5] },
 ];
 
 // `dataLast` is kept for code that read it: the slot each app uses last.
@@ -48,6 +54,8 @@ export const APPS = ROWS.map((row) => ({ ...row, dataLast: row.dataOrder[row.dat
 export const ALIASES = {
   drinkwin: 'wescup',
   whatwillithink: 'modeler',
+  // The row That'll Be 5 Bucks pasted until it took the orange under its own key.
+  commandcenter: 'fivebucks',
 };
 
 /** The registry row for an app key, following a renamed key to its new one.

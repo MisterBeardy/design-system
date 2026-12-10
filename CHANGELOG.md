@@ -52,6 +52,10 @@ under its version (see `CONTRIBUTING.md`).
 - **`GlyphTile` now carries the classes `ds-glyph` and `ds-glyph-auto`**
   beside any `className` the app passes. Nothing is styled from them at the
   default density.
+- **`Popover` now sits above `Sheet`** (z-index 800 to 950; the sheet stays at
+  900). A popover opened from a control inside a sheet used to open behind
+  it. An app that stacked something of its own between 800 and 950 to sit
+  above popovers should move it to a layer token.
 
 ### Added
 
@@ -103,6 +107,12 @@ under its version (see `CONTRIBUTING.md`).
   `guidelines/density.md` has every value and where it stops.
 - Guideline placeholders `{{comfortable:…}}`, `{{comfortable-px:…}}` and
   `{{comfortable-spec:…}}`, which state a token's value at that density.
+- **Layer tokens** in `tokens/materials.css`: `--layer-sticky` (700),
+  `--layer-sheet` (900), `--layer-dialog` (920), `--layer-popover` (950) and
+  `--layer-toast` (1000). `PageHeader`, `TabBar`, `Sheet`, `Popover` and
+  `Toast` read them instead of a number written into each component, so an
+  app can place its own overlays relative to them. The order is in the
+  elevation guideline (#119).
 
 ### Changed
 

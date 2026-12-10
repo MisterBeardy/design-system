@@ -13,6 +13,23 @@ The system is flat. A card is `surface` with a 1px `border` on a tinted `bg`, an
 
 The shadow is load-bearing in both: it says the surface is above the content rather than printed on it. Nowhere else in the system gets one.
 
+## Layers
+
+What sits above what, lowest first. The components read these tokens, and an app's own overlay takes the token for the kind of thing it is, not a number of its own: a made-up 9999 is how a menu ends up over a toast.
+
+| Token | Value | What sits there |
+|---|---|---|
+| `--layer-sticky` | {{--layer-sticky}} | `PageHeader` when sticky, `TabBar` when fixed, an app's own sticky bar |
+| `--layer-sheet` | {{--layer-sheet}} | `Sheet`, an app's own drawer or side panel |
+| `--layer-dialog` | {{--layer-dialog}} | A modal dialog and its backdrop |
+| `--layer-popover` | {{--layer-popover}} | `Popover`, an app's own menu or tooltip |
+| `--layer-toast` | {{--layer-toast}} | `Toast` |
+
+- Page content stays below `--layer-sticky`. For stacking inside one component (a badge over an avatar, a map control over the map) use 1 to 99.
+- The popover is above the sheet and the dialog because it can be opened from a control inside either one.
+- The toast is on top so a message is never hidden by the thing that caused it.
+- Use the token as it is (`z-index: var(--layer-popover)`), never `calc(var(--layer-sheet) + 1)` to squeeze a layer in between. If something doesn't fit the list, the list needs a new entry.
+
 ## Translucency
 
 Translucency is spent twice, and on one argument: the content behind is live and still matters. Under a `Sheet` you are reading the list *and* watching the map; under the `TabBar` the list keeps moving, which is how you know there's more below (see [chrome](chrome.md)). **Vibrancy is a signal, not a texture.** A translucent panel over a static page is decoration, and decoration isn't what the material is for.

@@ -11,6 +11,21 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`Menu`**: a list of actions behind a button. `items` (with `icon`, `hint`,
+  `danger`, `disabled`, `href` and separators), `onSelect(id)`, `align` and
+  `placement`. Arrow keys move, letters jump to an item, Escape closes, and
+  focus returns to the trigger. It is drawn on the body, so a scrolling table
+  can't clip it (#128).
+- **Icon `more`**: three dots, for the button that opens a menu.
+
+### Fixed
+
+- **`Popover`**: a `Menu` opened from inside a popover is treated as part of
+  it. Choosing an item or pressing Escape in the menu no longer closes the
+  popover.
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

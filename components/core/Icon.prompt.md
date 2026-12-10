@@ -6,8 +6,8 @@ Icon — the house glyphs, drawn in the colour of whatever holds them.
 <Icon name="alert" size={24} label="Sync failed" />
 ```
 
-Sixteen glyphs on one 20×20 grid, with a 1.75 stroke and round caps and joins:
-`check`, `close`, `plus`, `chevron-right`, `chevron-down`, `alert`, `info`,
+Eighteen glyphs on one 20×20 grid, with a 1.75 stroke and round caps and joins:
+`check`, `close`, `plus`, `more`, `chevron-left`, `chevron-right`, `chevron-down`, `alert`, `info`,
 `inbox`, `search`, `calendar`, `pin`, `map`, `bolt`, `ruler`, `thermometer`,
 `trophy`. `ICON_NAMES` lists them. Use these before drawing your own, so the
 same idea looks the same in every app. Never use an emoji instead.

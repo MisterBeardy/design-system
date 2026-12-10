@@ -11,6 +11,7 @@ export type IconName =
   | "inbox"
   | "info"
   | "map"
+  | "more"
   | "pin"
   | "plus"
   | "ruler"

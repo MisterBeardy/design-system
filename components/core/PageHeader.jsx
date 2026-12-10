@@ -36,7 +36,7 @@ export function PageHeader({
       {...props}
       className={cx("ds-page-header", className)}
       style={{
-        ...(sticky ? { position: "sticky", top: 0, zIndex: 700 } : null),
+        ...(sticky ? { position: "sticky", top: 0, zIndex: "var(--layer-sticky)" } : null),
         boxSizing: "border-box",
         display: "grid",
         gridTemplateColumns: "minmax(32px, auto) fit-content(100%) minmax(32px, auto)",

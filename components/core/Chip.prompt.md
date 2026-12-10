@@ -1,4 +1,4 @@
-Chip — small pill labels for status, category, or count.
+Chip — small pill labels for status or category.
 
 ```jsx
 <Chip tone="accent">SENT</Chip>

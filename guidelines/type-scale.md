@@ -7,12 +7,12 @@ category: Type
 
 Two families: **Space Grotesk** (`--font-display`) for all UI copy, **JetBrains Mono** (`--font-mono`) for data — numbers, codes, status labels. Both ship in the package (`fonts/`) and are declared by `@font-face` in `tokens/fonts.css`; an app that loads its own copies imports `styles-without-fonts.css`, which leaves that file out, and sets the two variables itself. The type scale below is `tokens/typography.css`, which declares no font files.
 
-Use the `--text-*` shorthands (each packs weight/size/line-height/family) rather than setting font properties by hand.
+Use the `--type-*` shorthands (each packs weight/size/line-height/family) rather than setting font properties by hand.
 
 | Token | Spec | Role |
 |---|---|---|
 | `--type-display` | 700 38px/1.05 | Page hero |
-| `--type-heading` | 700 24px/1.15 | Section heading |
+| `--type-heading` | 700 24px/1.15 | Section heading, `PageHeading` title |
 | `--type-subhead` | 600 17px/1.3 | Subheading |
 | `--type-body` | 400 15px/1.65 | Body copy (all UI text) |
 | `--type-label` | 500 11px/1.4 mono | Mono label, uppercase |
@@ -41,8 +41,9 @@ The components set their own type from a third group of role tokens, so the scal
 | `--type-tile-value` | 700 24px/1.3 | `StatTile` number |
 | `--type-tile-sub` | 400 11px/1.3 mono | `StatTile` sub-line |
 | `--type-message-title` | 600 14px/1.35 | `Banner` and `ErrorState` title, `Toast` message, `Popover` title |
-| `--type-message` | 400 13px/1.45 | `Banner` and `ErrorState` sentence |
+| `--type-message` | 400 13px/1.45 | `Banner` and `ErrorState` sentence, `PageHeading` sub-line |
 | `--type-page-sub` | 400 11px/1.35 | `PageHeader` sub-line |
 | `--type-tab` | 500 10px/1.2 | `TabBar` label |
+| `--type-tooltip` | 500 12px/1.35 | `Tooltip` text |
 
 Data (numbers, codes, deltas) goes in `--font-mono` with `font-variant-numeric: tabular-nums`; everything a person reads goes in `--font-display`. Pair mono values with `--tracking-caps` / `--tracking-stat` where the components already do.

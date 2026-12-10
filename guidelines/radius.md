@@ -9,8 +9,8 @@ category: Spacing
 |---|---|---|
 | `--radius-sm` | 6px | `GlyphTile` |
 | `--radius-md` | 10px | Inputs, buttons, segmented track |
-| `--radius-lg` | 14px | `Card`, `StatTile` |
-| `--radius-xl` | 20px | `Sheet` top corners; for app code, other large panels (a modal, a hero card) |
+| `--radius-lg` | 14px | `Card`, `StatTile`, `Dialog` |
+| `--radius-xl` | 20px | `Sheet` top corners; for app code, other large panels (a drawer, a hero card) |
 | `--radius-pill` | 999px | `Chip`, `Switch` track |
 | `--radius-card` | 12px | The grouped `Group` card |
 

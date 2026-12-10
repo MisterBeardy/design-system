@@ -10,4 +10,5 @@
 @import "./tokens/spacing.css";
 @import "./tokens/motion.css";
 @import "./tokens/materials.css";
+@import "./tokens/density.css";
 @import "./components/core/core.css";

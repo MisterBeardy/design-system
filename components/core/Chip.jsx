@@ -16,7 +16,7 @@ export function Chip({ tone = "neutral", mono = true, children, style, ...props 
         font: mono ? "var(--type-chip)" : "var(--type-chip-display)",
         letterSpacing: mono ? "var(--tracking-caps)" : "normal",
         borderRadius: "var(--radius-pill)",
-        padding: "5px 12px",
+        padding: "var(--chip-pad, 5px 12px)",
         ...tones[tone],
         ...style,
       }}

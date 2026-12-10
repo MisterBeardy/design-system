@@ -27,3 +27,5 @@ Not a toggle. Two options that are on/off ("Enabled" / "Disabled") is a
 On a touch screen each option takes taps across 44px of height, reaching
 beyond the track while drawn at the same size. Leave room above and below
 before the next control.
+
+Under `data-density="comfortable"` (see `guidelines/density.md`) it is drawn larger, with its 44px tap area for any pointer, not only a touch one.

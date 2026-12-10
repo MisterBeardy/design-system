@@ -120,7 +120,7 @@ the panel belongs to its tab. Past eight, or with a second level, it's a
 Where one place in the app holds more pages than a `Segmented` can (settings,
 an account area), `SideNav` lists them down the side, with one level of
 sections under a page's name: Display, then Appearance, Top bar, Camera. Below
-700px it becomes the grouped list a phone expects, chevron rows in `Group`s,
+the tablet breakpoint (720px) it becomes the grouped list a phone expects, chevron rows in `Group`s,
 and the page opens in its place under a back bar. Pass the page as its
 `children` and it does that layout itself.
 
@@ -128,3 +128,12 @@ The current page takes `--accent-soft` and `--accent-text`, the one accent on
 the rail, as on the `TabBar`. Sections open and close (`aria-expanded`); the
 pages are buttons with `aria-current="page"`. Never more than one level: a
 section inside a section is a screen of its own.
+
+It is also an app's main sidebar. Items take an `href` (with the router's
+link as `linkAs`), a `badge`, and `{ heading }` and `{ divider: true }`
+markers between them; `header` and `footer` hold the app's name and the
+account; `collapsed` shrinks the rail to icons. Every sidebar in the
+portfolio is this one component, so the spacing, the group labels and the
+current item's tint are the same in every app. The rail's layout is in
+`core.css` (the `ds-sidenav-*` classes), so an app without React writes the
+same markup; `SideNav.prompt.md` has it.

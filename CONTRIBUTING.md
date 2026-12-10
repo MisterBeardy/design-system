@@ -15,6 +15,13 @@ Releases up to v0.8.0 were made straight from `main`, before this.
 - Run `npm run check` (colour rules and the changelog) and `npm run build`
   (commit what it rebuilds: `dist/`, the icon data and `guidelines/`). CI runs
   both and fails if either is out of date.
+- Run `npm test`. It renders every component in a browser (Chromium, through
+  Playwright; the first time, run `npx playwright install chromium`) and
+  checks that nothing throws, that every control shows a focus ring and works
+  from the keyboard, and that Popover, Sheet and Toast open where they should.
+  A new component needs a `<Fixture>` in `tests/fixtures/app.jsx`, or the
+  suite fails and says which; add its keyboard and focus behaviour to the
+  specs beside it. A bug fix comes with the test that would have caught it.
 - Guidelines are edited in `guidelines/src/`, never in `guidelines/`. Where a
   guideline states a token's value, write a placeholder — `{{--space-3}}`,
   `{{dark:--bg}}`, `{{spec:--type-body}}` — and the build fills it in from

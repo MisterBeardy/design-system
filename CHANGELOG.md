@@ -11,6 +11,17 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **Component tests.** `npm test` renders every exported component in a
+  browser and checks that none throws or logs a React warning, that each draws
+  in light and dark and fits a 390px screen, that every control shows a focus
+  ring, that the controls with keyboard behaviour of their own respond to it,
+  and that Popover, Sheet and Toast open in the right place and give focus
+  back when they close. CI runs it on every pull
+  request. Nothing changes for apps: the tests are not in the published
+  package. (#123)
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

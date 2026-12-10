@@ -82,6 +82,43 @@ test("Segmented: a radio group; choosing one moves the tick", async ({ page }) =
   await expect(group.getByRole("radio", { name: "Month" })).not.toBeChecked();
 });
 
+test("Segmented: one Tab stop; arrow keys, Home and End move the choice and wrap", async ({ page }) => {
+  const group = page.getByRole("radiogroup", { name: "Range" });
+  const radio = (name) => group.getByRole("radio", { name });
+  await expect(radio("Month")).toHaveAttribute("tabindex", "0");
+  await expect(radio("Week")).toHaveAttribute("tabindex", "-1");
+  await expect(radio("Year")).toHaveAttribute("tabindex", "-1");
+  await radio("Month").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#segmented-value")).toHaveText("year");
+  await expect(radio("Year")).toBeFocused();
+  await expect(radio("Year")).toHaveAttribute("tabindex", "0");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#segmented-value")).toHaveText("week");
+  await expect(radio("Week")).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator("#segmented-value")).toHaveText("year");
+  await page.keyboard.press("Home");
+  await expect(page.locator("#segmented-value")).toHaveText("week");
+  await page.keyboard.press("End");
+  await expect(page.locator("#segmented-value")).toHaveText("year");
+  // Tab leaves the group in one press from the first option: the options
+  // after it are not Tab stops.
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Tab");
+  await expect(group.locator(":focus")).toHaveCount(0);
+});
+
+test("Segmented: in a right-to-left page the right arrow goes back", async ({ page }) => {
+  await page.evaluate(() => { document.documentElement.dir = "rtl"; });
+  const group = page.getByRole("radiogroup", { name: "Range" });
+  await group.getByRole("radio", { name: "Month" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#segmented-value")).toHaveText("week");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#segmented-value")).toHaveText("month");
+});
+
 test("Swatches: arrow keys move the choice and wrap", async ({ page }) => {
   const group = page.getByRole("radiogroup", { name: "Theme" });
   await group.getByRole("radio", { name: "Blue" }).focus();

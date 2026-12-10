@@ -1,7 +1,7 @@
 /* fonts.css declares the two faces from the package's own files (../fonts/),
-   so nothing is downloaded from Google. An app that loads its own copies skips
-   it, or skips this barrel and imports the files below one by one (see
-   ADOPTING.md). */
+   so nothing is downloaded from Google. An app that loads the faces itself
+   imports styles-without-fonts.css instead: the same list minus this first
+   line (see ADOPTING.md). `npm run check` holds the two lists to each other. */
 @import "./tokens/fonts.css";
 @import "./tokens/typography.css";
 @import "./tokens/colors.css";

@@ -60,6 +60,11 @@ under its version (see `CONTRIBUTING.md`).
   `narrow` default is now the tablet breakpoint. Between 700 and 719px wide
   the rail becomes the list and an anchored popover becomes a sheet, where
   before they did not. An app that passes `narrow` itself is unaffected.
+- **An app that imports the token files one by one should switch to one
+  line.** `styles-without-fonts.css` if its list leaves out
+  `tokens/fonts.css`, `styles.css` if it has it. Nothing breaks if it
+  doesn't, but it will miss any token file a later release adds.
+  `ADOPTING.md`, "Which stylesheet to import", has the diff.
 
 ### Added
 
@@ -180,6 +185,12 @@ under its version (see `CONTRIBUTING.md`).
   `min`, `max`, `step`, a `label` with the value shown beside it, `format`
   for the unit, `onChange` along the drag and `onChangeEnd` when it ends.
   Works alone or inside a `Field` (#131).
+- **`styles-without-fonts.css`**: everything in `styles.css` except
+  `tokens/fonts.css`, for an app that loads the two faces itself. It replaces
+  the hand-written list of token files that five apps carry. `npm run check`
+  now fails if the two entry points list different files, or if a
+  `tokens/*.css` file is in neither or is missing from `package.json`'s
+  `exports` (#122).
 
 ### Changed
 
@@ -190,6 +201,9 @@ under its version (see `CONTRIBUTING.md`).
   app. No value in the registry changed, so no app's colours move by
   upgrading; the header now states the rule (one row per app, used under its
   own key).
+- **`ADOPTING.md` names two supported import routes** and no longer offers
+  the file-by-file one. It also drops the claim that `styles.css` downloads
+  fonts from Google, which stopped being true in 1.0.
 
 ### Fixed
 

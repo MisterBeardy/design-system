@@ -1,0 +1,14 @@
+/* Everything in styles.css except tokens/fonts.css, for an app that loads the
+   two faces itself (next/font, or faces of its own) and maps them onto
+   --font-display and --font-mono. See ADOPTING.md.
+
+   Import this file, not the token files one by one: a token file added in a
+   later release reaches an app through here with no edit on its side.
+   `npm run check` holds this list and styles.css to the same files. */
+@import "./tokens/typography.css";
+@import "./tokens/colors.css";
+@import "./tokens/spacing.css";
+@import "./tokens/motion.css";
+@import "./tokens/materials.css";
+@import "./tokens/density.css";
+@import "./components/core/core.css";

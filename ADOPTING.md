@@ -43,7 +43,9 @@ Every app owns exactly one hue. Check `app-registry.js` in this package:
   `transpilePackages` entry left from before 0.3.0; it's harmless but no longer
   needed.
 - Import `"@misterbeardy/design-system/styles.css"` once at the app root,
-  before app-local styles.
+  before app-local styles. An app that loads the two faces itself imports
+  `styles-without-fonts.css` instead. Those are the two supported routes;
+  "Which stylesheet to import", below, says which is yours.
 - **The two faces come with the package**, so nothing is fetched from Google:
   `styles.css` declares them (`tokens/fonts.css`, files in `fonts/`, every
   subset Google served: latin, latin-ext, Vietnamese, and Cyrillic and Greek
@@ -96,36 +98,69 @@ Every app owns exactly one hue. Check `app-registry.js` in this package:
   ```
   Usage rules are in the `.prompt.md` beside each component source.
 
-**If you can't import `styles.css`** — it starts by downloading the fonts
-from Google (`tokens/fonts.css`), which a strict `font-src` CSP will block,
-and some bundlers (Turbopack) reject an `@import` that isn't first in the
-file. In that case self-host the two faces (e.g. `next/font/google`) and
-import every other file yourself — everything except `fonts.css`:
+#### Which stylesheet to import
 
-```css
-@import "@misterbeardy/design-system/tokens/typography.css"; /* ← the type scale */
-@import "@misterbeardy/design-system/tokens/colors.css";
-@import "@misterbeardy/design-system/tokens/spacing.css";
-@import "@misterbeardy/design-system/tokens/motion.css";
-@import "@misterbeardy/design-system/tokens/materials.css";
-@import "@misterbeardy/design-system/tokens/density.css";
-@import "@misterbeardy/design-system/core.css";   /* ← easy to forget */
+There are two, and every setup uses exactly one of them.
+
+| Import | When |
+|---|---|
+| `@misterbeardy/design-system/styles.css` | The default. Everything: the two faces, the tokens and `core.css`. |
+| `@misterbeardy/design-system/styles-without-fonts.css` | The app loads the faces itself (`next/font`, or faces of its own that it maps onto `--font-display` and `--font-mono`). The same files as `styles.css` minus `tokens/fonts.css`. |
+
+```js
+// app/layout.tsx, main.tsx: before the app's own styles
+import "@misterbeardy/design-system/styles.css";
 ```
 
-`typography.css` is not optional either, and it downloads nothing: it's the
-type scale every component sets its text from (`--type-button`,
-`--type-row-label`, …). Before 1.0 it also carried the font download,
-so apps that couldn't take it left it out, and their Buttons,
-Chips and StatTiles fell back to the page's font. Never copy its values into
-your own CSS instead; import it.
+```css
+/* or from CSS: globals.css, straight after Tailwind's own import */
+@import "tailwindcss";
+@import "@misterbeardy/design-system/styles-without-fonts.css";
+```
 
-`core.css` is not optional. It carries the rules that can't be inline styles —
+Either works from JavaScript or from CSS, with two things to know:
+
+- **From CSS, put it at the top, with the other imports.** An `@import` may
+  follow another `@import` but nothing else: it has to come before every
+  other rule in the file, and some bundlers (Turbopack) reject one that
+  doesn't.
+- **`styles.css` through `postcss-import`: import it from JavaScript
+  instead.** That tool inlines the file without rebasing `url()`, so the font
+  paths in `fonts.css` would resolve against your own CSS.
+  `styles-without-fonts.css` has no `url()` and is safe either way.
+
+**Don't import the token files one by one.** Earlier versions of this guide
+offered that as the route for an app that couldn't take `fonts.css`, and five
+apps took it. It works until the package gains a file: an app listing
+`typography.css`, `colors.css`, `spacing.css`, `motion.css`, `materials.css`
+and `core.css` by hand gets nothing from a seventh until someone edits its
+import list, and nothing tells them to. Replace the list with one line:
+
+```diff
+-@import "@misterbeardy/design-system/tokens/typography.css";
+-@import "@misterbeardy/design-system/tokens/colors.css";
+-@import "@misterbeardy/design-system/tokens/spacing.css";
+-@import "@misterbeardy/design-system/tokens/motion.css";
+-@import "@misterbeardy/design-system/tokens/materials.css";
+-@import "@misterbeardy/design-system/core.css";
++@import "@misterbeardy/design-system/styles-without-fonts.css";
+```
+
+(With `tokens/fonts.css` at the top of that list, the one line is
+`styles.css`.) The single files stay exported, for a tool that wants one of
+them: a script reading `colors.css`, a page that needs only the tokens. An
+app's own stylesheet should not be that tool.
+
+Neither file is optional in parts. `typography.css` is the type scale every
+component sets its text from (`--type-button`, `--type-row-label`, …) and
+downloads nothing; without it Buttons, Chips and StatTiles fall back to the
+page's font. `core.css` carries the rules that can't be inline styles:
 `Row`'s hairline separators, `:last-child`, hover, focus rings, and the
-`box-sizing` the rows depend on. Skip it and the list still renders, just
-subtly wrong and with no focus rings, which is the worst kind of broken.
+`box-sizing` the rows depend on. Both entry points include both, which is the
+reason to use an entry point.
 
-Self-hosting the fonts? `fonts.css` is the one file you skip, so declare what
-it would have: map your faces onto the two names the type scale reads —
+Loading the fonts yourself? `fonts.css` is the one file you skip, so declare
+what it would have: map your faces onto the two names the type scale reads —
 `--font-display` and `--font-mono` — and declare the font variables on
 `<html>`, not `<body>`: a `:root` custom property can't resolve a variable
 declared on a descendant, and every descendant then inherits the broken value.
@@ -149,8 +184,9 @@ declared on a descendant, and every descendant then inherits the broken value.
 kiosk, a wall dashboard): set `data-density="comfortable"` on `<html>`, or on
 that page's wrapper, instead of redefining `--type-*` in the app. It raises the
 small type and draws controls at 44px; `guidelines/density.md` lists what
-changes. If you import the token files one by one, or vendor them, add
-`tokens/density.css` after the others.
+changes. Both stylesheets above include it. An app that still imports the
+token files one by one, or vendors them, adds `tokens/density.css` after the
+others.
 
 ## 3. Accent override
 
@@ -348,7 +384,7 @@ Uses @misterbeardy/design-system (github.com/MisterBeardy/design-system).
 - Type: page text in var(--font-display) (Space Grotesk), numbers and data in
   var(--font-mono) (JetBrains Mono, tabular). No other faces loaded. Tailwind:
   --font-sans → var(--font-display); --font-mono stays out of @theme.
-- Styles imported: <styles.css | every token file but fonts.css, plus core.css, because …>
+- Styles imported: <styles.css | styles-without-fonts.css, because the app loads the faces with …>
 - Settings/list/stats UI uses Group/Row/GlyphTile/Segmented/Switch/StatStrip.
   Colour goes on the glyph tile, never on the card surface. Data colour
   (<name the app's categorical palettes>) never collapses into the accent.
@@ -384,10 +420,10 @@ language (Group/Row/GlyphTile/Segmented/Switch/StatStrip) so I can see it
 land. Then stop — the rest of the screens migrate incrementally as they're
 touched, never in a mass restyle pass.
 
-Two things that are easy to get wrong: if you can't import styles.css (a
-bundler restriction, say), you must still import
-typography.css and core.css explicitly, or components lose their type and
-separators and focus rings silently won't render. And don't bridge the app's
+Two things that are easy to get wrong: import one of the two entry points
+(styles.css, or styles-without-fonts.css if the app loads the fonts itself),
+never the token files one by one, or the app misses any file a later release
+adds. And don't bridge the app's
 categorical/data colours to the accent — data colour is sacred; it comes from
 the data palette (--data-1 … --data-6, <GlyphTile data={n}>), in the order
 dataOrderFor("<app-key>") gives.

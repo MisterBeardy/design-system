@@ -27,7 +27,9 @@ import type { ErrorStateProps } from "./ErrorState";
 import type { PageHeaderProps } from "./PageHeader";
 import type { ToolbarProps } from "./Toolbar";
 import type { TabBarProps, TabBarItem } from "./TabBar";
-import type { SideNavProps, SideNavItem, SideNavPage } from "./SideNav";
+import type { SideNavProps, SideNavItem, SideNavPage, SideNavSection, SideNavHeading, SideNavDivider } from "./SideNav";
+import type { PageShellProps } from "./PageShell";
+import type { PageHeadingProps } from "./PageHeading";
 
 export type {
   ButtonProps,
@@ -70,6 +72,11 @@ export type {
   SideNavProps,
   SideNavItem,
   SideNavPage,
+  SideNavSection,
+  SideNavHeading,
+  SideNavDivider,
+  PageShellProps,
+  PageHeadingProps,
 };
 
 export declare const Button: FC<ButtonProps>;
@@ -113,3 +120,5 @@ export declare const PageHeader: FC<PageHeaderProps>;
 export declare const Toolbar: FC<ToolbarProps>;
 export declare const TabBar: FC<TabBarProps>;
 export declare const SideNav: FC<SideNavProps>;
+export declare const PageShell: FC<PageShellProps>;
+export declare const PageHeading: FC<PageHeadingProps>;

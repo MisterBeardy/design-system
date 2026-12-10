@@ -47,6 +47,35 @@ button is a keyboard trap that goes nowhere. On a touch screen a row with
 `onClick` is at least 44px tall (Apple's minimum row height): rows stack edge to
 edge, so it grows rather than borrowing tap area from its neighbours.
 
+**A row that goes somewhere is a link: pass `href`.** It renders an `<a>`, so
+it can be opened in a new tab and shows its address like any link. In an app with a
+router, pass the router's link as `as` so the page doesn't reload:
+
+```jsx
+import Link from "next/link";
+
+<Group>
+  {trips.map((t) => (
+    <Row key={t.id} as={Link} href={`/trips/${t.id}`}
+         label={t.name} value={t.miles} chevron
+         selected={t.id === currentId} />
+  ))}
+</Group>
+```
+
+Don't wrap a `Row` in a link to get this: the row is then a link holding a
+block, and the app has to write its own hover and focus styles for it.
+
+`selected` marks the current row of a list of choices or places (the open
+conversation, the chosen plan): the row takes the accent tint and
+`aria-current`. One row per list.
+
+If a row does have to sit inside a wrapper (an `<li>`, a drag handle, a div
+holding the row and its expanded detail), its separator still shows: inside a
+`Group` only the row at the very end of the card loses its rule. (One Group
+inside another's card is not covered: the inner list's last row can show a rule.) In plain HTML, put
+`class="ds-group-list"` on the card that holds the rows to get the same.
+
 The separator is drawn on the row and inset to the label's leading edge, so it
 starts where the text starts rather than cutting under the glyph. That inset is
 the whole reason grouped lists read as tidy; without it you get a ladder of

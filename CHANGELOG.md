@@ -176,6 +176,10 @@ under its version (see `CONTRIBUTING.md`).
   no room above, follows the control on scroll, and is drawn on the body, so
   nothing clips it.
   New token `--type-tooltip` (#130).
+- **`Slider`**: a number picked by dragging, on a real range input. `value`,
+  `min`, `max`, `step`, a `label` with the value shown beside it, `format`
+  for the unit, `onChange` along the drag and `onChangeEnd` when it ends.
+  Works alone or inside a `Field` (#131).
 
 ### Changed
 

@@ -13,6 +13,7 @@ export { GlyphTile } from "./GlyphTile.jsx";
 export { Segmented } from "./Segmented.jsx";
 export { Tabs } from "./Tabs.jsx";
 export { Switch } from "./Switch.jsx";
+export { Slider } from "./Slider.jsx";
 export { StatStrip } from "./StatStrip.jsx";
 export { Table } from "./Table.jsx";
 export { Swatches } from "./Swatches.jsx";

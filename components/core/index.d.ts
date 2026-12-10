@@ -12,6 +12,7 @@ import type { GlyphTileProps, GlyphTone } from "./GlyphTile";
 import type { TabsProps, TabsItem } from "./Tabs";
 import type { SegmentedProps, SegmentedOption } from "./Segmented";
 import type { SwitchProps } from "./Switch";
+import type { SliderProps } from "./Slider";
 import type { StatStripProps, StatStripItem } from "./StatStrip";
 import type { TableProps, TableColumn } from "./Table";
 import type { SwatchesProps, SwatchOption } from "./Swatches";
@@ -55,6 +56,7 @@ export type {
   TabsItem,
   SegmentedOption,
   SwitchProps,
+  SliderProps,
   StatStripProps,
   StatStripItem,
   TableProps,
@@ -112,6 +114,7 @@ export declare const GlyphTile: FC<GlyphTileProps>;
 export declare function Segmented<T extends string = string>(props: SegmentedProps<T>): ReactElement;
 export declare function Tabs<T extends string = string>(props: TabsProps<T>): ReactElement;
 export declare const Switch: FC<SwitchProps>;
+export declare const Slider: FC<SliderProps>;
 export declare const StatStrip: FC<StatStripProps>;
 export declare function Table<Row = Record<string, unknown>>(props: TableProps<Row>): ReactElement;
 export declare function Swatches<T extends string = string>(props: SwatchesProps<T>): ReactElement;

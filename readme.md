@@ -102,6 +102,7 @@ changes colour, and per-app accents are untouched.
 | `Segmented` | Replaces short tab rows and year/range pickers. Three or four options, max; past that it is `Tabs`. |
 | `Tabs` | The sections of one page, each with its own panel, when there are five to eight or the names are long. The accent rule marks the current one. |
 | `Switch` | Replaces the checkbox wherever the change takes effect immediately. |
+| `Slider` | A number where the rough amount matters more than the exact figure. Always shows its value. |
 | `Swatches` | One colour from a few (a theme, a livery). The chosen one's name goes beside it in text. |
 | `Field` | A form is a grouped list whose rows take input: label left, bare control right, help or error under it. |
 | `Sheet` | The one elevation and the one translucent surface: a panel over live content, which it never dims. |
@@ -281,7 +282,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   `tokens/motion.css`, `tokens/materials.css`, and `tokens/density.css` (the
   larger scale behind `data-density="comfortable"`; `guidelines/density.md`)
 - `components/core/` — Button, Chip, Badge, Card, Input, SearchField, StatTile, Group, Row,
-  GlyphTile, Segmented, Tabs, Switch, StatStrip, Table, Swatches, Icon; for elevation Sheet,
+  GlyphTile, Segmented, Tabs, Switch, Slider, StatStrip, Table, Swatches, Icon; for elevation Sheet,
   Popover, Dialog, Menu and Tooltip; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, Progress, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav, PageShell, PageHeading (`.jsx` + `.d.ts` + `.prompt.md` each)

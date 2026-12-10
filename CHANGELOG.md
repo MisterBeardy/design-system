@@ -13,26 +13,6 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Upgrading
 
-- **An `Icon` gets its `display` from `core.css` now, not an inline style**,
-  and is inline directly inside a `Button` (beside a label) or a `Chip`; see
-  Fixed. Three things to check in an app:
-  - A wrapper added to put an icon beside a label (`<span style={{ display:
-    "flex", gap: 6 }}><Icon /> Add</span>`) still works, because the icon is
-    no longer a direct child of the button. It can be deleted; type a space
-    between the icon and the label instead.
-  - A `Button` you turned into a flex row yourself (`style={{ display:
-    "flex", gap: 6 }}` on the Button, with the `Icon` directly inside) keeps
-    its layout, but the glyph is lifted by about 1px, and with a 20px
-    icon the button is the height of its label (about 2px shorter). Drop the
-    style to get the built-in layout.
-  - `Button` now sets `data-icon-only` when its only child is an `Icon`.
-    Plain-HTML buttons that hold only an `<svg class="ds-icon">` should set
-    it too (`guidelines/plain-html.md`). It looks at the child itself, so an
-    icon-only button whose `Icon` is inside your own component or a fragment
-    is not marked, and is about 1.5px shorter than before (the height of a
-    button with a label). Pass `data-icon-only=""` to keep the old size.
-  - A `Chip` holding only an icon is now the height of a chip with text
-    (24px; it was 22px with a 12px icon and 26px with a 16px one).
 - **Rows inside a wrapper get their separators back.** A `Row` wrapped in a
   link or an `<li>` was the last child of its wrapper, so core.css hid
   its separator and the list had none. Inside a `Group` a row now loses its
@@ -105,6 +85,26 @@ under its version (see `CONTRIBUTING.md`).
 - **Small edges that moved.** A control inside a `<fieldset disabled>` is now
   dimmed like one with `disabled` on itself. A `Button` given a `size` the
   system doesn't know is drawn at `md` instead of with the browser's padding.
+- **An `Icon` gets its `display` from `core.css` now, not an inline style**,
+  and is inline directly inside a `Button` (beside a label) or a `Chip`; see
+  Fixed. Three things to check in an app:
+  - A wrapper added to put an icon beside a label (`<span style={{ display:
+    "flex", gap: 6 }}><Icon /> Add</span>`) still works, because the icon is
+    no longer a direct child of the button. It can be deleted; type a space
+    between the icon and the label instead.
+  - A `Button` you turned into a flex row yourself (`style={{ display:
+    "flex", gap: 6 }}` on the Button, with the `Icon` directly inside) keeps
+    its layout, but the glyph is lifted by about 1px, and with a 20px
+    icon the button is the height of its label (about 2px shorter). Drop the
+    style to get the built-in layout.
+  - `Button` now sets `data-icon-only` when its only child is an `Icon`.
+    Plain-HTML buttons that hold only an `<svg class="ds-icon">` should set
+    it too (`guidelines/plain-html.md`). It looks at the child itself, so an
+    icon-only button whose `Icon` is inside your own component or a fragment
+    is not marked, and is about 1.5px shorter than before (the height of a
+    button with a label). Pass `data-icon-only=""` to keep the old size.
+  - A `Chip` holding only an icon is now the height of a chip with text
+    (24px; it was 22px with a 12px icon and 26px with a 16px one).
 
 ### Added
 
@@ -264,6 +264,20 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Fixed
 
+- **`Segmented` works from the keyboard like the radio group it says it is.**
+  It announced `role="radiogroup"` but every option was its own Tab stop and
+  the arrow keys did nothing. Now Tab lands on the chosen option only (the
+  first one when nothing is chosen), the arrow keys move the choice and wrap
+  round (mirrored in a right-to-left page), and Home and End jump to the
+  ends, the same as `Swatches`. It looks the same. An `onKeyDown` passed to
+  `Segmented` still runs first, and calling `preventDefault()` in it stops
+  the move. (#148)
+- **A wrapped `Row` lost its separator** (#100), see Upgrading.
+- **The type-scale guideline named the deprecated `--text-*` shorthands**
+  (#105). It now says `--type-*`.
+- **`Popover`**: a `Menu` opened from inside a popover is treated as part of
+  it. Choosing an item or pressing Escape in the menu no longer closes the
+  popover.
 - **An `Icon` and its label sit on one line in a `Button` and a `Chip`.**
   `<Button><Icon name="plus" /> Add trip</Button>`, the example in the Icon
   docs, drew the icon above the text, because an icon is a block. Directly
@@ -271,12 +285,6 @@ under its version (see `CONTRIBUTING.md`).
   label, and adds no height. A text-only button, a button whose only child
   is an `Icon`, and a chip without an icon are unchanged, pixel for pixel.
   (#143)
-- **A wrapped `Row` lost its separator** (#100), see Upgrading.
-- **The type-scale guideline named the deprecated `--text-*` shorthands**
-  (#105). It now says `--type-*`.
-- **`Popover`**: a `Menu` opened from inside a popover is treated as part of
-  it. Choosing an item or pressing Escape in the menu no longer closes the
-  popover.
 
 ### Documentation
 

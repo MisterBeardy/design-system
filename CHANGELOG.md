@@ -11,6 +11,31 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Upgrading
+
+- **Rows inside a wrapper get their separators back.** A `Row` wrapped in a
+  link or an `<li>` was the last child of its wrapper, so core.css hid
+  its separator and the list had none. Inside a `Group` a row now loses its
+  rule only when nothing follows it in the card. A list that looked right only because of
+  that bug (wrapped rows meant to have no rules) will now show them. An app
+  that patched this itself (`.my-link .ds-row:last-child::after { display:
+  block }`) can delete the patch; leaving it in does no harm.
+
+### Added
+
+- **`Row` takes `href`, `as` and `selected`** (#100). `href` makes the row an
+  `<a>`; `as` swaps in the app's router link (`as={Link}`); `selected` tints
+  the current row and sets `aria-current`. Use them instead of wrapping a row.
+- **`ds-group-list`**, the class on a `Group`'s card. Plain HTML puts it on
+  the card that holds its rows so wrapped rows keep their separators.
+- **`ds-check`, a command apps run in CI** (#103). It counts hard-coded
+  colours, Tailwind palette classes, font sizes and radii in an app's source,
+  compares them with a committed baseline (`ds-check.json`) and fails when
+  any count goes up, or goes down without the baseline being updated.
+  `npx ds-check --update` writes the baseline;
+  `ADOPTING.md`, step 10, has the rest. Nothing changes for an app until it
+  adds the step.
+
 ### Changed
 
 - **The registry says which rows are in use.** That'll Be 5 Bucks uses its
@@ -20,6 +45,18 @@ under its version (see `CONTRIBUTING.md`).
   app. No value in the registry changed, so no app's colours move by
   upgrading; the header now states the rule (one row per app, used under its
   own key).
+
+### Fixed
+
+- **A wrapped `Row` lost its separator** (#100), see Upgrading.
+- **The type-scale guideline named the deprecated `--text-*` shorthands**
+  (#105). It now says `--type-*`.
+
+### Documentation
+
+- **`ADOPTING.md` has the full shadcn/ui bridge** (#107): the variable map,
+  and what to do about the three names shadcn and the design system both use
+  (`--border`, `--accent`, `--radius`).
 
 ## [1.5.0] — 2026-11-18
 

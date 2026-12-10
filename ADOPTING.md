@@ -335,6 +335,7 @@ Uses @misterbeardy/design-system (github.com/MisterBeardy/design-system).
 - Before UI work, read node_modules/@misterbeardy/design-system/readme.md —
   especially "Visual language" — and the .prompt.md beside each component used.
 - Never copy tokens; never hardcode a color that exists as a token.
+- CI runs `npx ds-check`; ds-check.json holds the baseline. Lower it, never raise it.
 ```
 
 ## 8. Show it off: the presskit
@@ -376,3 +377,72 @@ Already adopted an older version? Same prompt — it's incremental by
 construction. Point it at the latest tag and it'll reconcile what's missing
 (most likely: the grouped-list primitives, `core.css`, and the motion and
 materials tokens, none of which existed before v0.2.0).
+
+## 10. Keep it that way: `ds-check`
+
+An app that has adopted the tokens drifts back one literal at a time: a
+`#1f2937` here, a `font-size: 13px` there. `ds-check` ships with the package
+and stops that. It counts four kinds of hard-coded value in the app's source
+and fails when any count goes up:
+
+| Kind | What it counts |
+|---|---|
+| `colours` | `#hex`, `rgb()`, `hsl()`, `oklch()`, `oklab()` written out |
+| `palette` | Tailwind's own palette classes (`bg-slate-800`, `text-red-500`) |
+| `fontSizes` | `font-size` or `fontSize` with a number, `text-[13px]` |
+| `radii` | `border-radius` or `borderRadius` with a number, `rounded-[6px]` |
+
+It is a ratchet, not a gate. The app starts from whatever it has today:
+
+```sh
+npx ds-check            # prints the counts and, before there is a baseline, the ten worst files
+npx ds-check --update   # writes ds-check.json; commit it
+```
+
+Then add one step to the app's CI, after `npm ci`:
+
+```yaml
+- run: npx ds-check
+```
+
+From then on a pull request can lower a count but not raise it. A failure
+names the kind, the files that went up and the tokens to use instead.
+`npx ds-check --list colours` prints every line that has one, with its file
+and line number (add a folder to narrow it: `--list colours src/app`).
+
+A count that went down fails as well, until the new baseline is committed:
+run `npx ds-check --update` in the pull request that did the work. That is
+what locks the gain in; otherwise the next pull request could add the same
+number back.
+
+What it leaves alone, and how to tell it about the rest:
+
+- **Tokens being defined.** A line that gives a custom property its value
+  (`--brand: #123456;`) is not counted, so the accent block from
+  `accentCssFor()` and an app's own tokens pass.
+- **Comments, and these folders at any depth:** `node_modules`, `vendor`,
+  `dist`, `build`, `out`, `coverage`, `public`, `__tests__`, `ios`,
+  `android`, and `design-system` (a vendored copy of this package). Also
+  `*.test.*`, `*.spec.*`, `*.stories.*`, `*.min.*`, hidden folders and
+  symbolic links. A `tests/` or `e2e/` folder is checked unless you list it
+  in `ignore`.
+- **Real exceptions.** A colour that is data (a team's kit colour from an
+  API), or a brand asset. Put `ds-check-ignore` in a comment on that line and
+  say why, or wrap a block in `ds-check-disable` and `ds-check-enable`
+  comments.
+- **Folders that aren't the app's UI** (design documents, mock-ups, email
+  templates). List them in `ds-check.json`:
+
+  ```json
+  { "include": ["src", "app"], "ignore": ["docs/", "src/emails/"] }
+  ```
+
+  `include` is what the baseline covers. A folder named there that doesn't
+  exist stops the check with an error, so a renamed `src/` can't pass as
+  "nothing found".
+
+The counts come from patterns, not a parser, so they are close, not exact.
+That is enough for a ratchet, which only needs the same answer for the same
+code. An app that doesn't install the package with npm (it copies the CSS in)
+runs the script from a checkout or with
+`npx --package=github:MisterBeardy/design-system#vX.Y.Z ds-check`.

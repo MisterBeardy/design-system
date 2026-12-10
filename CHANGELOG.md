@@ -28,6 +28,13 @@ under its version (see `CONTRIBUTING.md`).
   the current row and sets `aria-current`. Use them instead of wrapping a row.
 - **`ds-group-list`**, the class on a `Group`'s card. Plain HTML puts it on
   the card that holds its rows so wrapped rows keep their separators.
+- **`ds-check`, a command apps run in CI** (#103). It counts hard-coded
+  colours, Tailwind palette classes, font sizes and radii in an app's source,
+  compares them with a committed baseline (`ds-check.json`) and fails when
+  any count goes up, or goes down without the baseline being updated.
+  `npx ds-check --update` writes the baseline;
+  `ADOPTING.md`, step 10, has the rest. Nothing changes for an app until it
+  adds the step.
 
 ### Fixed
 

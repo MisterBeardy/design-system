@@ -167,6 +167,13 @@
   outline-offset: 2px;
 }
 
+/* The danger button takes an ink ring. In an app whose accent is red
+   (ScoreACardGame, hue 20) an accent ring is the fill's own colour, and the
+   focused button would only look slightly larger. */
+.ds-button[data-variant="danger"]:focus-visible {
+  outline-color: var(--text-ink);
+}
+
 /* Laid over the 1px border, so a focused field keeps its size and the ring
    can't collide with a neighbour. */
 .ds-input:focus-visible {

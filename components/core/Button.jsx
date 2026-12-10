@@ -10,6 +10,9 @@ const VARIANTS = {
   secondary: { background: "var(--surface)", color: "var(--text-ink)", borderColor: "var(--border)" },
   soft:      { background: "var(--accent-soft)", color: "var(--accent-text)", borderColor: "transparent" },
   ghost:     { background: "transparent", color: "var(--text-muted)", borderColor: "transparent" },
+  // The last step of something that can't be undone. The fill is the status
+  // colour, not the accent, so it reads the same in every app.
+  danger:    { background: "var(--danger)", color: "var(--on-danger)", borderColor: "transparent" },
 };
 
 const SIZES = {
@@ -22,6 +25,7 @@ export function Button({ variant = "primary", size = "md", disabled = false, cla
     <button
       {...props}
       disabled={disabled}
+      data-variant={variant}
       className={cx("ds-button", className)}
       style={{
         borderWidth: 1,

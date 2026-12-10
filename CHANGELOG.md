@@ -120,6 +120,10 @@ under its version (see `CONTRIBUTING.md`).
   nothing). Focus moves in, stays in, and returns to the opener. It sits on
   `--layer-dialog`, under a `Popover` opened from inside it. New token
   `--scrim`, the dim behind it (#117).
+- **`Button variant="danger"`**: a solid `--danger` fill with an `--on-danger`
+  label, for the final step of a destructive action (the button inside the
+  confirmation, not the one that opens it). The colour check now holds that
+  label to 4.5:1 in both themes (#118).
 
 ### Changed
 

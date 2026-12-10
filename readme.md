@@ -59,13 +59,14 @@ preserved as the accent rather than replaced.
   close together to choose between deliberately.
 - **Shadows**: none by default. Cards are flat — depth comes from border +
   surface/bg contrast, not elevation. The exception is something floating
-  over the page: `Sheet` takes `--shadow-sheet`, `Popover` and `Toast`
+  over the page: `Sheet` takes `--shadow-sheet`, `Popover`, `Dialog` and `Toast`
   `--shadow-popover` (`tokens/materials.css`). In dark mode the shadow barely shows against the
   dark page, so the Toast's 1px border carries the separation. Chrome windows / device frames (used
   only for presenting mockups, not part of the UI itself) carry their own
   drop shadow.
 - **Buttons**: primary (solid accent), secondary (bordered neutral), soft
-  (accent-tinted), ghost (text-only). One primary action per view, max.
+  (accent-tinted), ghost (text-only), danger (solid danger fill, for the last
+  step of a destructive action). One primary action per view, max.
 - **Materials**: solid by default. Translucency is allowed in exactly one
   situation — a panel floating over live content, e.g. a map — which is what
   `Sheet` is. *Vibrancy is a signal, not a texture.* A reader who asks for
@@ -103,6 +104,7 @@ changes colour, and per-app accents are untouched.
 | `Field` | A form is a grouped list whose rows take input: label left, bare control right, help or error under it. |
 | `Sheet` | The one elevation and the one translucent surface: a panel over live content, which it never dims. |
 | `Popover` | A small panel anchored to the control that opened it. Floats, so it takes the popover shadow. |
+| `Dialog` | A question or short task in the middle of the page that must be answered first. The only thing that dims the page. |
 | Material | Translucency only over live content. Everywhere else, solid. |
 | Accent | Interactive things only. Per-app, from the registry. |
 | `Banner` | An outcome, or a note (`info`), that stays until it's dealt with. The one surface that takes a status tint: the tone's `-soft` fill, its `-text` ink. |
@@ -140,6 +142,11 @@ becomes chevron rows on a phone.
 | `PageHeader` | `--surface`, pinned at the top | No (`sticky={false}` if it should) |
 | `Toolbar` | page background, under the header | Yes, with the content |
 | `TabBar` | fixed to the bottom, translucent | No |
+
+On a desktop page beside a sidebar, the frame is `PageShell` and
+`PageHeading` instead: one of three page widths (`--page-narrow`, `--page`,
+`--page-wide`), one gutter, one gap between blocks, and a left-aligned title
+with the page's actions at the far end. See `guidelines/page.md`.
 
 The header is one compact height and stays one: a large title that collapses
 on scroll spends the top third of a phone on the word you just tapped, and
@@ -267,12 +274,13 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
 - `tokens/fonts.css` (the two families, from `fonts/`; skip it when you load
   your own copies), `tokens/typography.css`, `tokens/colors.css`,
   `tokens/spacing.css`,
-  `tokens/motion.css`, `tokens/materials.css`
+  `tokens/motion.css`, `tokens/materials.css`, and `tokens/density.css` (the
+  larger scale behind `data-density="comfortable"`; `guidelines/density.md`)
 - `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
-  GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet and
-  Popover; for forms Field, Select, Textarea, Checkbox; for feedback and
+  GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet,
+  Popover and Dialog; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, Progress, EmptyState, ErrorState; and for app chrome
-  PageHeader, Toolbar, TabBar, SideNav (`.jsx` + `.d.ts` + `.prompt.md` each)
+  PageHeader, Toolbar, TabBar, SideNav, PageShell, PageHeading (`.jsx` + `.d.ts` + `.prompt.md` each)
 - `components/core/core.css` — the few component rules that need real selectors
   (Row's hairline `::after`, `:last-child`, hover, focus rings). Everything else
   is inline styles reading tokens, so consumers need no CSS build step and no
@@ -289,7 +297,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   (`build.mjs`) and committed. Never edit it by hand: CI rebuilds it on every
   push and pull request and fails if the committed copy is stale.
 - `guidelines/` — foundation guides and specimen cards (neutrals, accent, status, data
-  colour, type scale, spacing, radius, grouped list, and the component guides), built
+  colour, type scale, spacing, breakpoints, radius, grouped list, and the component guides), built
   by `npm run build` from `guidelines/src/` with every token value read from
   `tokens/*.css`. Edit the source, not the output.
 - `icons/` — the house glyphs as SVG files, the single source for `Icon`

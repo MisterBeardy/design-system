@@ -102,6 +102,40 @@
   display: none;
 }
 
+/* A row inside a wrapper (a router link, an <li>, a div holding a row and its
+   detail) is the last child of that wrapper, so the rule above would hide
+   every separator in the list. Inside a Group, a row keeps its rule unless
+   it really is at the end of the card: that is, unless every wrapper between
+   it and the card is a last child too. Plain HTML gets the same by putting
+   `ds-group-list` on the card. */
+.ds-group-list :not(:last-child) .ds-row:last-child::after {
+  display: block;
+}
+
+/* A row that is a link (Row's `href`): the app's link colour and underline
+   don't belong on a list row, in any state. */
+.ds-row:is(a),
+.ds-row:is(a):is(:hover, :active, :focus, :focus-visible, :visited) {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The current row of a list of choices (Row's `selected`): the tint SideNav
+   gives its current item. */
+/* The class is doubled to out-rank the button reset's focus and hover rules
+   at the top of this file, which set a transparent background. */
+.ds-row.ds-row[data-selected="true"],
+.ds-row.ds-row[data-selected="true"][data-interactive="true"]:hover {
+  background: var(--accent-soft);
+}
+
+/* Muted text on the tint is not a checked pair; --accent-text on
+   --accent-soft is (4.5:1, the accent Chip), so the sub-label and value of
+   the current row take it. Row reads this variable inline. */
+.ds-row[data-selected="true"] {
+  --row-muted: var(--accent-text);
+}
+
 .ds-row[data-interactive="true"] {
   cursor: pointer;
   transition: background-color var(--duration-base) var(--ease-out);

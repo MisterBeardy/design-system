@@ -121,6 +121,9 @@ for (const theme of ["light", "dark"]) {
     const r = contrast(v[on], v[fill]);
     expect(r >= 3, `${theme} ${on} on ${fill}: ${r.toFixed(2)}:1${r >= 3 ? "" : " (needs 3)"}`);
   }
+  // The danger Button's label is text, not a mark: 4.5:1.
+  const label = contrast(v["--on-danger"], v["--danger"]);
+  expect(label >= 4.5, `${theme} danger button label (--on-danger on --danger): ${label.toFixed(2)}:1${label >= 4.5 ? "" : " (needs 4.5)"}`);
   for (const status of ["success", "warning", "danger", "info"]) {
     const r = contrast(v[`--${status}-text`], v["--surface"]);
     expect(r >= 4.5, `${theme} --${status}-text on --surface: ${r.toFixed(2)}:1${r >= 4.5 ? "" : " (needs 4.5)"}`);

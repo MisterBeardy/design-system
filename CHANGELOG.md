@@ -11,6 +11,15 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`Badge`**: a count or a dot on something else. Wrap a control and it
+  rides on the top corner; alone, it sits inline at the end of a `Row`.
+  `count` (0 shows nothing; past `max` it reads "99+"), `dot`, `showZero`,
+  tones `accent`, `neutral` and `danger`, and a `label` read out in place of
+  the bare number when it is used alone. It mirrors in a right-to-left layout. The colour check now holds `--on-danger` on `--danger` to
+  4.5:1 (#129).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

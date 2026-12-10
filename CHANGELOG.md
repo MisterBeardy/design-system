@@ -13,6 +13,32 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Upgrading
 
+- **Rows inside a wrapper get their separators back.** A `Row` wrapped in a
+  link or an `<li>` was the last child of its wrapper, so core.css hid
+  its separator and the list had none. Inside a `Group` a row now loses its
+  rule only when nothing follows it in the card. A list that looked right only because of
+  that bug (wrapped rows meant to have no rules) will now show them. An app
+  that patched this itself (`.my-link .ds-row:last-child::after { display:
+  block }`) can delete the patch; leaving it in does no harm.
+- **`SideNav`'s rail is now styled by `core.css`, not by inline styles.**
+  It renders the same (checked pixel for pixel against 1.5.0, with and
+  without icons, light and dark), but three things follow:
+  - An app rule that out-ranks two classes, such as `.sidebar a:hover` or
+    `.settings button { padding }`, can now restyle an item; before, nothing
+    could. Check any page where a `SideNav` sits inside app-styled chrome.
+  - A `className` or `style` on `SideNav` used to lose to its inline layout
+    and now wins.
+  - The `--sidenav-item-bg` variable is gone. Nothing documented it; an app
+    that set it should style `.ds-sidenav-item` instead.
+  An app that loads `core.css` in a cascade layer should know that every
+  unlayered app rule now beats the rail.
+- **`SideNavItem` is now a union** (a page or section, a heading, a
+  divider). Passing `items` is unchanged, but TypeScript code that reads
+  `item.label` or `item.children` from a `SideNavItem`, or extends it, should
+  use `SideNavSection`, which is the old shape and is now exported with
+  `SideNavHeading` and `SideNavDivider`.
+- **The phone list tints the current page's row** when `SideNav` is given a
+  `value` and no `children`.
 - **An app that imports the token files one by one, or vendors them, adds
   `tokens/density.css`** if it wants the new density (below). Without the
   file nothing changes: every component falls back to the size it has always
@@ -29,6 +55,41 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Added
 
+- **`Row` takes `href`, `as` and `selected`** (#100). `href` makes the row an
+  `<a>`; `as` swaps in the app's router link (`as={Link}`); `selected` tints
+  the current row and sets `aria-current`. Use them instead of wrapping a row.
+- **`ds-group-list`**, the class on a `Group`'s card. Plain HTML puts it on
+  the card that holds its rows so wrapped rows keep their separators.
+- **`ds-check`, a command apps run in CI** (#103). It counts hard-coded
+  colours, Tailwind palette classes, font sizes and radii in an app's source,
+  compares them with a committed baseline (`ds-check.json`) and fails when
+  any count goes up, or goes down without the baseline being updated.
+  `npx ds-check --update` writes the baseline;
+  `ADOPTING.md`, step 10, has the rest. Nothing changes for an app until it
+  adds the step.
+- **`SideNav` can be an app's main sidebar** (#101). Items take `href`
+  (with `linkAs` for the router's link), `badge` and `linkProps`;
+  `{ heading: "…" }` and `{ divider: true }` go between items; `header` and
+  `footer` are slots above and below; `collapsed` gives an icon-only rail;
+  `backHref` makes the phone's back bar a link; `onChange` is optional.
+  `--sidenav-width` sets the rail's column beside a page.
+- **The rail in plain HTML.** The `ds-sidenav-*` classes carry the whole
+  layout, and `SideNav.prompt.md` has the markup.
+- **A desktop page shell: `PageShell` and `PageHeading`.** `PageShell` is the
+  column a page sits in: one of three widths (`width="narrow"`, the default,
+  `"wide"`, or `"full"` for no cap), the gutter around it and one gap between
+  its blocks. `PageHeading` is the page's title: the name at the left in
+  `--type-heading`, an optional muted line under it, and the page's actions
+  at the far end, which drop under the title when the two don't fit on one
+  line. The page is
+  left-aligned beside a sidebar; `align="center"` is for an app without one.
+  The layout is all in `core.css` (`.ds-page`, `.ds-page-heading`), so plain
+  HTML gets the same page. `PageHeader`, the phone's pinned bar, is
+  unchanged. A `Toolbar` directly inside a `PageShell` has no vertical
+  padding of its own; anywhere else it is as before. See `guidelines/page.md`.
+- **Page tokens**: `--page-narrow` (640px), `--page` (960px), `--page-wide`
+  (1280px), `--page-gutter` (16px on a phone, growing to 32px) and
+  `--section-gap` (24px).
 - **A second density, `data-density="comfortable"`**, for a screen that is
   touched or read from further away: a workbench tablet, a kiosk, a wall
   dashboard. Set it on `<html>`, or on one page's wrapper. Every small type
@@ -42,6 +103,28 @@ under its version (see `CONTRIBUTING.md`).
   `guidelines/density.md` has every value and where it stops.
 - Guideline placeholders `{{comfortable:…}}`, `{{comfortable-px:…}}` and
   `{{comfortable-spec:…}}`, which state a token's value at that density.
+
+### Changed
+
+- **The registry says which rows are in use.** That'll Be 5 Bucks uses its
+  own `fivebucks` row (hue 185); it had been using `commandcenter` (hue 45),
+  the row added in 1.4.0 for the surfacebuddy web app, which is now archived
+  and folded into it. The `commandcenter` row stays, noted as open for a new
+  app. No value in the registry changed, so no app's colours move by
+  upgrading; the header now states the rule (one row per app, used under its
+  own key).
+
+### Fixed
+
+- **A wrapped `Row` lost its separator** (#100), see Upgrading.
+- **The type-scale guideline named the deprecated `--text-*` shorthands**
+  (#105). It now says `--type-*`.
+
+### Documentation
+
+- **`ADOPTING.md` has the full shadcn/ui bridge** (#107): the variable map,
+  and what to do about the three names shadcn and the design system both use
+  (`--border`, `--accent`, `--radius`).
 
 ## [1.5.0] — 2026-11-18
 

@@ -23,8 +23,12 @@
     "./icons/*": "./icons/*",
     "./app-registry": "./app-registry.js"
   },
+  "bin": {
+    "ds-check": "./bin/ds-check.mjs"
+  },
   "files": [
     "dist",
+    "bin",
     "ADOPTING.md",
     "UPGRADING-1.0.md",
     "PRESSKIT.md",
@@ -49,6 +53,6 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "check": "node scripts/check-tokens.mjs && node scripts/check-changelog.mjs"
+    "check": "node scripts/check-tokens.mjs && node scripts/check-changelog.mjs && node scripts/check-ds-check.mjs"
   }
 }

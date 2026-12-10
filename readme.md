@@ -106,7 +106,11 @@ changes colour, and per-app accents are untouched.
 | `Field` | A form is a grouped list whose rows take input: label left, bare control right, help or error under it. |
 | `Sheet` | The one elevation and the one translucent surface: a panel over live content, which it never dims. |
 | `Popover` | A small panel anchored to the control that opened it. Floats, so it takes the popover shadow. |
+<<<<<<< HEAD
+| `Menu` | Actions behind a button. Verbs, about seven at most, the destructive one last under a separator. |
+=======
 | `Dialog` | A question or short task in the middle of the page that must be answered first. The only thing that dims the page. |
+>>>>>>> origin/dev
 | Material | Translucency only over live content. Everywhere else, solid. |
 | Accent | Interactive things only. Per-app, from the registry. |
 | `Banner` | An outcome, or a note (`info`), that stays until it's dealt with. The one surface that takes a status tint: the tone's `-soft` fill, its `-text` ink. |
@@ -276,6 +280,14 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
 - `tokens/fonts.css` (the two families, from `fonts/`; skip it when you load
   your own copies), `tokens/typography.css`, `tokens/colors.css`,
   `tokens/spacing.css`,
+<<<<<<< HEAD
+  `tokens/motion.css`, `tokens/materials.css`
+- `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
+  GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet,
+  Popover and Menu; for forms Field, Select, Textarea, Checkbox; for feedback and
+  states Banner, Toast, Skeleton, EmptyState, ErrorState; and for app chrome
+  PageHeader, Toolbar, TabBar, SideNav (`.jsx` + `.d.ts` + `.prompt.md` each)
+=======
   `tokens/motion.css`, `tokens/materials.css`, and `tokens/density.css` (the
   larger scale behind `data-density="comfortable"`; `guidelines/density.md`)
 - `components/core/` — Button, Chip, Badge, Card, Input, SearchField, StatTile, Group, Row,
@@ -283,6 +295,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   Popover and Dialog; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, Progress, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav, PageShell, PageHeading (`.jsx` + `.d.ts` + `.prompt.md` each)
+>>>>>>> origin/dev
 - `components/core/core.css` — the few component rules that need real selectors
   (Row's hairline `::after`, `:last-child`, hover, focus rings). Everything else
   is inline styles reading tokens, so consumers need no CSS build step and no

@@ -199,7 +199,15 @@ export function Popover({
     const first = items.find((el) => !el.hasAttribute("data-ds-close")) ?? items[0];
     (first ?? panel.current)?.focus({ preventScroll: true });
 
+    // A Menu opened from inside this panel is drawn on the body. It is still
+    // part of the panel: its keys are its own, and a press in it isn't a
+    // press outside.
+    const ownMenu = (node) => {
+      const menu = node?.closest?.(".ds-menu");
+      return !!menu?.id && [...(panel.current?.querySelectorAll("[aria-controls]") ?? [])].some((el) => el.getAttribute("aria-controls") === menu.id);
+    };
     const onKey = (e) => {
+      if (ownMenu(document.activeElement)) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         close.current?.();
@@ -220,7 +228,7 @@ export function Popover({
       }
     };
     const onDown = (e) => {
-      if (!wrap.current?.contains(e.target) && !panel.current?.contains(e.target)) close.current?.();
+      if (!wrap.current?.contains(e.target) && !panel.current?.contains(e.target) && !ownMenu(e.target)) close.current?.();
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onDown, true);

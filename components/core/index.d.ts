@@ -19,6 +19,7 @@ import type { IconProps, IconName } from "./Icon";
 import type { SheetProps } from "./Sheet";
 import type { PopoverProps } from "./Popover";
 import type { DialogProps } from "./Dialog";
+import type { MenuProps, MenuItem, MenuAction, MenuSeparator } from "./Menu";
 import type { FieldProps } from "./Field";
 import type { SelectProps, SelectOption } from "./Select";
 import type { TextareaProps } from "./Textarea";
@@ -63,6 +64,10 @@ export type {
   SheetProps,
   PopoverProps,
   DialogProps,
+  MenuProps,
+  MenuItem,
+  MenuAction,
+  MenuSeparator,
   FieldProps,
   SelectProps,
   SelectOption,
@@ -117,6 +122,7 @@ export { ICON_NAMES } from "./Icon";
 export declare const Sheet: FC<SheetProps>;
 export declare const Popover: FC<PopoverProps>;
 export declare const Dialog: FC<DialogProps>;
+export declare const Menu: FC<MenuProps>;
 
 // Forms.
 export declare const Field: FC<FieldProps>;

@@ -165,6 +165,12 @@ under its version (see `CONTRIBUTING.md`).
   tones `accent`, `neutral` and `danger`, and a `label` read out in place of
   the bare number when it is used alone. It mirrors in a right-to-left layout. The colour check now holds `--on-danger` on `--danger` to
   4.5:1 (#129).
+- **`Menu`**: a list of actions behind a button. `items` (with `icon`, `hint`,
+  `danger`, `disabled`, `href` and separators), `onSelect(id)`, `align` and
+  `placement`. Arrow keys move, letters jump to an item, Escape closes, and
+  focus returns to the trigger. It is drawn on the body, so a scrolling table
+  can't clip it (#128).
+- **Icon `more`**: three dots, for the button that opens a menu.
 
 ### Changed
 
@@ -181,6 +187,9 @@ under its version (see `CONTRIBUTING.md`).
 - **A wrapped `Row` lost its separator** (#100), see Upgrading.
 - **The type-scale guideline named the deprecated `--text-*` shorthands**
   (#105). It now says `--type-*`.
+- **`Popover`**: a `Menu` opened from inside a popover is treated as part of
+  it. Choosing an item or pressing Escape in the menu no longer closes the
+  popover.
 
 ### Documentation
 

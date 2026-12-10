@@ -81,4 +81,4 @@ Translucency is spent twice, and on one argument: the content behind is live and
 | Also closes on | Dragging the handle down past about a third of its height | A click outside, or its close button | A press on the dimmed page, or its close button, unless `dismissible` is false |
 | Closing | Focus returns to where it was | Focus returns to the trigger | Focus returns to where it was |
 
-A `Popover` holds anything: a filter, a short form, a menu built from `Row`s in a `Group`. When the choice is one of a short list, that's a menu — build it from Rows; when it's one of two to four peers that should always be visible, it's a `Segmented` and needs no popover at all.
+A `Popover` holds controls: a filter, a short form. A list of actions behind a button (Edit, Duplicate, Delete) is a `Menu`: it takes the same shadow, moves with the arrow keys, and closes when something is chosen. Its one destructive item goes last, under a separator, marked `danger`. When the choice is one of two to four peers that should always be visible, it's a `Segmented` and needs no popover at all.

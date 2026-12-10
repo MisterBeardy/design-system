@@ -161,12 +161,13 @@ The accent marks the current tab and nothing else. See `guidelines/chrome.md`.
 
 ## States and feedback
 
-Every screen that loads something meets four states. Each has one component
+Every screen that loads something meets these states. Each has one component
 and one place.
 
 | State | Component | Where |
 |---|---|---|
 | Loading | `Skeleton` | Where the content will be, in its shape: rows inside the real Group, tiles in the tile row. After ~300ms, never a flash. No spinners in content. |
+| Working | `Progress` | Beside or under the thing being worked on (an upload row, an import), with a label saying what. Filled to a value when the length is known, travelling when it isn't. For a job the person started, not for content arriving. |
 | Empty | `EmptyState` | Filling the panel: a neutral tile, a title, one sentence saying why or when it won't be, and one primary action. |
 | Error | `ErrorState` | Where the content failed, inside its Group, with Try again. The rest of the screen keeps working. |
 | Offline | `Banner tone="warning"` | Top of the screen. Not an error: the app still works, and the Banner goes when the connection comes back. |
@@ -278,7 +279,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
 - `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
   GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet,
   Popover and Dialog; for forms Field, Select, Textarea, Checkbox; for feedback and
-  states Banner, Toast, Skeleton, EmptyState, ErrorState; and for app chrome
+  states Banner, Toast, Skeleton, Progress, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav, PageShell, PageHeading (`.jsx` + `.d.ts` + `.prompt.md` each)
 - `components/core/core.css` — the few component rules that need real selectors
   (Row's hairline `::after`, `:last-child`, hover, focus rings). Everything else

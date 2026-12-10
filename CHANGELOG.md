@@ -135,6 +135,11 @@ under its version (see `CONTRIBUTING.md`).
   config. A new guideline, `guidelines/breakpoints.md`, has the two media
   queries to copy and says what changes at each width; `ADOPTING.md` has the
   Tailwind setting (#120).
+- **`Progress`**: a bar for a job the person is waiting on. `value` and
+  `max` fill it; without a `value` it is indeterminate, a band that travels
+  the track (and holds still under reduced motion). `label` sits above it
+  with the percentage, or `valueText` ("3 of 12 files"), opposite. Tones
+  `accent`, `success`, `warning`, `danger`; sizes `sm` and `md` (#124).
 
 ### Changed
 

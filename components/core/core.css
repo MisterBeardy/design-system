@@ -411,6 +411,54 @@
   }
 }
 
+/* --- Progress --------------------------------------------------------- */
+
+.ds-progress-track {
+  background: var(--surface-alt);
+}
+
+/* As with the Skeleton: in dark, --surface-alt is too close to --surface for
+   an empty track to show, and the border colour is one step further. */
+[data-theme="dark"] .ds-progress-track {
+  background: var(--border);
+}
+
+/* The fill catches up with a new value rather than jumping to it. */
+.ds-progress-track:not([data-indeterminate]) .ds-progress-fill {
+  transition: width var(--duration-slow) var(--ease-out);
+}
+
+/* Indeterminate: a band two-fifths of the track wide, travelling across it. */
+@keyframes ds-progress-travel {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.ds-progress-track[data-indeterminate="true"] .ds-progress-fill {
+  width: 40%;
+  animation: ds-progress-travel 1.4s var(--ease-in-out) infinite;
+}
+
+/* Right to left, it starts from the right, as the fill does. */
+@keyframes ds-progress-travel-rtl {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-250%); }
+}
+
+[dir="rtl"] .ds-progress-track[data-indeterminate="true"] .ds-progress-fill {
+  animation-name: ds-progress-travel-rtl;
+}
+
+/* Under reduced motion the band stops. A faint full-width fill says "busy"
+   without reading as a finished bar, which is solid. */
+@media (prefers-reduced-motion: reduce) {
+  .ds-progress-track[data-indeterminate="true"] .ds-progress-fill {
+    width: 100%;
+    opacity: 0.35;
+    animation: none;
+  }
+}
+
 /* Read by screen readers, never drawn: Skeleton's "Loading" label. */
 .ds-visually-hidden {
   position: absolute;

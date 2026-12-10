@@ -56,6 +56,10 @@ under its version (see `CONTRIBUTING.md`).
   900). A popover opened from a control inside a sheet used to open behind
   it. An app that stacked something of its own between 800 and 950 to sit
   above popovers should move it to a layer token.
+- **`SideNav` and `Popover` change shape at 720px, not 700px.** Their
+  `narrow` default is now the tablet breakpoint. Between 700 and 719px wide
+  the rail becomes the list and an anchored popover becomes a sheet, where
+  before they did not. An app that passes `narrow` itself is unaffected.
 
 ### Added
 
@@ -124,6 +128,13 @@ under its version (see `CONTRIBUTING.md`).
   label, for the final step of a destructive action (the button inside the
   confirmation, not the one that opens it). The colour check now holds that
   label to 4.5:1 in both themes (#118).
+- **Named breakpoints**: tablet at 720px and desktop at 1100px. They are
+  `--bp-tablet` and `--bp-desktop` in `tokens/spacing.css`, and
+  `BREAKPOINTS`, `up()` and `below()` from
+  `@misterbeardy/design-system/breakpoints` for `matchMedia` and framework
+  config. A new guideline, `guidelines/breakpoints.md`, has the two media
+  queries to copy and says what changes at each width; `ADOPTING.md` has the
+  Tailwind setting (#120).
 
 ### Changed
 

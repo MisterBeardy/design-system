@@ -833,6 +833,11 @@ function Sheet({
 // components/core/Popover.jsx
 import { cloneElement, useCallback, useEffect as useEffect2, useLayoutEffect, useRef as useRef3, useState as useState3 } from "react";
 import { createPortal } from "react-dom";
+
+// breakpoints.js
+var BREAKPOINTS = { tablet: 720, desktop: 1100 };
+
+// components/core/Popover.jsx
 import { Fragment as Fragment2, jsx as jsx15, jsxs as jsxs8 } from "react/jsx-runtime";
 var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 var GAP = 12;
@@ -854,7 +859,7 @@ function Popover({
   align = "start",
   anchor,
   pointer = false,
-  narrow = 700,
+  narrow = BREAKPOINTS.tablet,
   topInset = 0,
   children,
   className,
@@ -2096,7 +2101,7 @@ function SideNav({
   onChange,
   label,
   layout = "auto",
-  narrow = 700,
+  narrow = BREAKPOINTS.tablet,
   headingLevel = 2,
   linkAs,
   backHref,

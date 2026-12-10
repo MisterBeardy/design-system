@@ -213,6 +213,13 @@ components inherit them:
   reference` block (`--radius-sm: 0.25rem;` …) and drop it when the
   screens move over. `--ease-out` and `--ease-in-out` are shared names
   too, with the same curves as Tailwind's, so they change nothing.
+  For breakpoints, set the two variants the app uses to the design
+  system's widths, in rem as Tailwind's own are:
+  `@theme { --breakpoint-md: 45rem; --breakpoint-lg: 68.75rem; }` (720px
+  and 1100px, see `guidelines/breakpoints.md`). Then `md:` means "tablet
+  and up" and `lg:` "desktop and up", at the same widths as `SideNav` and
+  `Popover` (at the browser's default 16px font; rem queries move with a
+  reader's own font size, px ones don't).
 - **shadcn/ui** (on Tailwind v4, where a colour is used as
   `var(--background)`; the older `hsl(var(--background))` form needs the
   wrapper removed first): replace the values shadcn generated in `:root`

@@ -5,12 +5,13 @@ import { Row } from "./Row.jsx";
 import { GlyphTile } from "./GlyphTile.jsx";
 import { Icon } from "./Icon.jsx";
 import { PageHeader } from "./PageHeader.jsx";
+import { BREAKPOINTS } from "../../breakpoints.js";
 
 // useLayoutEffect warns during server rendering; the effect only matters in
 // a browser.
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// True below `narrow` px of viewport width, the same breakpoint Popover uses.
+// True below `narrow` px of viewport width, the tablet breakpoint, which Popover uses too.
 function useNarrow(narrow) {
   const query = `(max-width: ${narrow - 0.02}px)`;
   const [match, setMatch] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
@@ -76,7 +77,7 @@ export function SideNav({
   onChange,
   label,
   layout = "auto",
-  narrow = 700,
+  narrow = BREAKPOINTS.tablet,
   headingLevel = 2,
   linkAs,
   backHref,

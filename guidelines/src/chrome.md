@@ -110,7 +110,7 @@ already.
 Where one place in the app holds more pages than a `Segmented` can (settings,
 an account area), `SideNav` lists them down the side, with one level of
 sections under a page's name: Display, then Appearance, Top bar, Camera. Below
-700px it becomes the grouped list a phone expects, chevron rows in `Group`s,
+the tablet breakpoint ({{--bp-tablet}}) it becomes the grouped list a phone expects, chevron rows in `Group`s,
 and the page opens in its place under a back bar. Pass the page as its
 `children` and it does that layout itself.
 

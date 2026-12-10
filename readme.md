@@ -296,7 +296,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   (`build.mjs`) and committed. Never edit it by hand: CI rebuilds it on every
   push and pull request and fails if the committed copy is stale.
 - `guidelines/` — foundation guides and specimen cards (neutrals, accent, status, data
-  colour, type scale, spacing, radius, grouped list, and the component guides), built
+  colour, type scale, spacing, breakpoints, radius, grouped list, and the component guides), built
   by `npm run build` from `guidelines/src/` with every token value read from
   `tokens/*.css`. Edit the source, not the output.
 - `icons/` — the house glyphs as SVG files, the single source for `Icon`

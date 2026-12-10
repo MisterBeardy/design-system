@@ -81,8 +81,8 @@ export interface SideNavProps extends Omit<HTMLAttributes<HTMLElement>, "onChang
   label: string;
   /** "auto" (the default) is the rail, and the list below `narrow`. */
   layout?: "auto" | "rail" | "list";
-  /** Viewport width, in px, below which "auto" becomes the list. Default 700,
-   *  where Popover becomes a sheet. */
+  /** Viewport width, in px, below which "auto" becomes the list. Default 720,
+   *  the tablet breakpoint, where Popover becomes a sheet. */
   narrow?: number;
   /** The page's heading level in the phone's back bar. Default 2. */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;

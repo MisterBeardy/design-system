@@ -11,6 +11,17 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`Table`**: records compared across the same few fields. `columns`
+  (`numeric` ones are right-aligned in the mono face with tabular figures),
+  `rows`, `rowKey`, `header`, `label`, `footer`, `dense` and `empty`; a
+  column also takes `nowrap`, `align`, `width`, `render` and `rowHeader`. It scrolls
+  sideways inside its own card when the columns don't fit, so a wide table
+  never widens the page. The look is in `core.css`, so a plain
+  `<table class="ds-table">` inside `<div class="ds-table-wrap">` gets it
+  without React (#125).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

@@ -5,139 +5,26 @@ var cx = (...names) => names.filter(Boolean).join(" ");
 
 // components/core/Button.jsx
 import { jsx } from "react/jsx-runtime";
-var VARIANTS = {
-  primary: { background: "var(--accent)", color: "var(--on-accent)", borderColor: "transparent" },
-  secondary: { background: "var(--surface)", color: "var(--text-ink)", borderColor: "var(--border)" },
-  soft: { background: "var(--accent-soft)", color: "var(--accent-text)", borderColor: "transparent" },
-  ghost: { background: "transparent", color: "var(--text-muted)", borderColor: "transparent" }
-};
-var SIZES = {
-  sm: { font: "var(--type-button-sm)", padding: "7px 13px" },
-  md: { font: "var(--type-button)", padding: "10px 19px" }
-};
-function Button({ variant = "primary", size = "md", disabled = false, className, children, style, ...props }) {
-  return /* @__PURE__ */ jsx(
-    "button",
-    {
-      ...props,
-      disabled,
-      className: cx("ds-button", className),
-      style: {
-        borderWidth: 1,
-        borderStyle: "solid",
-        borderRadius: "var(--radius-md)",
-        // Disabled reads the same as Row and Switch: half strength, no pointer.
-        cursor: disabled ? "default" : "pointer",
-        opacity: disabled ? 0.5 : void 0,
-        ...SIZES[size],
-        ...VARIANTS[variant],
-        ...style
-      },
-      children
-    }
-  );
+function Button({ variant = "primary", size = "md", disabled = false, className, children, ...props }) {
+  return /* @__PURE__ */ jsx("button", { ...props, disabled, className: cx("ds-button", className), "data-variant": variant ?? "", "data-size": size ?? void 0, children });
 }
 
 // components/core/Card.jsx
 import { jsx as jsx2 } from "react/jsx-runtime";
-function Card({ children, style, ...props }) {
-  return /* @__PURE__ */ jsx2(
-    "div",
-    {
-      ...props,
-      style: {
-        background: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: "var(--radius-lg)",
-        padding: "var(--space-4)",
-        ...style
-      },
-      children
-    }
-  );
+function Card({ children, className, ...props }) {
+  return /* @__PURE__ */ jsx2("div", { ...props, className: cx("ds-card", className), children });
 }
 
 // components/core/Chip.jsx
 import { jsx as jsx3 } from "react/jsx-runtime";
-function Chip({ tone = "neutral", mono = true, children, style, ...props }) {
-  const tones = {
-    neutral: { background: "var(--surface-alt)", color: "var(--text-muted)" },
-    accent: { background: "var(--accent-soft)", color: "var(--accent-text)" },
-    ink: { background: "var(--text-ink)", color: "var(--bg)" },
-    success: { background: "var(--success-soft)", color: "var(--success-text)" },
-    warning: { background: "var(--warning-soft)", color: "var(--warning-text)" },
-    danger: { background: "var(--danger-soft)", color: "var(--danger-text)" },
-    info: { background: "var(--info-soft)", color: "var(--info-text)" }
-  };
-  return /* @__PURE__ */ jsx3(
-    "span",
-    {
-      ...props,
-      style: {
-        display: "inline-block",
-        font: mono ? "var(--type-chip)" : "var(--type-chip-display)",
-        letterSpacing: mono ? "var(--tracking-caps)" : "normal",
-        borderRadius: "var(--radius-pill)",
-        padding: "5px 12px",
-        ...tones[tone],
-        ...style
-      },
-      children
-    }
-  );
+function Chip({ tone = "neutral", mono = true, children, className, ...props }) {
+  return /* @__PURE__ */ jsx3("span", { ...props, className: cx("ds-chip", className), "data-tone": tone, "data-mono": mono ? void 0 : "false", children });
 }
-
-// components/core/controls.js
-function controlStyle({ bare, invalid, disabled }) {
-  const base = {
-    boxSizing: "border-box",
-    minWidth: 0,
-    margin: 0,
-    color: invalid && bare ? "var(--danger-text)" : "var(--text-ink)",
-    cursor: disabled ? "default" : void 0,
-    opacity: disabled ? 0.5 : void 0
-  };
-  if (bare) {
-    return {
-      ...base,
-      flex: "1 1 0",
-      width: "auto",
-      font: "var(--type-row-label)",
-      textAlign: "right",
-      background: "transparent",
-      border: "none",
-      borderRadius: 0,
-      padding: 0
-    };
-  }
-  return {
-    ...base,
-    width: "100%",
-    font: "var(--type-input)",
-    background: "var(--surface)",
-    border: `1px solid ${invalid ? "var(--danger)" : "var(--border)"}`,
-    // A second pixel of danger inside the border, so an invalid field reads
-    // by weight as well as colour.
-    boxShadow: invalid ? "inset 0 0 0 1px var(--danger)" : void 0,
-    borderRadius: "var(--radius-md)",
-    padding: "12px 14px"
-  };
-}
-var isInvalid = (v) => v === true || v === "true";
 
 // components/core/Input.jsx
 import { jsx as jsx4 } from "react/jsx-runtime";
-function Input({ disabled = false, bare = false, className, style, ...props }) {
-  return /* @__PURE__ */ jsx4(
-    "input",
-    {
-      ...props,
-      disabled,
-      className: cx("ds-input", className),
-      "data-bare": bare ? "true" : void 0,
-      style: { ...controlStyle({ bare, invalid: isInvalid(props["aria-invalid"]), disabled }), ...style }
-    }
-  );
+function Input({ disabled = false, bare = false, className, ...props }) {
+  return /* @__PURE__ */ jsx4("input", { ...props, disabled, className: cx("ds-input", className), "data-bare": bare ? "true" : void 0 });
 }
 
 // components/core/StatTile.jsx
@@ -404,7 +291,7 @@ function Row({
 
 // components/core/Segmented.jsx
 import { jsx as jsx10, jsxs as jsxs4 } from "react/jsx-runtime";
-var SIZES2 = {
+var SIZES = {
   sm: { padding: "4px 8px", font: "var(--type-segment-sm)" },
   md: { padding: "6px 12px", font: "var(--type-segment)" }
 };
@@ -444,7 +331,7 @@ function Segmented({ options, value, onChange, label, size = "md", className, st
               // has to come in from the track's by roughly that padding —
               // concentric, not the same number.
               borderRadius: 8,
-              ...SIZES2[size],
+              ...SIZES[size],
               ...active ? { background: "var(--surface)", color: "var(--text-ink)", border: "1px solid var(--border)" } : { background: "transparent", color: "var(--text-muted)", border: "1px solid transparent" }
             },
             children: [
@@ -1113,27 +1000,8 @@ import { Children, cloneElement as cloneElement2, useId as useId2 } from "react"
 
 // components/core/Textarea.jsx
 import { jsx as jsx16 } from "react/jsx-runtime";
-function Textarea({ disabled = false, bare = false, rows = 3, className, style, ...props }) {
-  return /* @__PURE__ */ jsx16(
-    "textarea",
-    {
-      rows,
-      ...props,
-      disabled,
-      className: cx("ds-input", "ds-textarea", className),
-      "data-bare": bare ? "true" : void 0,
-      style: {
-        ...controlStyle({ bare, invalid: isInvalid(props["aria-invalid"]), disabled }),
-        // Prose runs longer than a field value: a looser line, left-aligned
-        // even in a row, and it grows downward only.
-        lineHeight: 1.45,
-        textAlign: "left",
-        resize: "vertical",
-        ...bare ? { width: "100%", flex: "none" } : null,
-        ...style
-      }
-    }
-  );
+function Textarea({ disabled = false, bare = false, rows = 3, className, ...props }) {
+  return /* @__PURE__ */ jsx16("textarea", { rows, ...props, disabled, className: cx("ds-input", "ds-textarea", className), "data-bare": bare ? "true" : void 0 });
 }
 
 // components/core/Field.jsx
@@ -1209,75 +1077,28 @@ function Field({ label, help, error, glyph, children, className, style, ...props
 
 // components/core/Select.jsx
 import { jsx as jsx18, jsxs as jsxs10 } from "react/jsx-runtime";
-function Select({ options, value, onChange, disabled = false, bare = false, placeholder, className, style, ...props }) {
+function Select({ options, value, onChange, disabled = false, bare = false, placeholder, className, ...props }) {
   const opts = options.map((o) => typeof o === "string" ? { value: o, label: o } : o);
-  const invalid = isInvalid(props["aria-invalid"]);
-  const box = controlStyle({ bare, invalid, disabled });
   const empty = value == null || value === "";
-  return /* @__PURE__ */ jsxs10(
-    "span",
-    {
-      style: {
-        position: "relative",
-        display: "flex",
-        alignItems: "center",
-        minWidth: 0,
-        flex: bare ? "1 1 0" : void 0,
-        width: bare ? void 0 : "100%"
-      },
-      children: [
-        /* @__PURE__ */ jsxs10(
-          "select",
-          {
-            ...props,
-            value: value ?? "",
-            disabled,
-            onChange: (e) => onChange?.(e.target.value),
-            className: cx("ds-input", "ds-select", className),
-            "data-bare": bare ? "true" : void 0,
-            style: {
-              ...box,
-              appearance: "none",
-              WebkitAppearance: "none",
-              cursor: disabled ? "default" : "pointer",
-              ...bare ? {
-                // In a row it reads like a Row's value: mono, muted, then the chevron.
-                width: "100%",
-                font: "var(--type-row-value)",
-                fontVariantNumeric: "tabular-nums",
-                color: invalid ? "var(--danger-text)" : "var(--text-muted)",
-                textAlignLast: "right",
-                paddingRight: 20
-              } : {
-                paddingRight: 38,
-                // Showing the placeholder, not a choice: read it as one.
-                ...empty && placeholder != null ? { color: "var(--text-muted)" } : null
-              },
-              ...style
-            },
-            children: [
-              placeholder != null && /* @__PURE__ */ jsx18("option", { value: "", disabled: true, children: placeholder }),
-              opts.map((o) => /* @__PURE__ */ jsx18("option", { value: o.value, disabled: o.disabled, children: o.label }, o.value))
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx18(
-          Icon,
-          {
-            name: bare ? "chevron-right" : "chevron-down",
-            size: bare ? 14 : 16,
-            style: {
-              position: "absolute",
-              right: bare ? 0 : 14,
-              color: "var(--text-muted)",
-              opacity: bare ? 0.5 : 1,
-              pointerEvents: "none"
-            }
-          }
-        )
-      ]
-    }
-  );
+  return /* @__PURE__ */ jsxs10("span", { className: "ds-select-wrap", "data-bare": bare ? "true" : void 0, children: [
+    /* @__PURE__ */ jsxs10(
+      "select",
+      {
+        ...props,
+        value: value ?? "",
+        disabled,
+        onChange: (e) => onChange?.(e.target.value),
+        className: cx("ds-input", "ds-select", className),
+        "data-bare": bare ? "true" : void 0,
+        "data-empty": empty && placeholder != null ? "true" : void 0,
+        children: [
+          placeholder != null && /* @__PURE__ */ jsx18("option", { value: "", disabled: true, children: placeholder }),
+          opts.map((o) => /* @__PURE__ */ jsx18("option", { value: o.value, disabled: o.disabled, children: o.label }, o.value))
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsx18(Icon, { name: bare ? "chevron-right" : "chevron-down", size: bare ? 14 : 16, className: "ds-select-chevron" })
+  ] });
 }
 
 // components/core/Checkbox.jsx

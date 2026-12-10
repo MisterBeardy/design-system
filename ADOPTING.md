@@ -118,10 +118,11 @@ so apps that couldn't take it left it out, and their Buttons,
 Chips and StatTiles fell back to the page's font. Never copy its values into
 your own CSS instead; import it.
 
-`core.css` is not optional. It carries the rules that can't be inline styles —
-`Row`'s hairline separators, `:last-child`, hover, focus rings, and the
-`box-sizing` the rows depend on. Skip it and the list still renders, just
-subtly wrong and with no focus rings, which is the worst kind of broken.
+`core.css` is not optional. It draws `Button`, `Input`, `Select`, `Textarea`,
+`Card` and `Chip` outright, and carries the rules the other components can't
+express inline: `Row`'s hairline separators, `:last-child`, hover, focus
+rings, and the `box-sizing` the rows depend on. Skip it and those six are
+bare browser controls, and the lists render subtly wrong with no focus rings.
 
 Self-hosting the fonts? `fonts.css` is the one file you skip, so declare what
 it would have: map your faces onto the two names the type scale reads —
@@ -131,8 +132,11 @@ declared on a descendant, and every descendant then inherits the broken value.
 
 **Non-React JS app with a build step**
 - Install and import `styles.css` the same way.
-- Replicate component shapes from `guidelines/*.card.html` and the inline
-  styles in `components/core/*.jsx`, always via tokens.
+- `Button`, `Input`, `Select`, `Textarea`, `Card` and `Chip` need no
+  replicating: write the markup in `guidelines/plain-html.md` and `core.css`
+  draws them.
+- Replicate the other component shapes from `guidelines/*.card.html` and the
+  inline styles in `components/core/*.jsx`, always via tokens.
 
 **Static HTML / no npm**
 - Vendor `styles.css` + `tokens/*.css` + `components/core/core.css` into the

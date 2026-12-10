@@ -272,11 +272,14 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   Popover; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav (`.jsx` + `.d.ts` + `.prompt.md` each)
-- `components/core/core.css` — the few component rules that need real selectors
-  (Row's hairline `::after`, `:last-child`, hover, focus rings). Everything else
-  is inline styles reading tokens, so consumers need no CSS build step and no
-  utility framework. Cherry-picking token files instead of `styles.css`? Import
-  this too, or separators and focus rings silently won't render, and import
+- `components/core/core.css` — the whole look of `Button`, `Input`, `Select`,
+  `Textarea`, `Card` and `Chip` (so plain HTML can draw them too: see
+  `guidelines/plain-html.md`), and for the other components the rules that
+  need real selectors (Row's hairline `::after`, `:last-child`, hover, focus
+  rings); the rest of their look is inline styles reading tokens. Consumers
+  need no CSS build step and no utility framework. Cherry-picking token files
+  instead of `styles.css`? Import this too, or those six components render as
+  bare browser controls and separators and focus rings won't render, and import
   `tokens/typography.css`, or components lose their type. Only `fonts.css` is
   optional (it declares the two font files; skip it if you load your own).
 - `components/mockup/mockup-picker.js` — the mockup picker: one dependency-free

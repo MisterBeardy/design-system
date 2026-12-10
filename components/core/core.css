@@ -25,9 +25,7 @@
    system button sets its own inline, and Row's hover tint comes from a rule
    further down that out-ranks this one. Outline is left alone, so the focus
    rings below are untouched. */
-:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-tabs-tab, .ds-swatch, .ds-sidenav-item):is(button) {
-
-:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-swatch, .ds-sidenav-item, .ds-menu-item):is(button) {
+:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-tabs-tab, .ds-swatch, .ds-sidenav-item, .ds-menu-item):is(button) {
   -webkit-appearance: none;
   appearance: none;
   margin: 0;
@@ -44,9 +42,7 @@
   filter: none;
 }
 
-:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-tabs-tab, .ds-swatch, .ds-sidenav-item):is(button):is(:hover, :active, :focus, :focus-visible, :disabled) {
-
-:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-swatch, .ds-sidenav-item, .ds-menu-item):is(button):is(:hover, :active, :focus, :focus-visible, :disabled) {
+:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-tabs-tab, .ds-swatch, .ds-sidenav-item, .ds-menu-item):is(button):is(:hover, :active, :focus, :focus-visible, :disabled) {
   transform: none;
   box-shadow: none;
   filter: none;
@@ -139,6 +135,7 @@
    the current row take it. Row reads this variable inline. */
 .ds-row[data-selected="true"] {
   --row-muted: var(--accent-text);
+}
 
 /* --- Table ------------------------------------------------------------ */
 
@@ -1271,6 +1268,7 @@
 [data-density="comfortable"] .ds-checkbox-box > svg {
   width: 17px;
   height: 17px;
+}
 
 /* --- Menu ------------------------------------------------------------ */
 

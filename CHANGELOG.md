@@ -218,6 +218,14 @@ under its version (see `CONTRIBUTING.md`).
   `data-tone`), and the React components render exactly those, so the two
   can't drift. An `<a class="ds-button">` is drawn as a button too.
   `guidelines/plain-html.md` has the markup (#121).
+- **Component tests.** `npm test` renders every exported component in a
+  browser and checks that none throws or logs a React warning, that each draws
+  in light and dark and fits a 390px screen, that every control shows a focus
+  ring, that the controls with keyboard behaviour of their own respond to it,
+  and that Popover, Sheet, Dialog, Menu, Tooltip and Toast open in the right
+  place and give focus back when they close. CI runs it on every pull
+  request. Nothing changes for apps: the tests are not in the published
+  package. (#123)
 
 ### Changed
 

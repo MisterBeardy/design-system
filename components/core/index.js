@@ -19,6 +19,7 @@ export { Icon, ICON_NAMES } from "./Icon.jsx";
 // Elevation.
 export { Sheet } from "./Sheet.jsx";
 export { Popover } from "./Popover.jsx";
+export { Dialog } from "./Dialog.jsx";
 
 // Forms.
 export { Field } from "./Field.jsx";
@@ -38,3 +39,5 @@ export { PageHeader } from "./PageHeader.jsx";
 export { Toolbar } from "./Toolbar.jsx";
 export { TabBar } from "./TabBar.jsx";
 export { SideNav } from "./SideNav.jsx";
+export { PageShell } from "./PageShell.jsx";
+export { PageHeading } from "./PageHeading.jsx";

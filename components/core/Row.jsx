@@ -26,15 +26,21 @@ export function Row({
   help,
   defaultHelpOpen = false,
   onClick,
+  href,
+  as: Link,
+  selected = false,
   disabled = false,
   className,
   style,
   ...props
 }) {
-  const interactive = typeof onClick === "function";
+  // A row with an `href` is a link: an <a>, or the app's router link given as
+  // `as`. Either way the row itself is the link, so nothing has to wrap it.
+  const link = href != null;
+  const interactive = typeof onClick === "function" || link;
   // `help` puts an ⓘ button after the row's control and opens the full
   // description under the row. A row that is itself a button can't hold
-  // another one, so `help` applies to rows without an `onClick`.
+  // another one, so `help` applies to rows without an `onClick` or `href`.
   const hasHelp = help != null && help !== false && !interactive;
   const [helpOpen, setHelpOpen] = useState(defaultHelpOpen);
   const helpId = useId();
@@ -58,13 +64,13 @@ export function Row({
           {label}
         </span>
         {sub && (
-          <span style={{ display: "block", font: "var(--type-row-sub)", color: "var(--text-muted)", marginTop: 1, ...textStyle }} title={titleOf(sub)}>
+          <span style={{ display: "block", font: "var(--type-row-sub)", color: "var(--row-muted, var(--text-muted))", marginTop: 1, ...textStyle }} title={titleOf(sub)}>
             {sub}
           </span>
         )}
       </span>
       {value !== undefined && value !== null && (
-        <span style={{ flexShrink: 0, font: "var(--type-row-value)", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ flexShrink: 0, font: "var(--type-row-value)", color: "var(--row-muted, var(--text-muted))", fontVariantNumeric: "tabular-nums" }}>
           {value}
         </span>
       )}
@@ -126,17 +132,32 @@ export function Row({
     "data-glyph": glyph ? "true" : undefined,
     "data-interactive": interactive && !disabled ? "true" : undefined,
     "data-disabled": disabled ? "true" : undefined,
+    "data-selected": selected ? "true" : undefined,
     style: hasHelp ? { flexWrap: "wrap", rowGap: 6, ...rowStyle } : rowStyle,
   };
 
   // A row that does something must be reachable by keyboard; a row that doesn't
   // must not pretend it is.
+  if (link) {
+    // A link can't be disabled, so it loses its href, and with it the link
+    // role and its place in the tab order. The role is put back so
+    // aria-disabled has something to describe: "link, dimmed".
+    if (disabled) {
+      return <a role="link" aria-disabled="true" {...props} {...shared}>{body}</a>;
+    }
+    const Tag = Link ?? "a";
+    return (
+      <Tag href={href} onClick={onClick} aria-current={selected ? "page" : undefined} {...props} {...shared}>
+        {body}
+      </Tag>
+    );
+  }
   if (interactive) {
     return (
-      <button type="button" onClick={onClick} disabled={disabled} {...props} {...shared}>
+      <button type="button" onClick={onClick} disabled={disabled} aria-current={selected ? "true" : undefined} {...props} {...shared}>
         {body}
       </button>
     );
   }
-  return <div {...props} {...shared}>{body}</div>;
+  return <div aria-current={selected ? "true" : undefined} {...props} {...shared}>{body}</div>;
 }

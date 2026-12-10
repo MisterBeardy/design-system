@@ -25,9 +25,10 @@ function useNarrow(narrow) {
   return match;
 }
 
-const parentOf = (items, value) => items.find((it) => it.children?.some((c) => c.value === value));
+const parentOf = (items, value) => (value == null ? undefined : items.find((it) => it.children?.some((c) => c.value === value)));
 
 const findItem = (items, value) => {
+  if (value == null) return undefined;
   for (const it of items) {
     if (it.value === value) return it;
     const child = it.children?.find((c) => c.value === value);
@@ -38,7 +39,32 @@ const findItem = (items, value) => {
 
 const glyphFor = (icon, size) => (typeof icon === "string" ? <Icon name={icon} size={size} /> : icon);
 
-const list = { listStyle: "none", margin: 0, padding: 0 };
+// `items` is one flat array: pages and sections, with `{ heading }` and
+// `{ divider: true }` markers between them. A marker starts a new group; a
+// group that ends up with no pages (two markers in a row, one at the end) is
+// dropped, so a stray marker draws nothing.
+function groupsOf(items) {
+  const groups = [];
+  let current = null;
+  items.forEach((it, i) => {
+    // A heading straight after a divider keeps the divider's rule above it.
+    if (it.heading != null) groups.push((current = { key: i, heading: it.heading, divider: !!current?.divider && !current.items.length, items: [] }));
+    else if (it.divider) groups.push((current = { key: i, divider: true, items: [] }));
+    else {
+      if (!current) groups.push((current = { key: i, items: [] }));
+      current.items.push(it);
+    }
+  });
+  return groups.filter((g) => g.items.length);
+}
+
+// A link followed in place. Anything else (a new tab, a new window, a
+// handler that already said no) isn't the reader moving to that page here.
+const plainClick = (e) =>
+  !e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) &&
+  (!e.currentTarget?.target || e.currentTarget.target === "_self");
+
+const initialOf = (label) => (typeof label === "string" ? label.trim().charAt(0) : "");
 
 // The places in a part of an app, a settings screen say, listed down its side,
 // with one level of sections under a place. Below `narrow` it becomes the
@@ -53,6 +79,11 @@ export function SideNav({
   layout = "auto",
   narrow = BREAKPOINTS.tablet,
   headingLevel = 2,
+  linkAs,
+  backHref,
+  header,
+  footer,
+  collapsed = false,
   children,
   className,
   style,
@@ -95,10 +126,15 @@ export function SideNav({
   }, [showPage, mode, value]);
 
   const idBase = useId();
+  const groups = groupsOf(items);
+  const LinkTag = linkAs ?? "a";
 
   // --- A phone: the page, with a way back to the list --------------------
   if (showPage) {
     const current = findItem(items, value);
+    // With `backHref` the way back is a link, for an app whose pages are
+    // routes; without it, a button that calls onChange(null).
+    const BackTag = backHref != null ? LinkTag : "button";
     return (
       <div
         {...props}
@@ -111,10 +147,11 @@ export function SideNav({
           headingLevel={headingLevel}
           title={current?.label}
           leading={
-            <button
-              type="button"
+            <BackTag
+              {...(backHref != null
+                ? { href: backHref, onClick: (e) => plainClick(e) && onChange?.(null) }
+                : { type: "button", onClick: () => onChange?.(null) })}
               className="ds-button ds-sidenav-back"
-              onClick={() => onChange(null)}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -127,12 +164,13 @@ export function SideNav({
                 background: "transparent",
                 color: "var(--accent-text)",
                 font: "var(--type-button-sm)",
+                textDecoration: "none",
                 cursor: "pointer",
               }}
             >
               <Icon name="chevron-left" size={18} />
               <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
-            </button>
+            </BackTag>
           }
         />
         {children}
@@ -142,13 +180,27 @@ export function SideNav({
 
   // --- A phone: chevron rows ---------------------------------------------
   if (mode === "list") {
-    // Consecutive pages share one Group; a section is its own Group, headed
-    // by its name.
-    const groups = [];
-    for (const it of items) {
-      if (it.children?.length) groups.push({ header: it.label, key: it.value, rows: it.children });
-      else if (groups.length && !groups[groups.length - 1].header) groups[groups.length - 1].rows.push(it);
-      else groups.push({ key: it.value, rows: [it] });
+    // Consecutive pages share one Group, under their heading if they have
+    // one; a section is its own Group, headed by its name.
+    const lists = [];
+    for (const g of groups) {
+      let run = null;
+      let heading = g.heading;
+      for (const it of g.items) {
+        if (it.children?.length) {
+          // A heading with a section straight under it heads that section's
+          // Group, ahead of the section's own name.
+          lists.push({ header: heading != null ? <>{heading} · {it.label}</> : it.label, key: `s${it.value}`, rows: it.children });
+          heading = undefined;
+          run = null;
+        } else {
+          if (!run) {
+            lists.push((run = { header: heading, key: `p${it.value}`, rows: [] }));
+            heading = undefined;
+          }
+          run.rows.push(it);
+        }
+      }
     }
     const nav = (
       <nav
@@ -158,17 +210,20 @@ export function SideNav({
         className={cx("ds-sidenav", "ds-sidenav-list", !hasPage && className)}
         style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)", ...(hasPage ? null : style) }}
       >
-        {groups.map((g) => (
+        {lists.map((g) => (
           <Group key={g.key} header={g.header}>
             {g.rows.map((it) => (
               <Row
                 key={it.value}
+                {...(it.href != null ? { ...it.linkProps, href: it.href, as: linkAs } : null)}
                 data-sidenav-value={it.value}
                 aria-current={it.value === value ? "page" : undefined}
+                selected={it.value === value}
                 glyph={it.icon ? <GlyphTile>{glyphFor(it.icon, 13)}</GlyphTile> : undefined}
                 label={it.label}
+                value={it.badge}
                 chevron
-                onClick={() => onChange(it.value)}
+                onClick={(e) => (it.href == null || plainClick(e)) && onChange?.(it.value)}
               />
             ))}
           </Group>
@@ -185,27 +240,101 @@ export function SideNav({
   }
 
   // --- Wider: the rail ---------------------------------------------------
+  // Its layout and every state live in core.css (the ds-sidenav-* classes),
+  // so an app with no React writes the same markup and gets the same rail.
   const withIcons = items.some((it) => it.icon);
-  const itemStyle = (current, depth) => ({
-    display: "flex",
-    alignItems: "center",
-    gap: 10,
-    width: "100%",
-    boxSizing: "border-box",
-    minHeight: "var(--sidenav-item-height)",
-    padding: depth ? `6px 10px 6px ${withIcons ? 38 : 22}px` : "6px 10px",
-    border: "none",
-    borderRadius: "var(--radius-md)",
-    // The hover tint arrives through --sidenav-item-bg (core.css), so an
-    // app's own `button:hover` background can't replace it.
-    background: current ? "var(--accent-soft)" : "var(--sidenav-item-bg, transparent)",
-    color: current ? "var(--accent-text)" : depth ? "var(--text-muted)" : "var(--text-ink)",
-    font: "var(--type-row-label)",
-    fontWeight: current || !depth ? 500 : 400,
-    textAlign: "start",
-    cursor: "pointer",
-  });
-  const text = { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+
+  // One item: a link when it has an `href`, a button otherwise.
+  const item = (it, { current, depth = 0, attrs, onPick, trailing }) => {
+    const isLink = it.href != null;
+    const Tag = isLink ? LinkTag : "button";
+    return (
+      <Tag
+        {...(isLink ? { ...it.linkProps, href: it.href } : { type: "button" })}
+        className="ds-sidenav-item"
+        aria-current={current ? "page" : undefined}
+        title={typeof it.label === "string" ? it.label : undefined}
+        onClick={(e) => (!isLink || plainClick(e)) && onPick()}
+        {...attrs}
+      >
+        {depth === 0 && it.icon
+          ? glyphFor(it.icon, 18)
+          : depth === 0 && collapsed && <span className="ds-sidenav-initial" aria-hidden="true">{initialOf(it.label)}</span>}
+        <span className="ds-sidenav-label">{it.label}</span>
+        {it.badge != null && it.badge !== false && <span className="ds-sidenav-badge">{it.badge}</span>}
+        {trailing}
+      </Tag>
+    );
+  };
+
+  const entry = (it, key) => {
+    const sections = it.children?.length ? it.children : null;
+    if (!sections) {
+      return (
+        <li key={it.value}>
+          {item(it, {
+            current: it.value === value,
+            attrs: { "data-sidenav-value": it.value },
+            onPick: () => onChange?.(it.value),
+          })}
+        </li>
+      );
+    }
+    const first = sections[0];
+    const holdsCurrent = it.value === holder;
+    // Collapsed, there is no room for a section's pages: its icon goes to
+    // the first one, and is marked when the current page is inside.
+    if (collapsed) {
+      return (
+        <li key={it.value}>
+          {item({ ...it, href: first.href, linkProps: first.linkProps }, {
+            attrs: { "data-current": holdsCurrent ? "true" : undefined, "aria-current": holdsCurrent ? "true" : undefined },
+            onPick: () => onChange?.(first.value),
+          })}
+        </li>
+      );
+    }
+    const isOpen = open.has(it.value);
+    const listId = `${idBase}-s${key}`;
+    return (
+      <li key={it.value}>
+        {item({ ...it, href: undefined }, {
+          attrs: {
+            "aria-expanded": isOpen,
+            "aria-controls": isOpen ? listId : undefined,
+            // Closed over the current page, the section carries its mark.
+            "data-current": holdsCurrent && !isOpen ? "true" : undefined,
+            "aria-current": holdsCurrent && !isOpen ? "true" : undefined,
+          },
+          onPick: () => {
+            const next = new Set(open);
+            if (isOpen) next.delete(it.value);
+            else next.add(it.value);
+            setOpen(next);
+            // Opening a section somewhere else also goes to its first page,
+            // so a click always shows something new. Pages that are links
+            // are followed by the reader, not from here.
+            if (!isOpen && !holdsCurrent && first.href == null) onChange?.(first.value);
+          },
+          trailing: <Icon name="chevron-down" size={14} className="ds-sidenav-chevron" />,
+        })}
+        {isOpen && (
+          <ul id={listId} role="list" className="ds-sidenav-items ds-sidenav-sub">
+            {sections.map((c) => (
+              <li key={c.value}>
+                {item(c, {
+                  current: c.value === value,
+                  depth: 1,
+                  attrs: { "data-sidenav-value": c.value },
+                  onPick: () => onChange?.(c.value),
+                })}
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    );
+  };
 
   const rail = (
     <nav
@@ -213,90 +342,33 @@ export function SideNav({
       ref={navRef}
       aria-label={label}
       className={cx("ds-sidenav", "ds-sidenav-rail", !hasPage && className)}
-      style={hasPage ? { position: "sticky", top: "var(--space-4)", alignSelf: "start" } : style}
+      data-icons={withIcons ? "true" : undefined}
+      data-collapsed={collapsed ? "true" : undefined}
+      style={hasPage ? undefined : style}
     >
-      <ul role="list" style={{ ...list, display: "flex", flexDirection: "column", gap: 2 }}>
-        {items.map((it, i) => {
-          const sections = it.children?.length ? it.children : null;
-          if (!sections) {
-            const current = it.value === value;
-            return (
-              <li key={it.value}>
-                <button
-                  type="button"
-                  className="ds-sidenav-item"
-                  data-sidenav-value={it.value}
-                  aria-current={current ? "page" : undefined}
-                  title={typeof it.label === "string" ? it.label : undefined}
-                  onClick={() => onChange(it.value)}
-                  style={itemStyle(current, 0)}
-                >
-                  {it.icon && glyphFor(it.icon, 18)}
-                  <span style={text}>{it.label}</span>
-                </button>
-              </li>
-            );
-          }
-          const isOpen = open.has(it.value);
-          const holdsCurrent = it.value === holder;
-          const listId = `${idBase}-${i}`;
+      {header != null && header !== false && <div className="ds-sidenav-header">{header}</div>}
+      <div className="ds-sidenav-scroll">
+        {groups.map((g, gi) => {
+          const headingId = `${idBase}-h${gi}`;
           return (
-            <li key={it.value}>
-              <button
-                type="button"
-                className="ds-sidenav-item"
-                aria-expanded={isOpen}
-                aria-controls={isOpen ? listId : undefined}
-                title={typeof it.label === "string" ? it.label : undefined}
-                onClick={() => {
-                  const next = new Set(open);
-                  if (isOpen) next.delete(it.value);
-                  else next.add(it.value);
-                  setOpen(next);
-                  // Opening a section somewhere else also goes to its first
-                  // page, so a click always shows something new.
-                  if (!isOpen && !holdsCurrent) onChange(sections[0].value);
-                }}
-                style={itemStyle(false, 0)}
-              >
-                {it.icon && glyphFor(it.icon, 18)}
-                <span style={text}>{it.label}</span>
-                <Icon
-                  name="chevron-down"
-                  size={14}
-                  style={{
-                    color: "var(--text-muted)",
-                    transform: isOpen ? "none" : "rotate(-90deg)",
-                    transition: "transform var(--duration-base) var(--ease-out)",
-                  }}
-                />
-              </button>
-              {isOpen && (
-                <ul id={listId} role="list" style={{ ...list, display: "flex", flexDirection: "column", gap: 2, marginTop: 2 }}>
-                  {sections.map((c) => {
-                    const current = c.value === value;
-                    return (
-                      <li key={c.value}>
-                        <button
-                          type="button"
-                          className="ds-sidenav-item"
-                          data-sidenav-value={c.value}
-                          aria-current={current ? "page" : undefined}
-                          title={typeof c.label === "string" ? c.label : undefined}
-                          onClick={() => onChange(c.value)}
-                          style={itemStyle(current, 1)}
-                        >
-                          <span style={text}>{c.label}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </li>
+            // A heading names its group; it is not a list item, and not an
+            // h2 either, so it stays out of the page's outline.
+            <div
+              key={g.key}
+              className="ds-sidenav-group"
+              role={g.heading != null ? "group" : undefined}
+              aria-labelledby={g.heading != null ? headingId : undefined}
+              data-divider={g.divider && gi > 0 ? "true" : undefined}
+            >
+              {g.heading != null && <div id={headingId} className="ds-sidenav-heading">{g.heading}</div>}
+              <ul role="list" className="ds-sidenav-items">
+                {g.items.map((it, i) => entry(it, `${gi}-${i}`))}
+              </ul>
+            </div>
           );
         })}
-      </ul>
+      </div>
+      {footer != null && footer !== false && <div className="ds-sidenav-footer">{footer}</div>}
     </nav>
   );
 
@@ -305,17 +377,12 @@ export function SideNav({
     <div
       {...props}
       className={cx("ds-sidenav-layout", className)}
-      style={{
-        display: "grid",
-        gridTemplateColumns: "minmax(160px, 220px) minmax(0, 1fr)",
-        gap: "var(--space-5)",
-        alignItems: "start",
-        ...style,
-      }}
+      data-layout="rail"
+      data-collapsed={collapsed ? "true" : undefined}
+      style={style}
     >
       {rail}
-      <div style={{ minWidth: 0 }}>{children}</div>
+      <div className="ds-sidenav-content">{children}</div>
     </div>
   );
 }
-

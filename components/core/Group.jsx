@@ -14,7 +14,10 @@ export function Group({ header, footer, children, style, ...props }) {
           {header}
         </div>
       )}
+      {/* The class is what core.css reads to keep the separator on a row that
+          sits inside a wrapper (a router link, an <li>). */}
       <div
+        className="ds-group-list"
         style={{
           background: "var(--surface)",
           border: "1px solid var(--border)",

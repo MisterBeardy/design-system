@@ -17,6 +17,7 @@
     "./tokens/spacing.css": "./tokens/spacing.css",
     "./tokens/motion.css": "./tokens/motion.css",
     "./tokens/materials.css": "./tokens/materials.css",
+    "./tokens/density.css": "./tokens/density.css",
     "./core.css": "./components/core/core.css",
     "./mockup-picker": "./components/mockup/mockup-picker.js",
     "./icons/*": "./icons/*",
@@ -26,8 +27,12 @@
       "default": "./breakpoints.js"
     }
   },
+  "bin": {
+    "ds-check": "./bin/ds-check.mjs"
+  },
   "files": [
     "dist",
+    "bin",
     "ADOPTING.md",
     "UPGRADING-1.0.md",
     "PRESSKIT.md",
@@ -54,6 +59,6 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "check": "node scripts/check-tokens.mjs && node scripts/check-changelog.mjs"
+    "check": "node scripts/check-tokens.mjs && node scripts/check-changelog.mjs && node scripts/check-ds-check.mjs"
   }
 }

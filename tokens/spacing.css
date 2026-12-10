@@ -62,6 +62,28 @@
      full-width rule running under the glyph tile is the one thing that makes a
      grouped list read as a ladder of rules rather than a set of related things. */
   --row-inset:  calc(var(--row-pad-x) + var(--glyph-size) + var(--row-gap));
+
+  /* --- Page metrics -----------------------------------------------------
+     What makes two pages look like one app: the same few widths, the same
+     gutter, the same gap between blocks. `.ds-page` in core.css (PageShell)
+     applies them; they're tokens so app code that lays out its own page can
+     still land on the same numbers.
+
+     Three widths, one per kind of page, each INCLUDING the gutter on both
+     sides: narrow for a form or settings, the default for a list or a detail
+     page, wide for a dashboard or a table. Three is the point. A page that
+     picks its own max-width is how an app ends up with eleven of them.
+
+     The gutter is fluid rather than switched at a breakpoint: 16px on a phone
+     (4vw of 390px, floored), 32px from an 800px window up. A clamp() keeps
+     this file to preference media queries, and there is no width at which the
+     page jumps. */
+  --page-narrow: 640px;
+  --page:        960px;
+  --page-wide:   1280px;
+  --page-gutter: clamp(var(--space-4), 4vw, var(--space-6));
+  /* Between the blocks of a page: the heading, a Group, a stat strip. */
+  --section-gap: var(--space-5);
 }
 
 /* High contrast: separators are a full 1px, so a Row's hairline reaches the

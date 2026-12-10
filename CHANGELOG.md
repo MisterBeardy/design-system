@@ -20,6 +20,25 @@ under its version (see `CONTRIBUTING.md`).
   that bug (wrapped rows meant to have no rules) will now show them. An app
   that patched this itself (`.my-link .ds-row:last-child::after { display:
   block }`) can delete the patch; leaving it in does no harm.
+- **`SideNav`'s rail is now styled by `core.css`, not by inline styles.**
+  It renders the same (checked pixel for pixel against 1.5.0, with and
+  without icons, light and dark), but three things follow:
+  - An app rule that out-ranks two classes, such as `.sidebar a:hover` or
+    `.settings button { padding }`, can now restyle an item; before, nothing
+    could. Check any page where a `SideNav` sits inside app-styled chrome.
+  - A `className` or `style` on `SideNav` used to lose to its inline layout
+    and now wins.
+  - The `--sidenav-item-bg` variable is gone. Nothing documented it; an app
+    that set it should style `.ds-sidenav-item` instead.
+  An app that loads `core.css` in a cascade layer should know that every
+  unlayered app rule now beats the rail.
+- **`SideNavItem` is now a union** (a page or section, a heading, a
+  divider). Passing `items` is unchanged, but TypeScript code that reads
+  `item.label` or `item.children` from a `SideNavItem`, or extends it, should
+  use `SideNavSection`, which is the old shape and is now exported with
+  `SideNavHeading` and `SideNavDivider`.
+- **The phone list tints the current page's row** when `SideNav` is given a
+  `value` and no `children`.
 
 ### Added
 
@@ -35,6 +54,14 @@ under its version (see `CONTRIBUTING.md`).
   `npx ds-check --update` writes the baseline;
   `ADOPTING.md`, step 10, has the rest. Nothing changes for an app until it
   adds the step.
+- **`SideNav` can be an app's main sidebar** (#101). Items take `href`
+  (with `linkAs` for the router's link), `badge` and `linkProps`;
+  `{ heading: "…" }` and `{ divider: true }` go between items; `header` and
+  `footer` are slots above and below; `collapsed` gives an icon-only rail;
+  `backHref` makes the phone's back bar a link; `onChange` is optional.
+  `--sidenav-width` sets the rail's column beside a page.
+- **The rail in plain HTML.** The `ds-sidenav-*` classes carry the whole
+  layout, and `SideNav.prompt.md` has the markup.
 
 ### Changed
 

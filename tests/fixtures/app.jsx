@@ -63,6 +63,18 @@ function Buttons() {
         <Button id="btn-off" disabled onClick={bump}>Off</Button>
         <output id="btn-count">{n}</output>
       </div>
+      {/* Not a flex row: controls side by side in a line of text, where each
+          lines up with its neighbours by its own baseline. */}
+      <p id="btn-flow" style={{ margin: "10px 0 0" }}>
+        <Button id="btn-icon"><Icon name="plus" /> Add trip</Button>{" "}
+        <Button id="btn-plain">Save trip</Button>{" "}
+        <Button id="btn-icon-sm" size="sm" variant="secondary">Next <Icon name="chevron-right" /></Button>{" "}
+        <Button id="btn-plain-sm" size="sm" variant="secondary">Back</Button>{" "}
+        <Button id="btn-icon-only" variant="ghost" aria-label="Add"><Icon name="plus" size={20} /></Button>{" "}
+        <Button id="btn-icon-marked" variant="ghost" aria-label="Add" data-icon-only=""><><Icon name="plus" size={20} /></></Button>{" "}
+        <Chip id="chip-icon" tone="success"><Icon name="check" size={12} /> Paid</Chip>{" "}
+        <Chip id="chip-plain" tone="success">Paid</Chip>
+      </p>
     </Fixture>
   );
 }
@@ -178,6 +190,8 @@ function Display() {
       </Fixture>
       <Fixture name="Icon">
         <div style={line}>{DS.ICON_NAMES.map((n) => <Icon key={n} name={n} size={20} />)}<Icon name="alert" label="Sync failed" /></div>
+        {/* In a plain block parent, where nothing but its own rule makes it a block. */}
+        <div id="icon-alone"><Icon name="pin" /></div>
       </Fixture>
       <Fixture name="StatTile"><div style={line}><StatTile label="Miles" value="12,480" sub="this year" /><StatTile label="Trips" value="48" accent /></div></Fixture>
       <Fixture name="StatStrip">

@@ -26,6 +26,17 @@ category: Components
 
 `data-variant` is required: it is what turns the look on. `data-size` is `sm` or left off.
 
+An icon beside the label is an `<svg class="ds-icon">` typed before or after it, with a space between: the class puts it in the line of text, centred on the label. A button holding only an icon takes `data-icon-only` as well, so the glyph stays a block, and an `aria-label` to name it.
+
+```html
+<button class="ds-button" data-variant="primary">
+  <svg class="ds-icon" viewBox="0 0 20 20" width="16" height="16" fill="none"
+       stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>
+  Add trip
+</button>
+```
+
 A link that should look like a button takes the same class and attributes on an `<a>`. A link can't be `disabled`; write `aria-disabled="true"`, which dims it and stops clicks, and leave out its `href`.
 
 ```html

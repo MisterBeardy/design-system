@@ -29,6 +29,12 @@ themes. Beside text it takes the text's colour. Set `color` on it, or on its
 parent, only to follow a rule that already exists: `--text-muted` for a quiet
 glyph, a status `-text` token in a message.
 
+It is a block, so a flex or grid parent places it and nothing hangs under it.
+Directly inside a `Button` or a `Chip` it joins the line of text instead, so
+`<Icon name="plus" /> Add trip` reads on one line; the gap is the space typed
+between them. In a line of copy of your own, give it
+`style={{ display: "inline-block", verticalAlign: "middle" }}`.
+
 It's hidden from screen readers unless you give it a `label`. Give one only
 when the glyph is the only thing saying what something is; when a word
 beside it already says it, a label makes screen readers say it twice. An

@@ -522,19 +522,48 @@ function Row({
 }
 
 // components/core/Segmented.jsx
+import { useRef as useRef2 } from "react";
 import { jsx as jsx12, jsxs as jsxs6 } from "react/jsx-runtime";
 var SIZES = {
   sm: { padding: "var(--segment-pad-sm, 4px 8px)", font: "var(--type-segment-sm)" },
   md: { padding: "var(--segment-pad, 6px 12px)", font: "var(--type-segment)" }
 };
 var truncate2 = { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
-function Segmented({ options, value, onChange, label, size = "md", className, style, ...props }) {
+function Segmented({ options, value, onChange, label, size = "md", className, style, onKeyDown: callerKeyDown, ...props }) {
+  const refs = useRef2([]);
+  const current2 = options.findIndex((o) => o.value === value);
+  const tabStop = current2 >= 0 ? current2 : 0;
+  const pick = (i) => {
+    onChange(options[i].value);
+    refs.current[i]?.focus();
+  };
+  const onKeyDown = (event) => {
+    callerKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    const at = Number(event.target.closest?.("[data-index]")?.dataset.index);
+    const count = options.length;
+    if (!Number.isInteger(at) || count === 0) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (step) {
+      const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+      const dir = rtl && (event.key === "ArrowRight" || event.key === "ArrowLeft") ? -step : step;
+      pick((at + dir + count) % count);
+    } else if (event.key === "Home") {
+      pick(0);
+    } else if (event.key === "End") {
+      pick(count - 1);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  };
   return /* @__PURE__ */ jsx12(
     "div",
     {
       role: "radiogroup",
       "aria-label": label,
       ...props,
+      onKeyDown,
       className: cx("ds-segmented", className),
       style: {
         display: "flex",
@@ -545,14 +574,17 @@ function Segmented({ options, value, onChange, label, size = "md", className, st
         borderRadius: "var(--radius-md)",
         ...style
       },
-      children: options.map((opt) => {
-        const active = opt.value === value;
+      children: options.map((opt, i) => {
+        const active = i === current2;
         return /* @__PURE__ */ jsxs6(
           "button",
           {
             type: "button",
             role: "radio",
             "aria-checked": active,
+            "data-index": i,
+            tabIndex: i === tabStop ? 0 : -1,
+            ref: (el) => refs.current[i] = el,
             onClick: () => onChange(opt.value),
             className: "ds-segment",
             style: {
@@ -579,11 +611,11 @@ function Segmented({ options, value, onChange, label, size = "md", className, st
 }
 
 // components/core/Tabs.jsx
-import { useEffect as useEffect2, useId as useId2, useRef as useRef2 } from "react";
+import { useEffect as useEffect2, useId as useId2, useRef as useRef3 } from "react";
 import { jsx as jsx13, jsxs as jsxs7 } from "react/jsx-runtime";
 function Tabs({ items, value, onChange, label, activation = "auto", children, className, style, ...props }) {
   const id = useId2();
-  const list = useRef2(null);
+  const list = useRef3(null);
   const current2 = items.findIndex((it) => it.value === value);
   const panelId = `${id}-panel`;
   const hasPanel = children != null && children !== false;
@@ -713,7 +745,7 @@ function Switch({ checked, onChange, disabled = false, label, className, style, 
 }
 
 // components/core/Slider.jsx
-import { useEffect as useEffect3, useId as useId3, useRef as useRef3, useState as useState3 } from "react";
+import { useEffect as useEffect3, useId as useId3, useRef as useRef4, useState as useState3 } from "react";
 import { jsx as jsx15, jsxs as jsxs9 } from "react/jsx-runtime";
 var num = (v, fallback) => {
   const n = typeof v === "number" ? v : parseFloat(v);
@@ -740,7 +772,7 @@ function Slider({
 }) {
   const autoId = useId3();
   const id = idProp ?? autoId;
-  const input = useRef3(null);
+  const input = useRef4(null);
   const lo = num(min, 0);
   const hi = Math.max(num(max, 100), lo);
   const by = num(step, 0);
@@ -754,14 +786,14 @@ function Slider({
     }
     return v;
   };
-  const initial = useRef3(null);
+  const initial = useRef4(null);
   if (initial.current === null) initial.current = settle(num(defaultValue, lo + (hi - lo) / 2));
   const [own, setOwn] = useState3(initial.current);
   const controlled = value !== void 0;
   const now = settle(controlled ? num(value, lo) : own);
   const part = hi > lo ? (now - lo) / (hi - lo) : 0;
   const say = (n) => String(format ? format(n) : n);
-  const end = useRef3(onChangeEnd);
+  const end = useRef4(onChangeEnd);
   end.current = onChangeEnd;
   useEffect3(() => {
     const el = input.current;
@@ -892,7 +924,7 @@ function StatStrip({ stats, style, ...props }) {
 }
 
 // components/core/Table.jsx
-import { useEffect as useEffect4, useId as useId4, useRef as useRef4, useState as useState4 } from "react";
+import { useEffect as useEffect4, useId as useId4, useRef as useRef5, useState as useState4 } from "react";
 import { jsx as jsx17, jsxs as jsxs11 } from "react/jsx-runtime";
 function Table({
   columns,
@@ -907,7 +939,7 @@ function Table({
   style,
   ...props
 }) {
-  const wrap = useRef4(null);
+  const wrap = useRef5(null);
   const headerId = useId4();
   const [scrolls, setScrolls] = useState4(false);
   useEffect4(() => {
@@ -961,10 +993,10 @@ function Table({
 }
 
 // components/core/Swatches.jsx
-import { useRef as useRef5 } from "react";
+import { useRef as useRef6 } from "react";
 import { jsx as jsx18 } from "react/jsx-runtime";
 function Swatches({ options, value, onChange, label, className, style, ...props }) {
-  const refs = useRef5([]);
+  const refs = useRef6([]);
   const enabled = options.map((o, i) => o.disabled ? -1 : i).filter((i) => i >= 0);
   const current2 = options.findIndex((o) => o.value === value && !o.disabled);
   const tabStop = current2 >= 0 ? current2 : enabled[0];
@@ -1051,7 +1083,7 @@ function Swatches({ options, value, onChange, label, className, style, ...props 
 }
 
 // components/core/Sheet.jsx
-import { useEffect as useEffect5, useRef as useRef6, useState as useState5 } from "react";
+import { useEffect as useEffect5, useRef as useRef7, useState as useState5 } from "react";
 import { jsx as jsx19, jsxs as jsxs12 } from "react/jsx-runtime";
 function Sheet({
   open,
@@ -1067,12 +1099,12 @@ function Sheet({
   style,
   ...props
 }) {
-  const panel = useRef6(null);
-  const close = useRef6(onClose);
+  const panel = useRef7(null);
+  const close = useRef7(onClose);
   close.current = onClose;
   const [drag, setDrag] = useState5(null);
-  const start = useRef6(0);
-  const restore = useRef6(null);
+  const start = useRef7(0);
+  const restore = useRef7(null);
   useEffect5(() => {
     if (!open) return void 0;
     restore.current = document.activeElement;
@@ -1169,7 +1201,7 @@ function Sheet({
 }
 
 // components/core/Popover.jsx
-import { cloneElement, useCallback, useEffect as useEffect6, useLayoutEffect, useRef as useRef7, useState as useState6 } from "react";
+import { cloneElement, useCallback, useEffect as useEffect6, useLayoutEffect, useRef as useRef8, useState as useState6 } from "react";
 import { createPortal } from "react-dom";
 
 // breakpoints.js
@@ -1204,9 +1236,9 @@ function Popover({
   style,
   ...props
 }) {
-  const wrap = useRef7(null);
-  const panel = useRef7(null);
-  const close = useRef7(onClose);
+  const wrap = useRef8(null);
+  const panel = useRef8(null);
+  const close = useRef8(onClose);
   close.current = onClose;
   const [side, setSide] = useState6(placement);
   const [edge, setEdge] = useState6(align);
@@ -1217,9 +1249,9 @@ function Popover({
     if (!open || !beside) return;
     setDensity(wrap.current?.closest("[data-density]")?.getAttribute("data-density") ?? void 0);
   }, [open, beside]);
-  const replace = useRef7(null);
-  const lastWidth = useRef7(null);
-  const anchorNow = useRef7(anchor);
+  const replace = useRef8(null);
+  const lastWidth = useRef8(null);
+  const anchorNow = useRef8(anchor);
   anchorNow.current = anchor;
   useLayoutEffect(() => {
     if (!open || !beside) {
@@ -1485,7 +1517,7 @@ function Popover({
 }
 
 // components/core/Dialog.jsx
-import { useEffect as useEffect7, useId as useId5, useRef as useRef8 } from "react";
+import { useEffect as useEffect7, useId as useId5, useRef as useRef9 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
 import { jsx as jsx21, jsxs as jsxs14 } from "react/jsx-runtime";
 var FOCUSABLE2 = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -1519,16 +1551,16 @@ function Dialog({
   style,
   ...props
 }) {
-  const panel = useRef8(null);
-  const close = useRef8(onClose);
+  const panel = useRef9(null);
+  const close = useRef9(onClose);
   close.current = onClose;
-  const canDismiss = useRef8(dismissible);
+  const canDismiss = useRef9(dismissible);
   canDismiss.current = dismissible;
   const titleId = useId5();
-  const pressed = useRef8(false);
-  const overlaid = useRef8(false);
-  const opener = useRef8(null);
-  const wasOpen = useRef8(false);
+  const pressed = useRef9(false);
+  const overlaid = useRef9(false);
+  const opener = useRef9(null);
+  const wasOpen = useRef9(false);
   if (open && !wasOpen.current && typeof document !== "undefined") opener.current = document.activeElement;
   wasOpen.current = open;
   useEffect7(() => {
@@ -1716,7 +1748,7 @@ function Dialog({
 }
 
 // components/core/Menu.jsx
-import { cloneElement as cloneElement2, useEffect as useEffect8, useId as useId6, useLayoutEffect as useLayoutEffect2, useRef as useRef9, useState as useState7 } from "react";
+import { cloneElement as cloneElement2, useEffect as useEffect8, useId as useId6, useLayoutEffect as useLayoutEffect2, useRef as useRef10, useState as useState7 } from "react";
 import { createPortal as createPortal3 } from "react-dom";
 import { jsx as jsx22, jsxs as jsxs15 } from "react/jsx-runtime";
 var GAP2 = 6;
@@ -1743,18 +1775,18 @@ function Menu({
   const open = controlled ? !!openProp : own;
   const autoId = useId6();
   const id = idProp ?? autoId;
-  const wrap = useRef9(null);
-  const list = useRef9(null);
+  const wrap = useRef10(null);
+  const list = useRef10(null);
   const [pos, setPos] = useState7(null);
-  const startAt = useRef9("first");
-  const typed = useRef9({ text: "", at: 0 });
-  const change = useRef9(onOpenChange);
+  const startAt = useRef10("first");
+  const typed = useRef10({ text: "", at: 0 });
+  const change = useRef10(onOpenChange);
   change.current = onOpenChange;
   const setOpen = (next) => {
     if (!controlled) setOwn(next);
     if (next !== open) change.current?.(next);
   };
-  const setOpenNow = useRef9(setOpen);
+  const setOpenNow = useRef10(setOpen);
   setOpenNow.current = setOpen;
   const opener = () => wrap.current?.querySelector(FOCUSABLE3) ?? null;
   const entries = () => [...list.current?.querySelectorAll('[role="menuitem"]') ?? []];
@@ -1947,7 +1979,7 @@ function Menu({
 }
 
 // components/core/Tooltip.jsx
-import { Fragment as Fragment3, cloneElement as cloneElement3, isValidElement as isValidElement2, useEffect as useEffect9, useId as useId7, useLayoutEffect as useLayoutEffect3, useRef as useRef10, useState as useState8 } from "react";
+import { Fragment as Fragment3, cloneElement as cloneElement3, isValidElement as isValidElement2, useEffect as useEffect9, useId as useId7, useLayoutEffect as useLayoutEffect3, useRef as useRef11, useState as useState8 } from "react";
 import { createPortal as createPortal4 } from "react-dom";
 import { jsx as jsx23, jsxs as jsxs16 } from "react/jsx-runtime";
 var GAP3 = 6;
@@ -1959,13 +1991,13 @@ var lastHidden = 0;
 function Tooltip({ content, children, placement = "top", delay = 500, id: idProp, className, style, onPointerEnter, onPointerLeave, ...props }) {
   const autoId = useId7();
   const id = idProp ?? autoId;
-  const wrap = useRef10(null);
-  const tip = useRef10(null);
-  const timer = useRef10(0);
+  const wrap = useRef11(null);
+  const tip = useRef11(null);
+  const timer = useRef11(0);
   const [open, setOpen] = useState8(false);
   const [pos, setPos] = useState8(null);
   const has = content != null && content !== false && content !== "";
-  const self = useRef10(null);
+  const self = useRef11(null);
   if (!self.current) self.current = { hide: null };
   const hide = () => {
     clearTimeout(timer.current);
@@ -2361,7 +2393,7 @@ function Banner({
 }
 
 // components/core/Toast.jsx
-import { useEffect as useEffect10, useRef as useRef11, useState as useState9 } from "react";
+import { useEffect as useEffect10, useRef as useRef12, useState as useState9 } from "react";
 import { jsx as jsx29, jsxs as jsxs21 } from "react/jsx-runtime";
 function Toast({
   open,
@@ -2376,7 +2408,7 @@ function Toast({
 }) {
   const ms = duration ?? (action ? 8e3 : 5e3);
   const [paused, setPaused] = useState9(false);
-  const close = useRef11(onClose);
+  const close = useRef12(onClose);
   close.current = onClose;
   useEffect10(() => {
     if (!open) setPaused(false);
@@ -2808,7 +2840,7 @@ function TabBar({
 }
 
 // components/core/SideNav.jsx
-import { useEffect as useEffect11, useId as useId10, useLayoutEffect as useLayoutEffect4, useRef as useRef12, useState as useState10 } from "react";
+import { useEffect as useEffect11, useId as useId10, useLayoutEffect as useLayoutEffect4, useRef as useRef13, useState as useState10 } from "react";
 import { Fragment as Fragment4, jsx as jsx37, jsxs as jsxs28 } from "react/jsx-runtime";
 var useIsoLayoutEffect = typeof window === "undefined" ? useEffect11 : useLayoutEffect4;
 function useNarrow(narrow) {
@@ -2876,10 +2908,10 @@ function SideNav({
   useEffect11(() => {
     if (holder != null) setOpen((prev) => prev.has(holder) ? prev : new Set(prev).add(holder));
   }, [holder]);
-  const pageRef = useRef12(null);
-  const navRef = useRef12(null);
-  const lastPage = useRef12(value);
-  const wasShowingPage = useRef12(showPage);
+  const pageRef = useRef13(null);
+  const navRef = useRef13(null);
+  const lastPage = useRef13(value);
+  const wasShowingPage = useRef13(showPage);
   useEffect11(() => {
     if (showPage && !wasShowingPage.current) {
       const heading = pageRef.current?.querySelector("h1, h2, h3, h4, h5, h6");

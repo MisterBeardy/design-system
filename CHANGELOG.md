@@ -244,6 +244,14 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Fixed
 
+- **`Segmented` works from the keyboard like the radio group it says it is.**
+  It announced `role="radiogroup"` but every option was its own Tab stop and
+  the arrow keys did nothing. Now Tab lands on the chosen option only (the
+  first one when nothing is chosen), the arrow keys move the choice and wrap
+  round (mirrored in a right-to-left page), and Home and End jump to the
+  ends, the same as `Swatches`. It looks the same. An `onKeyDown` passed to
+  `Segmented` still runs first, and calling `preventDefault()` in it stops
+  the move. (#148)
 - **A wrapped `Row` lost its separator** (#100), see Upgrading.
 - **The type-scale guideline named the deprecated `--text-*` shorthands**
   (#105). It now says `--type-*`.

@@ -11,8 +11,27 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Upgrading
+
+- **Rows inside a wrapper get their separators back.** A `Row` wrapped in a
+  link or an `<li>` was the last child of its wrapper, so core.css hid
+  its separator and the list had none. Inside a `Group` a row now loses its
+  rule only when nothing follows it in the card. A list that looked right only because of
+  that bug (wrapped rows meant to have no rules) will now show them. An app
+  that patched this itself (`.my-link .ds-row:last-child::after { display:
+  block }`) can delete the patch; leaving it in does no harm.
+
+### Added
+
+- **`Row` takes `href`, `as` and `selected`** (#100). `href` makes the row an
+  `<a>`; `as` swaps in the app's router link (`as={Link}`); `selected` tints
+  the current row and sets `aria-current`. Use them instead of wrapping a row.
+- **`ds-group-list`**, the class on a `Group`'s card. Plain HTML puts it on
+  the card that holds its rows so wrapped rows keep their separators.
+
 ### Fixed
 
+- **A wrapped `Row` lost its separator** (#100), see Upgrading.
 - **The type-scale guideline named the deprecated `--text-*` shorthands**
   (#105). It now says `--type-*`.
 

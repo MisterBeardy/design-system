@@ -99,7 +99,8 @@ changes colour, and per-app accents are untouched.
 | `GlyphTile` | 23px rounded square in a category colour; the glyph takes the fill's on-colour (`--on-accent`, `--on-success`, …). **This** carries colour — not the card surface. |
 | `Table` | Records compared across the same few fields, read down a column. Numbers right-aligned in mono. Scrolls sideways in its own card; never widens the page. |
 | `StatStrip` | The number is the hero; its label is furniture. One accent metric per screen. |
-| `Segmented` | Replaces tab rows and year/range pickers. Three or four options, max. |
+| `Segmented` | Replaces short tab rows and year/range pickers. Three or four options, max; past that it is `Tabs`. |
+| `Tabs` | The sections of one page, each with its own panel, when there are five to eight or the names are long. The accent rule marks the current one. |
 | `Switch` | Replaces the checkbox wherever the change takes effect immediately. |
 | `Swatches` | One colour from a few (a theme, a livery). The chosen one's name goes beside it in text. |
 | `Field` | A form is a grouped list whose rows take input: label left, bare control right, help or error under it. |
@@ -278,7 +279,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   `tokens/motion.css`, `tokens/materials.css`, and `tokens/density.css` (the
   larger scale behind `data-density="comfortable"`; `guidelines/density.md`)
 - `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
-  GlyphTile, Segmented, Switch, StatStrip, Table, Swatches, Icon; for elevation Sheet,
+  GlyphTile, Segmented, Tabs, Switch, StatStrip, Table, Swatches, Icon; for elevation Sheet,
   Popover and Dialog; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, Progress, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav, PageShell, PageHeading (`.jsx` + `.d.ts` + `.prompt.md` each)

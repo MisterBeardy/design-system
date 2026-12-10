@@ -105,6 +105,15 @@ promises arrow-key movement between its controls, and the control most often
 in a toolbar is a `Segmented`, which is a radiogroup and owns the arrow keys
 already.
 
+## Sections of one page: Tabs
+
+When one page has more sections than a `Segmented` holds (five to eight), or
+their names are too long to squeeze, or they carry counts, `Tabs` puts them in
+a row over a hairline with the panel underneath. This one *is* a `tablist`:
+the sections are parts of one place, the arrow keys move along the row, and
+the panel belongs to its tab. Past eight, or with a second level, it's a
+`SideNav`.
+
 ## Pages inside one part of an app: SideNav
 
 Where one place in the app holds more pages than a `Segmented` can (settings,

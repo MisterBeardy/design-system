@@ -148,6 +148,12 @@ under its version (see `CONTRIBUTING.md`).
   never widens the page. The look is in `core.css`, so a plain
   `<table class="ds-table">` inside `<div class="ds-table-wrap">` gets it
   without React (#125).
+- **`Tabs`**: the sections of one page, each with its own panel, for when
+  there are more than a `Segmented` holds. `items` (each with an optional
+  `count`), `value`, `onChange`, `label`, and the current panel as
+  `children`. A real tablist: arrow keys, Home and End move along the row,
+  and `activation="manual"` makes Enter or Space choose. The row scrolls sideways on
+  one line when it doesn't fit (#126).
 
 ### Changed
 

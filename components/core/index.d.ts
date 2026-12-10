@@ -7,6 +7,7 @@ import type { StatTileProps } from "./StatTile";
 import type { GroupProps } from "./Group";
 import type { RowProps } from "./Row";
 import type { GlyphTileProps, GlyphTone } from "./GlyphTile";
+import type { TabsProps, TabsItem } from "./Tabs";
 import type { SegmentedProps, SegmentedOption } from "./Segmented";
 import type { SwitchProps } from "./Switch";
 import type { StatStripProps, StatStripItem } from "./StatStrip";
@@ -44,6 +45,8 @@ export type {
   GlyphTileProps,
   GlyphTone,
   SegmentedProps,
+  TabsProps,
+  TabsItem,
   SegmentedOption,
   SwitchProps,
   StatStripProps,
@@ -94,6 +97,7 @@ export declare const Group: FC<GroupProps>;
 export declare const Row: FC<RowProps>;
 export declare const GlyphTile: FC<GlyphTileProps>;
 export declare function Segmented<T extends string = string>(props: SegmentedProps<T>): ReactElement;
+export declare function Tabs<T extends string = string>(props: TabsProps<T>): ReactElement;
 export declare const Switch: FC<SwitchProps>;
 export declare const StatStrip: FC<StatStripProps>;
 export declare function Table<Row = Record<string, unknown>>(props: TableProps<Row>): ReactElement;

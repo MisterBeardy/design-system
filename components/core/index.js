@@ -9,6 +9,7 @@ export { Group } from "./Group.jsx";
 export { Row } from "./Row.jsx";
 export { GlyphTile } from "./GlyphTile.jsx";
 export { Segmented } from "./Segmented.jsx";
+export { Tabs } from "./Tabs.jsx";
 export { Switch } from "./Switch.jsx";
 export { StatStrip } from "./StatStrip.jsx";
 export { Table } from "./Table.jsx";

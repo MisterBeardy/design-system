@@ -26,7 +26,7 @@ import type { ErrorStateProps } from "./ErrorState";
 import type { PageHeaderProps } from "./PageHeader";
 import type { ToolbarProps } from "./Toolbar";
 import type { TabBarProps, TabBarItem } from "./TabBar";
-import type { SideNavProps, SideNavItem, SideNavPage } from "./SideNav";
+import type { SideNavProps, SideNavItem, SideNavPage, SideNavSection, SideNavHeading, SideNavDivider } from "./SideNav";
 import type { PageShellProps } from "./PageShell";
 import type { PageHeadingProps } from "./PageHeading";
 
@@ -70,6 +70,9 @@ export type {
   SideNavProps,
   SideNavItem,
   SideNavPage,
+  SideNavSection,
+  SideNavHeading,
+  SideNavDivider,
   PageShellProps,
   PageHeadingProps,
 };

@@ -14,6 +14,7 @@ import type { SwatchesProps, SwatchOption } from "./Swatches";
 import type { IconProps, IconName } from "./Icon";
 import type { SheetProps } from "./Sheet";
 import type { PopoverProps } from "./Popover";
+import type { DialogProps } from "./Dialog";
 import type { FieldProps } from "./Field";
 import type { SelectProps, SelectOption } from "./Select";
 import type { TextareaProps } from "./Textarea";
@@ -50,6 +51,7 @@ export type {
   IconProps,
   SheetProps,
   PopoverProps,
+  DialogProps,
   FieldProps,
   SelectProps,
   SelectOption,
@@ -98,6 +100,7 @@ export { ICON_NAMES } from "./Icon";
 // Elevation.
 export declare const Sheet: FC<SheetProps>;
 export declare const Popover: FC<PopoverProps>;
+export declare const Dialog: FC<DialogProps>;
 
 // Forms.
 export declare const Field: FC<FieldProps>;

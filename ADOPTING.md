@@ -108,6 +108,7 @@ import every other file yourself — everything except `fonts.css`:
 @import "@misterbeardy/design-system/tokens/spacing.css";
 @import "@misterbeardy/design-system/tokens/motion.css";
 @import "@misterbeardy/design-system/tokens/materials.css";
+@import "@misterbeardy/design-system/tokens/density.css";
 @import "@misterbeardy/design-system/core.css";   /* ← easy to forget */
 ```
 
@@ -143,6 +144,13 @@ declared on a descendant, and every descendant then inherits the broken value.
   the same classes and tokens.
 - This is the one sanctioned copy. Recording the version is what makes it
   refreshable instead of drift.
+
+**A screen that is touched, or read from a distance** (a workbench tablet, a
+kiosk, a wall dashboard): set `data-density="comfortable"` on `<html>`, or on
+that page's wrapper, instead of redefining `--type-*` in the app. It raises the
+small type and draws controls at 44px; `guidelines/density.md` lists what
+changes. If you import the token files one by one, or vendor them, add
+`tokens/density.css` after the others.
 
 ## 3. Accent override
 
@@ -205,8 +213,81 @@ components inherit them:
   reference` block (`--radius-sm: 0.25rem;` …) and drop it when the
   screens move over. `--ease-out` and `--ease-in-out` are shared names
   too, with the same curves as Tailwind's, so they change nothing.
-- **shadcn/ui**: map its CSS vars (`--background`, `--foreground`,
-  `--primary`, `--border`, …) to the tokens in `globals.css`.
+  For breakpoints, set the two variants the app uses to the design
+  system's widths, in rem as Tailwind's own are:
+  `@theme { --breakpoint-md: 45rem; --breakpoint-lg: 68.75rem; }` (720px
+  and 1100px, see `guidelines/breakpoints.md`). Then `md:` means "tablet
+  and up" and `lg:` "desktop and up", at the same widths as `SideNav` and
+  `Popover` (at the browser's default 16px font; rem queries move with a
+  reader's own font size, px ones don't).
+- **shadcn/ui** (on Tailwind v4, where a colour is used as
+  `var(--background)`; the older `hsl(var(--background))` form needs the
+  wrapper removed first): replace the values shadcn generated in `:root`
+  with this map, and delete its `.dark` block. The tokens change with the
+  theme, so the map follows; left in, `.dark` brings shadcn's own colours
+  back in dark mode.
+
+  ```css
+  :root {
+    --background: var(--bg);
+    --foreground: var(--text-ink);
+    --card: var(--surface);
+    --card-foreground: var(--text-ink);
+    --popover: var(--surface);
+    --popover-foreground: var(--text-ink);
+    --primary: var(--accent);
+    --primary-foreground: var(--on-accent);
+    --secondary: var(--surface-alt);
+    --secondary-foreground: var(--text-ink);
+    --muted: var(--surface-alt);
+    --muted-foreground: var(--text-muted);
+    --destructive: var(--danger);
+    --destructive-foreground: var(--on-danger);   /* older shadcn only */
+    --input: var(--border);
+    --ring: var(--accent);
+    --chart-1: var(--data-1);   /* and so on to --chart-5 */
+    --sidebar: var(--surface);
+    --sidebar-foreground: var(--text-ink);
+    --sidebar-primary: var(--accent);
+    --sidebar-primary-foreground: var(--on-accent);
+    --sidebar-accent: var(--surface-alt);
+    --sidebar-accent-foreground: var(--text-ink);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--accent);
+  }
+  ```
+
+  shadcn and the design system both use three names, so they are not in
+  that list. Delete shadcn's own definitions of `--border`, `--accent` and
+  `--accent-foreground` (in `:root` and in `.dark`), or they replace the
+  design system's wherever `globals.css` loads after the tokens.
+
+  - **`--border`** is the same name and the same idea. With shadcn's
+    definition gone, the design system's value reaches shadcn unchanged.
+  - **`--accent`** is shadcn's hover tint, and the design system's brand
+    colour. Never set `--accent` to a tint. Point shadcn's utility at the
+    soft pair instead, in the `@theme inline` block shadcn generated:
+
+    ```css
+    @theme inline {
+      --color-accent: var(--accent-soft);
+      --color-accent-foreground: var(--accent-text);
+    }
+    ```
+
+  - **`--radius`**. shadcn builds its scale from one value: its generated
+    `@theme inline` block has `--radius-sm: calc(var(--radius) - 4px)` up
+    to `--radius-xl: calc(var(--radius) + 4px)`, which is 6, 8, 10 and 14px
+    at shadcn's default (newer templates go on to `--radius-4xl`). The design system's `--radius-sm/md/lg/xl` are 6,
+    10, 14 and 20px. With both in place, shadcn's components are rounded on
+    one scale and the design system's on the other, side by side on the
+    same screen. Delete the `--radius-sm`, `-md`, `-lg` and `-xl` lines from
+    the `@theme inline` block: `rounded-md` and the rest then read the
+    design system's tokens, and a shadcn `Button` gets the same corners as
+    the system's. Keep `--radius` itself, because the larger steps and some
+    components still calculate from it. `rounded-md`, `-lg` and `-xl` get
+    rounder (`-sm` stays 6px), so do it in a pull request that is allowed
+    to change how things look, with before and after screenshots.
 - **MUI / styled-components**: feed the CSS vars into the theme object.
 
 New and touched UI migrates toward the system primitives. Migration is
@@ -246,6 +327,11 @@ palette was never the hard part.
 - Status renders as short uppercase mono chips, not verbose copy.
 - Labels are literal; no emoji in UI chrome; numbers set in JetBrains Mono;
   at most one solid-accent action per view.
+- A desktop page sits in the page shell: `<PageShell>` with a `<PageHeading>`
+  first (plain HTML: `class="ds-page"` and `class="ds-page-heading"`). Pick
+  one of the three widths by what the page is (`narrow` for a form, the
+  default for a list, `wide` for a dashboard) and don't write a `max-width`,
+  a page padding or a title size of your own. See `guidelines/page.md`.
 
 ## 7. Record it in the app's CLAUDE.md
 
@@ -269,6 +355,7 @@ Uses @misterbeardy/design-system (github.com/MisterBeardy/design-system).
 - Before UI work, read node_modules/@misterbeardy/design-system/readme.md —
   especially "Visual language" — and the .prompt.md beside each component used.
 - Never copy tokens; never hardcode a color that exists as a token.
+- CI runs `npx ds-check`; ds-check.json holds the baseline. Lower it, never raise it.
 ```
 
 ## 8. Show it off: the presskit
@@ -310,3 +397,72 @@ Already adopted an older version? Same prompt — it's incremental by
 construction. Point it at the latest tag and it'll reconcile what's missing
 (most likely: the grouped-list primitives, `core.css`, and the motion and
 materials tokens, none of which existed before v0.2.0).
+
+## 10. Keep it that way: `ds-check`
+
+An app that has adopted the tokens drifts back one literal at a time: a
+`#1f2937` here, a `font-size: 13px` there. `ds-check` ships with the package
+and stops that. It counts four kinds of hard-coded value in the app's source
+and fails when any count goes up:
+
+| Kind | What it counts |
+|---|---|
+| `colours` | `#hex`, `rgb()`, `hsl()`, `oklch()`, `oklab()` written out |
+| `palette` | Tailwind's own palette classes (`bg-slate-800`, `text-red-500`) |
+| `fontSizes` | `font-size` or `fontSize` with a number, `text-[13px]` |
+| `radii` | `border-radius` or `borderRadius` with a number, `rounded-[6px]` |
+
+It is a ratchet, not a gate. The app starts from whatever it has today:
+
+```sh
+npx ds-check            # prints the counts and, before there is a baseline, the ten worst files
+npx ds-check --update   # writes ds-check.json; commit it
+```
+
+Then add one step to the app's CI, after `npm ci`:
+
+```yaml
+- run: npx ds-check
+```
+
+From then on a pull request can lower a count but not raise it. A failure
+names the kind, the files that went up and the tokens to use instead.
+`npx ds-check --list colours` prints every line that has one, with its file
+and line number (add a folder to narrow it: `--list colours src/app`).
+
+A count that went down fails as well, until the new baseline is committed:
+run `npx ds-check --update` in the pull request that did the work. That is
+what locks the gain in; otherwise the next pull request could add the same
+number back.
+
+What it leaves alone, and how to tell it about the rest:
+
+- **Tokens being defined.** A line that gives a custom property its value
+  (`--brand: #123456;`) is not counted, so the accent block from
+  `accentCssFor()` and an app's own tokens pass.
+- **Comments, and these folders at any depth:** `node_modules`, `vendor`,
+  `dist`, `build`, `out`, `coverage`, `public`, `__tests__`, `ios`,
+  `android`, and `design-system` (a vendored copy of this package). Also
+  `*.test.*`, `*.spec.*`, `*.stories.*`, `*.min.*`, hidden folders and
+  symbolic links. A `tests/` or `e2e/` folder is checked unless you list it
+  in `ignore`.
+- **Real exceptions.** A colour that is data (a team's kit colour from an
+  API), or a brand asset. Put `ds-check-ignore` in a comment on that line and
+  say why, or wrap a block in `ds-check-disable` and `ds-check-enable`
+  comments.
+- **Folders that aren't the app's UI** (design documents, mock-ups, email
+  templates). List them in `ds-check.json`:
+
+  ```json
+  { "include": ["src", "app"], "ignore": ["docs/", "src/emails/"] }
+  ```
+
+  `include` is what the baseline covers. A folder named there that doesn't
+  exist stops the check with an error, so a renamed `src/` can't pass as
+  "nothing found".
+
+The counts come from patterns, not a parser, so they are close, not exact.
+That is enough for a ratchet, which only needs the same answer for the same
+code. An app that doesn't install the package with npm (it copies the CSS in)
+runs the script from a checkout or with
+`npx --package=github:MisterBeardy/design-system#vX.Y.Z ds-check`.

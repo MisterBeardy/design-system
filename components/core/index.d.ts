@@ -15,6 +15,7 @@ import type { SwatchesProps, SwatchOption } from "./Swatches";
 import type { IconProps, IconName } from "./Icon";
 import type { SheetProps } from "./Sheet";
 import type { PopoverProps } from "./Popover";
+import type { DialogProps } from "./Dialog";
 import type { FieldProps } from "./Field";
 import type { SelectProps, SelectOption } from "./Select";
 import type { TextareaProps } from "./Textarea";
@@ -22,12 +23,15 @@ import type { CheckboxProps } from "./Checkbox";
 import type { BannerProps, BannerTone } from "./Banner";
 import type { ToastProps, ToastAction } from "./Toast";
 import type { SkeletonProps } from "./Skeleton";
+import type { ProgressProps } from "./Progress";
 import type { EmptyStateProps } from "./EmptyState";
 import type { ErrorStateProps } from "./ErrorState";
 import type { PageHeaderProps } from "./PageHeader";
 import type { ToolbarProps } from "./Toolbar";
 import type { TabBarProps, TabBarItem } from "./TabBar";
-import type { SideNavProps, SideNavItem, SideNavPage } from "./SideNav";
+import type { SideNavProps, SideNavItem, SideNavPage, SideNavSection, SideNavHeading, SideNavDivider } from "./SideNav";
+import type { PageShellProps } from "./PageShell";
+import type { PageHeadingProps } from "./PageHeading";
 
 export type {
   ButtonProps,
@@ -51,6 +55,7 @@ export type {
   IconProps,
   SheetProps,
   PopoverProps,
+  DialogProps,
   FieldProps,
   SelectProps,
   SelectOption,
@@ -62,6 +67,7 @@ export type {
   ToastProps,
   ToastAction,
   SkeletonProps,
+  ProgressProps,
   EmptyStateProps,
   ErrorStateProps,
   PageHeaderProps,
@@ -71,6 +77,11 @@ export type {
   SideNavProps,
   SideNavItem,
   SideNavPage,
+  SideNavSection,
+  SideNavHeading,
+  SideNavDivider,
+  PageShellProps,
+  PageHeadingProps,
 };
 
 export declare const Button: FC<ButtonProps>;
@@ -95,6 +106,7 @@ export { ICON_NAMES } from "./Icon";
 // Elevation.
 export declare const Sheet: FC<SheetProps>;
 export declare const Popover: FC<PopoverProps>;
+export declare const Dialog: FC<DialogProps>;
 
 // Forms.
 export declare const Field: FC<FieldProps>;
@@ -106,6 +118,7 @@ export declare const Checkbox: FC<CheckboxProps>;
 export declare const Banner: FC<BannerProps>;
 export declare const Toast: FC<ToastProps>;
 export declare const Skeleton: FC<SkeletonProps>;
+export declare const Progress: FC<ProgressProps>;
 export declare const EmptyState: FC<EmptyStateProps>;
 export declare const ErrorState: FC<ErrorStateProps>;
 
@@ -114,3 +127,5 @@ export declare const PageHeader: FC<PageHeaderProps>;
 export declare const Toolbar: FC<ToolbarProps>;
 export declare const TabBar: FC<TabBarProps>;
 export declare const SideNav: FC<SideNavProps>;
+export declare const PageShell: FC<PageShellProps>;
+export declare const PageHeading: FC<PageHeadingProps>;

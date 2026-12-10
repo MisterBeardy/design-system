@@ -24,6 +24,13 @@
 // accent, in either theme. `npm run check` recomputes it and fails when it's
 // stale. (It used to be one `dataLast` slot, measured in light only, which left
 // IdleAirport's first series an ochre beside its amber accent in dark.)
+//
+// One row per app, and an app uses the row with its own key: a row is what the
+// app looks like, so an app that calls accentCssFor() with another app's key
+// makes both rows wrong. An app folded into another one takes that app's row
+// and its own row is deleted (through ALIASES if anything still asks for the
+// old key). A row no app uses yet says so in its `note`, and stays so its hue
+// is kept clear for whatever takes it.
 const ROWS = [
   { key: 'oneofus',        name: 'OneOfUs',              hue: 70,  chroma: 0.17, dataOrder: [2, 3, 4, 6, 1, 5], note: 'Real brand color #d97706' },
   { key: 'idleairport',    name: 'IdleAirport',          hue: 75,  chroma: 0.14, dataOrder: [2, 3, 4, 6, 1, 5], note: 'Real brand color #ffd24a' },
@@ -36,7 +43,7 @@ const ROWS = [
   { key: 'scoreacardgame', name: 'ScoreACardGame',       hue: 20,  chroma: 0.16, dataOrder: [1, 3, 4, 6, 2, 5] },
   { key: 'sessionlog',     name: 'Session Log',          hue: 340, chroma: 0.15, dataOrder: [1, 3, 6, 5, 4, 2] },
   { key: 'infraconsole',   name: 'Infra Console',        hue: 125, chroma: 0.13, dataOrder: [2, 3, 4, 5, 6, 1] },
-  { key: 'commandcenter',  name: 'Command Center',       hue: 45,  chroma: 0.15, dataOrder: [1, 2, 3, 4, 6, 5] },
+  { key: 'commandcenter',  name: 'Command Center',       hue: 45,  chroma: 0.15, dataOrder: [1, 2, 3, 4, 6, 5], note: 'Open: no app uses it. Added in 1.4.0 for the surfacebuddy web app (since archived and folded into That\'ll Be 5 Bucks, which used it too until it moved to its own row)' },
 ];
 
 // `dataLast` is kept for code that read it: the slot each app uses last.

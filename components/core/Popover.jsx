@@ -2,6 +2,7 @@ import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef, useState
 import { createPortal } from "react-dom";
 import { cx } from "./cx.js";
 import { Icon } from "./Icon.jsx";
+import { BREAKPOINTS } from "../../breakpoints.js";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -36,7 +37,7 @@ export function Popover({
   align = "start",
   anchor,
   pointer = false,
-  narrow = 700,
+  narrow = BREAKPOINTS.tablet,
   topInset = 0,
   children,
   className,
@@ -56,6 +57,14 @@ export function Popover({
   // the panel is never remounted (which would drop focus).
   const beside = anchor != null;
   const [pos, setPos] = useState(null);
+  // `beside` is drawn in document.body, outside any subtree that set
+  // data-density, so the box carries the attribute across itself. Read where
+  // the trigger sits each time it opens, before the box is painted.
+  const [density, setDensity] = useState(undefined);
+  useLayoutEffect(() => {
+    if (!open || !beside) return;
+    setDensity(wrap.current?.closest("[data-density]")?.getAttribute("data-density") ?? undefined);
+  }, [open, beside]);
   const replace = useRef(null);
   const lastWidth = useRef(null);
   // Read through a ref so an inline `anchor={() => ...}` doesn't re-run the effect.
@@ -160,7 +169,11 @@ export function Popover({
       window.removeEventListener("scroll", follow, true);
       watch?.disconnect();
     };
-  }, [open, beside, placement, narrow, topInset, width]);
+    // `density` is here because the box is first measured before the
+    // attribute above reaches it. Both land in the same commit, so this runs
+    // again and measures the real size before anything is painted. Without
+    // it the box was drawn one frame from its default-density size.
+  }, [open, beside, placement, narrow, topInset, width, density]);
 
   // A different `anchor` while open: place again.
   useEffect(() => {
@@ -309,10 +322,11 @@ export function Popover({
       tabIndex={-1}
       ref={panel}
       data-ds-side={beside && !sheet ? pos?.side : undefined}
+      data-density={beside ? density : undefined}
       {...props}
       className={cx("ds-popover", className)}
       style={{
-        zIndex: 800,
+        zIndex: "var(--layer-popover)",
         boxSizing: "border-box",
         background: "var(--surface)",
         border: "1px solid var(--border)",

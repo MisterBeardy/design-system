@@ -36,3 +36,5 @@ that fill's on-colour (`--on-accent`, `--on-success`, … — white in light, da
 in dark), so it holds 3:1 in both themes; a `data` tile uses `--on-data` the
 same way. A `color` tile's glyph is always white, so a raw colour has to be
 dark enough to carry it.
+
+Under `data-density="comfortable"` (see `guidelines/density.md`) a tile at the token size is 28px and its glyph grows with it; a tile given `size` keeps its glyph.

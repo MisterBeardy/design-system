@@ -11,6 +11,15 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`Tabs`**: the sections of one page, each with its own panel, for when
+  there are more than a `Segmented` holds. `items` (each with an optional
+  `count`), `value`, `onChange`, `label`, and the current panel as
+  `children`. A real tablist: arrow keys, Home and End move along the row,
+  and `activation="manual"` makes Enter or Space choose. The row scrolls sideways on
+  one line when it doesn't fit (#126).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

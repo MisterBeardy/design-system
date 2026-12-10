@@ -228,7 +228,7 @@ version, because it's what most conversions are:
 - `tone` is for colour that means **state**; `color` is for colour that
   encodes **data** (category palettes, per-vehicle colours, medal tiers). Data
   colour never collapses into the accent.
-- Tab rows and year/range pickers become `Segmented`. Settings checkboxes
+- Short tab rows and year/range pickers become `Segmented`; a row of five or more page sections becomes `Tabs`. Settings checkboxes
   become `Switch`.
 - Cards stay flat. The one sanctioned elevation and the one sanctioned
   translucency are the same thing: a panel floating over live content

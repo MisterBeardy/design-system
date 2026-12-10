@@ -10,7 +10,7 @@
 
 /* --- The app's own button styles stop at the system's buttons ------- */
 
-/* Row, Segmented, TabBar, Swatches, SideNav and Button all render real
+/* Row, Segmented, TabBar, Tabs, Swatches, SideNav and Button all render real
    <button>s, so an app's global `button { … }` and `button:hover { … }`
    rules reach them: uppercase labels, a pill radius, a hover lift and a
    press nudge, a drop shadow. Each component sets the properties it draws
@@ -25,7 +25,7 @@
    system button sets its own inline, and Row's hover tint comes from a rule
    further down that out-ranks this one. Outline is left alone, so the focus
    rings below are untouched. */
-:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-swatch, .ds-sidenav-item):is(button) {
+:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-tabs-tab, .ds-swatch, .ds-sidenav-item):is(button) {
   -webkit-appearance: none;
   appearance: none;
   margin: 0;
@@ -42,7 +42,7 @@
   filter: none;
 }
 
-:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-swatch, .ds-sidenav-item):is(button):is(:hover, :active, :focus, :focus-visible, :disabled) {
+:is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-tabs-tab, .ds-swatch, .ds-sidenav-item):is(button):is(:hover, :active, :focus, :focus-visible, :disabled) {
   transform: none;
   box-shadow: none;
   filter: none;
@@ -163,6 +163,99 @@
 .ds-segment:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+/* --- Tabs ------------------------------------------------------------- */
+
+/* One line that scrolls sideways when it has to, without a scrollbar: the
+   cut-off name at the edge is the cue, and the arrow keys and a swipe both
+   move it. */
+.ds-tabs {
+  min-width: 0;
+}
+
+.ds-tabs-list {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: var(--hairline) solid var(--border);
+}
+
+.ds-tabs-list::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-tabs-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 10px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font: var(--type-button-sm);
+  white-space: nowrap;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-out);
+}
+
+/* With :is(button) and a state, so an app's own `button:hover { background }`
+   and `button:active { color }` stop here, as the reset at the top of this
+   file does for the properties it covers. */
+.ds-tabs-tab:is(button),
+.ds-tabs-tab:is(button):is(:hover, :active, :focus, :focus-visible, :disabled) {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.ds-tabs-tab:is(button):hover:not(:disabled),
+.ds-tabs-tab:is(button)[aria-selected="true"],
+.ds-tabs-tab:is(button)[aria-selected="true"]:is(:hover, :active, :focus, :focus-visible, :disabled) {
+  color: var(--text-ink);
+}
+
+/* The accent marks the current tab and nothing else. */
+.ds-tabs-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: var(--space-3);
+  bottom: 0;
+  left: var(--space-3);
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+
+.ds-tabs-tab:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ds-tabs-tab:focus-visible,
+.ds-tabs-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.ds-tabs-count {
+  font: var(--type-row-value);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.ds-tabs-panel {
+  padding-top: var(--space-4);
+  border-radius: var(--radius-sm);
+}
+
+@media (pointer: coarse) {
+  .ds-tabs-tab {
+    min-height: 44px;
+  }
 }
 
 /* --- Switch ---------------------------------------------------------- */

@@ -262,9 +262,12 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
 `ADOPTING.md`, along with a universal kickoff prompt for coding agents.
 
 ## Index
-- `styles.css` — root import list (tokens + `core.css`)
-- `tokens/fonts.css` (the two families, from `fonts/`; skip it when you load
-  your own copies), `tokens/typography.css`, `tokens/colors.css`,
+- `styles.css` — root import list (fonts + tokens + `core.css`).
+  `styles-without-fonts.css` is the same list minus `tokens/fonts.css`, for an
+  app that loads the two faces itself. An app imports one of the two, never
+  the token files one by one (`ADOPTING.md`, "Which stylesheet to import")
+- `tokens/fonts.css` (the two families, from `fonts/`; left out of
+  `styles-without-fonts.css`, for an app that loads its own copies), `tokens/typography.css`, `tokens/colors.css`,
   `tokens/spacing.css`,
   `tokens/motion.css`, `tokens/materials.css`
 - `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
@@ -275,10 +278,9 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
 - `components/core/core.css` — the few component rules that need real selectors
   (Row's hairline `::after`, `:last-child`, hover, focus rings). Everything else
   is inline styles reading tokens, so consumers need no CSS build step and no
-  utility framework. Cherry-picking token files instead of `styles.css`? Import
-  this too, or separators and focus rings silently won't render, and import
-  `tokens/typography.css`, or components lose their type. Only `fonts.css` is
-  optional (it declares the two font files; skip it if you load your own).
+  utility framework. Both entry points include it. Only `fonts.css` is
+  optional (it declares the two font files): an app that loads its own
+  imports `styles-without-fonts.css`, which leaves it out.
 - `components/mockup/mockup-picker.js` — the mockup picker: one dependency-free
   script that puts every open design choice in a mockup on one live page as an
   A / B row (`MockupPicker.prompt.md`, `guidelines/mockups.md`). For mockups

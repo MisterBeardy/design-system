@@ -4,7 +4,7 @@ category: Type
 
 # Type scale
 
-Two families: **Space Grotesk** (`--font-display`) for all UI copy, **JetBrains Mono** (`--font-mono`) for data — numbers, codes, status labels. Both ship in the package (`fonts/`) and are declared by `@font-face` in `tokens/fonts.css`; an app that loads its own copies skips that file and sets the two variables itself. The type scale below is `tokens/typography.css`, which declares no font files.
+Two families: **Space Grotesk** (`--font-display`) for all UI copy, **JetBrains Mono** (`--font-mono`) for data — numbers, codes, status labels. Both ship in the package (`fonts/`) and are declared by `@font-face` in `tokens/fonts.css`; an app that loads its own copies imports `styles-without-fonts.css`, which leaves that file out, and sets the two variables itself. The type scale below is `tokens/typography.css`, which declares no font files.
 
 Use the `--text-*` shorthands (each packs weight/size/line-height/family) rather than setting font properties by hand.
 

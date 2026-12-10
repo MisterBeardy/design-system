@@ -10,6 +10,7 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./styles.css",
+    "./styles-without-fonts.css": "./styles-without-fonts.css",
     "./tokens/colors.css": "./tokens/colors.css",
     "./tokens/fonts.css": "./tokens/fonts.css",
     "./fonts/*": "./fonts/*",
@@ -34,6 +35,7 @@
     "tokens",
     "fonts",
     "styles.css",
+    "styles-without-fonts.css",
     "app-registry.js",
     "readme.md",
     "SKILL.md"
@@ -48,6 +50,6 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "check": "node scripts/check-tokens.mjs && node scripts/check-changelog.mjs"
+    "check": "node scripts/check-tokens.mjs && node scripts/check-imports.mjs && node scripts/check-changelog.mjs"
   }
 }

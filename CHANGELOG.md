@@ -11,6 +11,29 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Upgrading
+
+- **An app that imports the token files one by one should switch to one
+  line.** `styles-without-fonts.css` if its list leaves out
+  `tokens/fonts.css`, `styles.css` if it has it. Nothing breaks if it
+  doesn't, but it will miss any token file a later release adds.
+  `ADOPTING.md`, "Which stylesheet to import", has the diff.
+
+### Added
+
+- **`styles-without-fonts.css`**: everything in `styles.css` except
+  `tokens/fonts.css`, for an app that loads the two faces itself. It replaces
+  the hand-written list of token files that five apps carry. `npm run check`
+  now fails if the two entry points list different files, or if a
+  `tokens/*.css` file is in neither or is missing from `package.json`'s
+  `exports` (#122).
+
+### Changed
+
+- **`ADOPTING.md` names two supported import routes** and no longer offers
+  the file-by-file one. It also drops the claim that `styles.css` downloads
+  fonts from Google, which stopped being true in 1.0.
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

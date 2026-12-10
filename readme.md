@@ -65,7 +65,8 @@ preserved as the accent rather than replaced.
   only for presenting mockups, not part of the UI itself) carry their own
   drop shadow.
 - **Buttons**: primary (solid accent), secondary (bordered neutral), soft
-  (accent-tinted), ghost (text-only). One primary action per view, max.
+  (accent-tinted), ghost (text-only), danger (solid danger fill, for the last
+  step of a destructive action). One primary action per view, max.
 - **Materials**: solid by default. Translucency is allowed in exactly one
   situation — a panel floating over live content, e.g. a map — which is what
   `Sheet` is. *Vibrancy is a signal, not a texture.* A reader who asks for

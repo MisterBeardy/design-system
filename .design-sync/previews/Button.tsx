@@ -7,6 +7,7 @@ export function Variants() {
       <Button variant="secondary">Cancel</Button>
       <Button variant="soft">Add trip</Button>
       <Button variant="ghost">Dismiss</Button>
+      <Button variant="danger">Delete trip</Button>
     </div>
   );
 }

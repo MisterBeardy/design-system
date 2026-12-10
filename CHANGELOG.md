@@ -11,6 +11,13 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`Button variant="danger"`**: a solid `--danger` fill with an `--on-danger`
+  label, for the final step of a destructive action (the button inside the
+  confirmation, not the one that opens it). The colour check now holds that
+  label to 4.5:1 in both themes (#118).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

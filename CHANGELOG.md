@@ -105,6 +105,20 @@ under its version (see `CONTRIBUTING.md`).
     button with a label). Pass `data-icon-only=""` to keep the old size.
   - A `Chip` holding only an icon is now the height of a chip with text
     (24px; it was 22px with a 12px icon and 26px with a 16px one).
+- **Text controls are 16px on a touch screen** (#140), see Fixed. On a
+  phone or tablet, check any screen with a form:
+  - A boxed `Input` or `Select` is about 3px taller (44px to 47px), a
+    `SearchField` the same, a small `SearchField` about 4px taller, and a
+    three-line `Textarea` about 9px taller.
+  - In a `Field` row the value is now larger than its label (16px beside
+    13px), and a bare `Select`'s value goes from 12px to 16px.
+  - A row or toolbar given a fixed height to fit a field will clip it; let
+    it size itself.
+  - `SearchField`'s type now comes from `core.css`, not an inline style, and
+    it carries `data-size="sm"` when small.
+  - An app that set `maximum-scale=1` or `user-scalable=no` in its viewport
+    tag to stop the zoom should take it out: it also stops pinch zoom, and
+    it is no longer needed.
 
 ### Added
 
@@ -288,6 +302,11 @@ under its version (see `CONTRIBUTING.md`).
   label, and adds no height. A text-only button, a button whose only child
   is an `Icon`, and a chip without an icon are unchanged, pixel for pixel.
   (#143)
+- **Focusing a text field no longer zooms the page on an iPhone** (#140).
+  Safari zooms in on a field whose type is under 16px and stays zoomed.
+  `Input`, `Select`, `Textarea` and `SearchField` are now 16px on a touch
+  screen (`pointer: coarse`), boxed or bare in a `Field`. With a mouse
+  nothing changes.
 
 ### Documentation
 

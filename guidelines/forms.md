@@ -33,6 +33,12 @@ A form is a grouped list whose rows take input. Related fields share a `Group` w
 - Say what's wrong and how to fix it, in the person's words: "Numbers only: take out the km." Never "Invalid input".
 - A submit that fails for a reason outside any one field (offline, a server error) is a danger `Banner` above the form.
 
+## On a phone
+
+On a touch screen every text control (`Input`, `Select`, `Textarea`, `SearchField`, boxed or bare in a `Field`) is set at 16px, whatever its size with a mouse. Below 16px, Safari on an iPhone zooms the page in when a field takes focus and leaves it zoomed. Don't stop the zoom with `maximum-scale=1` or `user-scalable=no` in the viewport tag: that also stops people pinching to zoom. A field of your own that isn't one of these needs the same 16px.
+
+A field is a few pixels taller on a touch screen for it, so don't give a row or a toolbar that holds one a fixed height.
+
 ## Accessibility
 
 - Every control has a visible label. A placeholder is an example, never the label.

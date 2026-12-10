@@ -67,6 +67,7 @@ export function SearchField({
   return (
     <div
       className={cx("ds-search", className)}
+      data-size={sm ? "sm" : undefined}
       data-disabled={disabled ? "true" : undefined}
       // A click anywhere in the box, the icon included, lands in the field.
       onMouseDown={(e) => {
@@ -117,7 +118,7 @@ export function SearchField({
           width: "100%",
           margin: 0,
           padding: sm ? "7px 0" : "12px 0",
-          font: sm ? "var(--type-row-label)" : "var(--type-input)",
+          // The type is in core.css, so it can be 16px on a touch screen.
           color: "var(--text-ink)",
           background: "transparent",
           border: "none",

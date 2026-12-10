@@ -45,7 +45,7 @@ Every small type role goes up by about two pixels and none stays below 11px. Dis
 | `--type-message-title` | {{spec:--type-message-title}} | {{comfortable-spec:--type-message-title}} |
 | `--type-message` | {{spec:--type-message}} | {{comfortable-spec:--type-message}} |
 
-A text field at {{comfortable-spec:--type-input}} is also at the size below which iOS zooms the page when the field takes focus.
+A text field at {{comfortable-spec:--type-input}} is also at the size below which iOS zooms the page when the field takes focus. At the default density the text controls are raised to 16px on a touch screen for the same reason (`guidelines/forms.md`, "On a phone").
 
 The grouped list and the chrome grow with the type:
 

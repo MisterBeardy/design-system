@@ -211,6 +211,7 @@ function SearchField({
     "div",
     {
       className: cx("ds-search", className),
+      "data-size": sm ? "sm" : void 0,
       "data-disabled": disabled ? "true" : void 0,
       onMouseDown: (e) => {
         if (e.target === e.currentTarget || e.target.closest("svg, .ds-search-count")) {
@@ -261,7 +262,7 @@ function SearchField({
               width: "100%",
               margin: 0,
               padding: sm ? "7px 0" : "12px 0",
-              font: sm ? "var(--type-row-label)" : "var(--type-input)",
+              // The type is in core.css, so it can be 16px on a touch screen.
               color: "var(--text-ink)",
               background: "transparent",
               border: "none",

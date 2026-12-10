@@ -12,7 +12,7 @@ Use the `--type-*` shorthands (each packs weight/size/line-height/family) rather
 | Token | Spec | Role |
 |---|---|---|
 | `--type-display` | 700 38px/1.05 | Page hero |
-| `--type-heading` | 700 24px/1.15 | Section heading |
+| `--type-heading` | 700 24px/1.15 | Section heading, `PageHeading` title |
 | `--type-subhead` | 600 17px/1.3 | Subheading |
 | `--type-body` | 400 15px/1.65 | Body copy (all UI text) |
 | `--type-label` | 500 11px/1.4 mono | Mono label, uppercase |
@@ -41,7 +41,7 @@ The components set their own type from a third group of role tokens, so the scal
 | `--type-tile-value` | 700 24px/1.3 | `StatTile` number |
 | `--type-tile-sub` | 400 11px/1.3 mono | `StatTile` sub-line |
 | `--type-message-title` | 600 14px/1.35 | `Banner` and `ErrorState` title, `Toast` message, `Popover` title |
-| `--type-message` | 400 13px/1.45 | `Banner` and `ErrorState` sentence |
+| `--type-message` | 400 13px/1.45 | `Banner` and `ErrorState` sentence, `PageHeading` sub-line |
 | `--type-page-sub` | 400 11px/1.35 | `PageHeader` sub-line |
 | `--type-tab` | 500 10px/1.2 | `TabBar` label |
 

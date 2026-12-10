@@ -141,6 +141,11 @@ becomes chevron rows on a phone.
 | `Toolbar` | page background, under the header | Yes, with the content |
 | `TabBar` | fixed to the bottom, translucent | No |
 
+On a desktop page beside a sidebar, the frame is `PageShell` and
+`PageHeading` instead: one of three page widths (`--page-narrow`, `--page`,
+`--page-wide`), one gutter, one gap between blocks, and a left-aligned title
+with the page's actions at the far end. See `guidelines/page.md`.
+
 The header is one compact height and stays one: a large title that collapses
 on scroll spends the top third of a phone on the word you just tapped, and
 becomes a second thing to learn on every screen. The toolbar isn't attached to
@@ -271,7 +276,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet and
   Popover; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, EmptyState, ErrorState; and for app chrome
-  PageHeader, Toolbar, TabBar, SideNav (`.jsx` + `.d.ts` + `.prompt.md` each)
+  PageHeader, Toolbar, TabBar, SideNav, PageShell, PageHeading (`.jsx` + `.d.ts` + `.prompt.md` each)
 - `components/core/core.css` — the few component rules that need real selectors
   (Row's hairline `::after`, `:last-child`, hover, focus rings). Everything else
   is inline styles reading tokens, so consumers need no CSS build step and no

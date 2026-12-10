@@ -62,6 +62,21 @@ under its version (see `CONTRIBUTING.md`).
   `--sidenav-width` sets the rail's column beside a page.
 - **The rail in plain HTML.** The `ds-sidenav-*` classes carry the whole
   layout, and `SideNav.prompt.md` has the markup.
+- **A desktop page shell: `PageShell` and `PageHeading`.** `PageShell` is the
+  column a page sits in: one of three widths (`width="narrow"`, the default,
+  `"wide"`, or `"full"` for no cap), the gutter around it and one gap between
+  its blocks. `PageHeading` is the page's title: the name at the left in
+  `--type-heading`, an optional muted line under it, and the page's actions
+  at the far end, which drop under the title when the two don't fit on one
+  line. The page is
+  left-aligned beside a sidebar; `align="center"` is for an app without one.
+  The layout is all in `core.css` (`.ds-page`, `.ds-page-heading`), so plain
+  HTML gets the same page. `PageHeader`, the phone's pinned bar, is
+  unchanged. A `Toolbar` directly inside a `PageShell` has no vertical
+  padding of its own; anywhere else it is as before. See `guidelines/page.md`.
+- **Page tokens**: `--page-narrow` (640px), `--page` (960px), `--page-wide`
+  (1280px), `--page-gutter` (16px on a phone, growing to 32px) and
+  `--section-gap` (24px).
 
 ### Changed
 

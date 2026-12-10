@@ -498,6 +498,99 @@
   }
 }
 
+/* --- Page shell: PageShell and PageHeading --------------------------- */
+
+/* A desktop page's column. All of it is here, not inline in PageShell.jsx, so
+   a page with no React writes `class="ds-page"` and gets the same column.
+
+   Left-aligned by default: beside a sidebar the page starts where the sidebar
+   ends, and what is left over stays empty at the far side. Centring it would
+   move every page's left edge whenever the window is resized, and move it by
+   a different amount for each width. `data-align="center"` is for an app with
+   no sidebar.
+
+   The widths include the gutter (border-box), so `--page` is the box and the
+   content is two gutters narrower. */
+.ds-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  width: 100%;
+  max-width: var(--page);
+  padding: var(--page-gutter);
+}
+
+.ds-page[data-width="narrow"] {
+  max-width: var(--page-narrow);
+}
+
+.ds-page[data-width="wide"] {
+  max-width: var(--page-wide);
+}
+
+.ds-page[data-width="full"] {
+  max-width: none;
+}
+
+.ds-page[data-align="center"] {
+  margin-inline: auto;
+}
+
+/* The gap is the only space between a page's blocks. A flex column doesn't
+   collapse margins, so an <h2>'s or a <p>'s default margin would be added to
+   the gap rather than absorbed by it. :where() keeps this at the weight of
+   one class, so an app's own rule for a block wins when it is more specific
+   or comes later; a bare `h2 { margin }` does not. */
+.ds-page > :where(*) {
+  margin-block: 0;
+}
+
+/* Toolbar sets its vertical padding inline, which no rule here can beat, so
+   it reads this variable instead. Without it a toolbar would sit 36px under
+   the heading and 32px over the list, not one gap from each. */
+.ds-page > .ds-toolbar {
+  --toolbar-pad: 0;
+}
+
+/* The page's title: name and sub-line at the start, actions at the end, on
+   the bottom edge of the text. When the two don't fit on one line the actions
+   drop under the title, at the start. */
+.ds-page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+}
+
+.ds-page-heading-text {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+
+/* Two classes, to out-rank an app's own `.prose h1` or `main h1`. */
+.ds-page-heading .ds-page-heading-title {
+  margin: 0;
+  font: var(--type-heading);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-ink);
+  overflow-wrap: anywhere;
+}
+
+.ds-page-heading .ds-page-heading-sub {
+  margin: var(--space-1) 0 0;
+  font: var(--type-message);
+  color: var(--text-muted);
+}
+
+.ds-page-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 /* --- SideNav --------------------------------------------------------- */
 
 /* The rail's whole layout is here, not inline in SideNav.jsx, so a page with

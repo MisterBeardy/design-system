@@ -1718,7 +1718,9 @@ function Toolbar({ label, wrap = false, children, className, style, ...props }) 
         display: "flex",
         alignItems: "center",
         gap: "var(--space-2)",
-        padding: "var(--space-3) 0 var(--space-2)",
+        // A variable so a PageShell can zero it (core.css): there the
+        // section gap is the space above and below, and this would add to it.
+        padding: "var(--toolbar-pad, var(--space-3) 0 var(--space-2))",
         ...wrap ? { flexWrap: "wrap" } : (
           // More filters than fit: they scroll sideways rather than wrapping
           // into a second row that changes the height of the screen.
@@ -2112,6 +2114,34 @@ function SideNav({
     }
   );
 }
+
+// components/core/PageShell.jsx
+import { createElement as createElement3 } from "react";
+function PageShell({ width = "default", align = "start", as: Tag = "div", className, children, ...props }) {
+  return createElement3(
+    Tag,
+    {
+      ...props,
+      className: cx("ds-page", className),
+      "data-width": width === "default" ? void 0 : width,
+      "data-align": align === "center" ? "center" : void 0
+    },
+    children
+  );
+}
+
+// components/core/PageHeading.jsx
+import { createElement as createElement4 } from "react";
+import { jsx as jsx29, jsxs as jsxs20 } from "react/jsx-runtime";
+function PageHeading({ title, sub, actions, headingLevel = 1, className, ...props }) {
+  return /* @__PURE__ */ jsxs20("div", { ...props, className: cx("ds-page-heading", className), children: [
+    /* @__PURE__ */ jsxs20("div", { className: "ds-page-heading-text", children: [
+      createElement4(`h${headingLevel}`, { className: "ds-page-heading-title" }, title),
+      sub != null && sub !== false && /* @__PURE__ */ jsx29("p", { className: "ds-page-heading-sub", children: sub })
+    ] }),
+    actions != null && actions !== false && /* @__PURE__ */ jsx29("div", { className: "ds-page-heading-actions", children: actions })
+  ] });
+}
 export {
   Banner,
   Button,
@@ -2127,6 +2157,8 @@ export {
   Icon,
   Input,
   PageHeader,
+  PageHeading,
+  PageShell,
   Popover,
   Row,
   Segmented,

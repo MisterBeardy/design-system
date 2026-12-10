@@ -312,6 +312,11 @@ palette was never the hard part.
 - Status renders as short uppercase mono chips, not verbose copy.
 - Labels are literal; no emoji in UI chrome; numbers set in JetBrains Mono;
   at most one solid-accent action per view.
+- A desktop page sits in the page shell: `<PageShell>` with a `<PageHeading>`
+  first (plain HTML: `class="ds-page"` and `class="ds-page-heading"`). Pick
+  one of the three widths by what the page is (`narrow` for a form, the
+  default for a list, `wide` for a dashboard) and don't write a `max-width`,
+  a page padding or a title size of your own. See `guidelines/page.md`.
 
 ## 7. Record it in the app's CLAUDE.md
 

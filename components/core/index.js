@@ -38,3 +38,5 @@ export { PageHeader } from "./PageHeader.jsx";
 export { Toolbar } from "./Toolbar.jsx";
 export { TabBar } from "./TabBar.jsx";
 export { SideNav } from "./SideNav.jsx";
+export { PageShell } from "./PageShell.jsx";
+export { PageHeading } from "./PageHeading.jsx";

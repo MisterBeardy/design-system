@@ -20,6 +20,14 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Added
 
+- **`Dialog`**: a centred panel over a dimmed page, for a confirmation or a
+  short form. `title`, `actions` (the row of buttons), `width` (`"sm"` 400px,
+  `"md"` 560px, or a length) and `dismissible` (false for a question that
+  must be answered: no close button, and Escape and a click outside do
+  nothing). Focus moves in, stays in, and returns to the opener. It sits on
+  `--layer-dialog`, under a `Popover` opened from inside it. New token
+  `--scrim`, the dim behind it (#117).
+
 - **Layer tokens** in `tokens/materials.css`: `--layer-sticky` (700),
   `--layer-sheet` (900), `--layer-dialog` (920), `--layer-popover` (950) and
   `--layer-toast` (1000). `PageHeader`, `TabBar`, `Sheet`, `Popover` and

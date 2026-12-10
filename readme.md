@@ -59,7 +59,7 @@ preserved as the accent rather than replaced.
   close together to choose between deliberately.
 - **Shadows**: none by default. Cards are flat — depth comes from border +
   surface/bg contrast, not elevation. The exception is something floating
-  over the page: `Sheet` takes `--shadow-sheet`, `Popover` and `Toast`
+  over the page: `Sheet` takes `--shadow-sheet`, `Popover`, `Dialog` and `Toast`
   `--shadow-popover` (`tokens/materials.css`). In dark mode the shadow barely shows against the
   dark page, so the Toast's 1px border carries the separation. Chrome windows / device frames (used
   only for presenting mockups, not part of the UI itself) carry their own
@@ -103,6 +103,7 @@ changes colour, and per-app accents are untouched.
 | `Field` | A form is a grouped list whose rows take input: label left, bare control right, help or error under it. |
 | `Sheet` | The one elevation and the one translucent surface: a panel over live content, which it never dims. |
 | `Popover` | A small panel anchored to the control that opened it. Floats, so it takes the popover shadow. |
+| `Dialog` | A question or short task in the middle of the page that must be answered first. The only thing that dims the page. |
 | Material | Translucency only over live content. Everywhere else, solid. |
 | Accent | Interactive things only. Per-app, from the registry. |
 | `Banner` | An outcome, or a note (`info`), that stays until it's dealt with. The one surface that takes a status tint: the tone's `-soft` fill, its `-text` ink. |
@@ -268,8 +269,8 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   `tokens/spacing.css`,
   `tokens/motion.css`, `tokens/materials.css`
 - `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
-  GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet and
-  Popover; for forms Field, Select, Textarea, Checkbox; for feedback and
+  GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet,
+  Popover and Dialog; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav (`.jsx` + `.d.ts` + `.prompt.md` each)
 - `components/core/core.css` — the few component rules that need real selectors

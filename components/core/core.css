@@ -218,6 +218,40 @@
   outline: none;
 }
 
+/* --- Dialog ----------------------------------------------------------- */
+
+/* Like the sheet, the panel takes focus when it has no control to give it to,
+   and draws no ring for it. */
+.ds-dialog:focus {
+  outline: none;
+}
+
+/* It arrives: the page dims and the panel settles into place. Reduced motion
+   collapses both durations to nothing (tokens/motion.css). */
+.ds-dialog-backdrop {
+  animation: ds-dialog-dim var(--duration-base) var(--ease-out);
+}
+
+.ds-dialog {
+  animation: ds-dialog-in var(--duration-slow) var(--ease-out-expo);
+}
+
+@keyframes ds-dialog-dim {
+  from { opacity: 0; }
+}
+
+@keyframes ds-dialog-in {
+  from { transform: translateY(8px) scale(0.98); }
+}
+
+/* On a phone the actions share the width, so each is a full thumb target and
+   the row reads as the end of the dialog rather than a pair of chips. */
+@media (max-width: 480px) {
+  .ds-dialog-actions > * {
+    flex: 1 1 auto;
+  }
+}
+
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ds-sheet:not(.ds-sheet-solid),
   .ds-tabbar:not(.ds-tabbar-solid) {

@@ -11,6 +11,14 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`Progress`**: a bar for a job the person is waiting on. `value` and
+  `max` fill it; without a `value` it is indeterminate, a band that travels
+  the track (and holds still under reduced motion). `label` sits above it
+  with the percentage, or `valueText` ("3 of 12 files"), opposite. Tones
+  `accent`, `success`, `warning`, `danger`; sizes `sm` and `md` (#124).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

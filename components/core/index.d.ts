@@ -21,6 +21,7 @@ import type { CheckboxProps } from "./Checkbox";
 import type { BannerProps, BannerTone } from "./Banner";
 import type { ToastProps, ToastAction } from "./Toast";
 import type { SkeletonProps } from "./Skeleton";
+import type { ProgressProps } from "./Progress";
 import type { EmptyStateProps } from "./EmptyState";
 import type { ErrorStateProps } from "./ErrorState";
 import type { PageHeaderProps } from "./PageHeader";
@@ -59,6 +60,7 @@ export type {
   ToastProps,
   ToastAction,
   SkeletonProps,
+  ProgressProps,
   EmptyStateProps,
   ErrorStateProps,
   PageHeaderProps,
@@ -102,6 +104,7 @@ export declare const Checkbox: FC<CheckboxProps>;
 export declare const Banner: FC<BannerProps>;
 export declare const Toast: FC<ToastProps>;
 export declare const Skeleton: FC<SkeletonProps>;
+export declare const Progress: FC<ProgressProps>;
 export declare const EmptyState: FC<EmptyStateProps>;
 export declare const ErrorState: FC<ErrorStateProps>;
 

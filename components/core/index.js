@@ -30,6 +30,7 @@ export { Checkbox } from "./Checkbox.jsx";
 export { Banner } from "./Banner.jsx";
 export { Toast } from "./Toast.jsx";
 export { Skeleton } from "./Skeleton.jsx";
+export { Progress } from "./Progress.jsx";
 export { EmptyState } from "./EmptyState.jsx";
 export { ErrorState } from "./ErrorState.jsx";
 

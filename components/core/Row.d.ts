@@ -1,4 +1,4 @@
-import type { ReactNode, HTMLAttributes } from "react";
+import type { ElementType, HTMLAttributes, MouseEvent, ReactNode } from "react";
 
 /**
  * One row inside a `Group`. One idea per row.
@@ -24,11 +24,29 @@ export interface RowProps extends Omit<HTMLAttributes<HTMLElement>, "onClick"> {
    *  Puts an ⓘ button after the row's control; it opens this text under the row
    *  (`aria-expanded` / `aria-controls`). Keep a one-line `sub` for anything a
    *  person must not skim past ("One way, can't be undone"). Not for a row with
-   *  `onClick`, which is already a button: `help` is ignored there. */
+   *  `onClick` or `href`, which is already a button or a link: `help` is
+   *  ignored there. */
   help?: ReactNode;
   /** Start with the help open. Default closed. */
   defaultHelpOpen?: boolean;
   /** Given, the row renders as a <button>; otherwise a <div>. */
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+  /** Given, the row is a link: an `<a href>`. Use it instead of wrapping the
+   *  row in a link. With `disabled` the link loses its `href`: it is
+   *  announced as a dimmed link and leaves the tab order. */
+  href?: string;
+  /** For a row with `href`. */
+  target?: string;
+  /** For a row with `href`. */
+  rel?: string;
+  /** The app's router link (`as={Link}` from next/link), used in place of
+   *  `<a>` on a row with `href`; ignored without one. It is given `href`, `className`, `style`, the row's
+   *  content and any other prop passed to the Row. A link that takes `to`
+   *  rather than `href` needs a small wrapper that maps one to the other. */
+  as?: ElementType;
+  /** This row is the current one of a list of choices or places: tinted, and
+   *  `aria-current` set ("page" on a link, "true" otherwise). Pass your own
+   *  `aria-current` where "page" is wrong, as on a link that picks an option. */
+  selected?: boolean;
   disabled?: boolean;
 }

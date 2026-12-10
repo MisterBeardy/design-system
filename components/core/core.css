@@ -1,12 +1,15 @@
-/* The handful of rules the components can't express as inline styles:
+/* Two things live here. The whole look of Button, Input, Select, Textarea,
+   Card and Chip, which the React components render as classes so that plain
+   HTML can draw the same controls (guidelines/plain-html.md). And, for every
+   other component, the handful of rules that can't be inline styles:
    pseudo-elements, :last-child, :hover, :focus-visible, touch-only tap areas.
-   Everything else in
-   components/core/ stays inline-style + CSS variables, so the package keeps
-   working in any stack without a CSS build step or a utility framework.
+   The rest of their look stays inline-style + CSS variables. Either way the
+   package works in any stack without a CSS build step or a utility framework.
 
    Imported by styles.css. If you're cherry-picking token files instead of the
-   barrel (some apps must — see ADOPTING.md), import this too or Row separators
-   and every focus ring will silently not render. */
+   barrel (some apps must — see ADOPTING.md), import this too, or those six
+   components render as bare browser controls and Row separators and every
+   focus ring will not render. */
 
 /* --- The app's own button styles stop at the system's buttons ------- */
 
@@ -257,7 +260,243 @@
   cursor: default;
 }
 
-/* --- Button and Input ------------------------------------------------ */
+/* --- Button, Input, Select, Textarea, Card, Chip: the look ----------- */
+
+/* Everything these six draw with. The React components render these classes
+   and attributes and nothing inline, so plain HTML that writes the same
+   markup gets the same control: guidelines/plain-html.md has it.
+
+   `:not(#\#)` matches every element (no id can be "#") and lifts each rule to
+   the weight of an id. That is deliberate. These declarations used to be
+   inline styles, and inline beat every rule an app had: `button { … }`,
+   `button:hover:not(:disabled) { … }`, a utility class passed in className.
+   At id weight they still beat all of those, so an app looks the same after
+   upgrading. The element's own `style` wins over them, as it did before. A
+   property these rules don't set (margin on a button, width, box-shadow on a
+   card) is as open to the app as it always was.
+
+   Two things can now out-rank them that could not out-rank an inline style:
+   an app rule with an id in its selector (`#app button:hover`), and any
+   unlayered app rule when this file is imported into a cascade layer. Don't
+   import it into a layer. */
+
+.ds-button[data-variant]:not(#\#) {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font: var(--type-button);
+  /* A variable only so tokens/density.css can raise it; the fallback is the
+     size it has always been. The same goes for the other paddings below. */
+  padding: var(--button-pad, 10px 19px);
+}
+
+/* A link drawn as a button. A <button> is already an inline block with
+   centred text and no underline; an <a> has to be told. Kept to links, so a
+   caller's own `display` on a real button (a flex row for an icon) stands. */
+a.ds-button[data-variant]:not(#\#) {
+  display: inline-block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
+a.ds-button[data-variant][aria-disabled="true"]:not(#\#) {
+  cursor: default;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.ds-button[data-variant][data-size="sm"]:not(#\#) {
+  font: var(--type-button-sm);
+  padding: var(--button-pad-sm, 7px 13px);
+}
+
+.ds-button[data-variant="primary"]:not(#\#) {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.ds-button[data-variant="secondary"]:not(#\#) {
+  background: var(--surface);
+  color: var(--text-ink);
+  border-color: var(--border);
+}
+
+.ds-button[data-variant="soft"]:not(#\#) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+.ds-button[data-variant="ghost"]:not(#\#) {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: transparent;
+}
+
+/* The last step of something that can't be undone. The fill is the status
+   colour, not the accent, so it reads the same in every app. */
+.ds-button[data-variant="danger"]:not(#\#) {
+  background: var(--danger);
+  color: var(--on-danger);
+  border-color: transparent;
+}
+
+/* Disabled reads the same as Row and Switch: half strength, no pointer. */
+.ds-button[data-variant]:disabled:not(#\#) {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* A text control on its own: its own surface, border and radius. border-box,
+   like .ds-row: without a host reset, `width: 100%` plus the padding and
+   border overflows the container by 30px. */
+.ds-input:not(#\#) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: var(--control-pad, 12px 14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-ink);
+  font: var(--type-input);
+}
+
+/* A second pixel of danger inside the border, so an invalid field reads by
+   weight as well as colour. */
+.ds-input[aria-invalid="true"]:not([data-bare="true"]):not(#\#) {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+.ds-input:disabled:not(#\#) {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Bare, inside a Field row in a Group, where the Group is the box: no border
+   or fill, the value right-aligned like a Row's value. */
+.ds-input[data-bare="true"]:not(#\#) {
+  flex: 1 1 0;
+  width: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font: var(--type-row-label);
+  text-align: right;
+}
+
+.ds-input[data-bare="true"][aria-invalid="true"]:not(#\#) {
+  color: var(--danger-text);
+}
+
+/* Prose runs longer than a field value: a looser line, left-aligned even in
+   a row, and it grows downward only. */
+.ds-textarea:not(#\#) {
+  line-height: 1.45;
+  text-align: left;
+  resize: vertical;
+}
+
+.ds-textarea[data-bare="true"]:not(#\#) {
+  flex: none;
+  width: 100%;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* Select: the wrapper holds the native control and the chevron over its end. */
+.ds-select-wrap:not(#\#) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.ds-select-wrap[data-bare="true"]:not(#\#) {
+  flex: 1 1 0;
+  width: auto;
+}
+
+.ds-select:not(#\#) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+.ds-select:disabled:not(#\#) {
+  cursor: default;
+}
+
+/* Showing the placeholder, not a choice: read it as one. */
+.ds-select[data-empty="true"]:not(#\#) {
+  color: var(--text-muted);
+}
+
+/* In a row it reads like a Row's value: mono, muted, then the chevron. */
+.ds-select[data-bare="true"]:not(#\#) {
+  width: 100%;
+  padding-right: 20px;
+  color: var(--text-muted);
+  font: var(--type-row-value);
+  font-variant-numeric: tabular-nums;
+  text-align-last: right;
+}
+
+.ds-select[data-bare="true"][aria-invalid="true"]:not(#\#) {
+  color: var(--danger-text);
+}
+
+.ds-select-chevron:not(#\#) {
+  display: block;
+  flex-shrink: 0;
+  position: absolute;
+  right: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.ds-select-wrap[data-bare="true"] .ds-select-chevron:not(#\#) {
+  right: 0;
+  opacity: 0.5;
+}
+
+.ds-card:not(#\#) {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.ds-chip:not(#\#) {
+  display: inline-block;
+  padding: var(--chip-pad, 5px 12px);
+  border-radius: var(--radius-pill);
+  font: var(--type-chip);
+  letter-spacing: var(--tracking-caps);
+}
+
+.ds-chip[data-mono="false"]:not(#\#) {
+  font: var(--type-chip-display);
+  letter-spacing: normal;
+}
+
+.ds-chip[data-tone="neutral"]:not(#\#) { background: var(--surface-alt); color: var(--text-muted); }
+.ds-chip[data-tone="accent"]:not(#\#) { background: var(--accent-soft); color: var(--accent-text); }
+.ds-chip[data-tone="ink"]:not(#\#) { background: var(--text-ink); color: var(--bg); }
+.ds-chip[data-tone="success"]:not(#\#) { background: var(--success-soft); color: var(--success-text); }
+.ds-chip[data-tone="warning"]:not(#\#) { background: var(--warning-soft); color: var(--warning-text); }
+.ds-chip[data-tone="danger"]:not(#\#) { background: var(--danger-soft); color: var(--danger-text); }
+.ds-chip[data-tone="info"]:not(#\#) { background: var(--info-soft); color: var(--info-text); }
+
+/* --- Button and Input: focus ----------------------------------------- */
 
 /* The same 2px accent ring as Row, Segmented and Switch. Offset outward on a
    Button: an inset ring on the primary variant would be accent drawn on

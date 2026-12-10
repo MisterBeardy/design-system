@@ -289,10 +289,13 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   Popover, Dialog, Menu and Tooltip; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, Progress, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav, PageShell, PageHeading (`.jsx` + `.d.ts` + `.prompt.md` each)
-- `components/core/core.css` — the few component rules that need real selectors
-  (Row's hairline `::after`, `:last-child`, hover, focus rings). Everything else
-  is inline styles reading tokens, so consumers need no CSS build step and no
-  utility framework. Both entry points include it. Only `fonts.css` is
+- `components/core/core.css` — the whole look of `Button`, `Input`, `Select`,
+  `Textarea`, `Card` and `Chip` (so plain HTML can draw them too: see
+  `guidelines/plain-html.md`), and for the other components the rules that
+  need real selectors (Row's hairline `::after`, `:last-child`, hover, focus
+  rings); the rest of their look is inline styles reading tokens. Consumers
+  need no CSS build step and no utility framework. Both entry points include
+  it. Only `fonts.css` is
   optional (it declares the two font files): an app that loads its own
   imports `styles-without-fonts.css`, which leaves it out.
 - `components/mockup/mockup-picker.js` — the mockup picker: one dependency-free

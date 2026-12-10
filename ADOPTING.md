@@ -154,9 +154,11 @@ app's own stylesheet should not be that tool.
 Neither file is optional in parts. `typography.css` is the type scale every
 component sets its text from (`--type-button`, `--type-row-label`, …) and
 downloads nothing; without it Buttons, Chips and StatTiles fall back to the
-page's font. `core.css` carries the rules that can't be inline styles:
-`Row`'s hairline separators, `:last-child`, hover, focus rings, and the
-`box-sizing` the rows depend on. Both entry points include both, which is the
+page's font. `core.css` draws `Button`, `Input`, `Select`, `Textarea`, `Card`
+and `Chip` outright, and carries the rules the other components can't express
+inline: `Row`'s hairline separators, `:last-child`, hover, focus rings, and
+the `box-sizing` the rows depend on. Without it those six are bare browser
+controls. Both entry points include both, which is the
 reason to use an entry point.
 
 Loading the fonts yourself? `fonts.css` is the one file you skip, so declare
@@ -167,8 +169,11 @@ declared on a descendant, and every descendant then inherits the broken value.
 
 **Non-React JS app with a build step**
 - Install and import `styles.css` the same way.
-- Replicate component shapes from `guidelines/*.card.html` and the inline
-  styles in `components/core/*.jsx`, always via tokens.
+- `Button`, `Input`, `Select`, `Textarea`, `Card` and `Chip` need no
+  replicating: write the markup in `guidelines/plain-html.md` and `core.css`
+  draws them.
+- Replicate the other component shapes from `guidelines/*.card.html` and the
+  inline styles in `components/core/*.jsx`, always via tokens.
 
 **Static HTML / no npm**
 - Vendor `styles.css` + `tokens/*.css` + `components/core/core.css` into the

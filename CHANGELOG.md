@@ -65,6 +65,26 @@ under its version (see `CONTRIBUTING.md`).
   `tokens/fonts.css`, `styles.css` if it has it. Nothing breaks if it
   doesn't, but it will miss any token file a later release adds.
   `ADOPTING.md`, "Which stylesheet to import", has the diff.
+- **`core.css` now draws `Button`, `Input`, `Select`, `Textarea`, `Card` and
+  `Chip`.** An app that imports `styles.css` has nothing to do. An app that
+  imports token files one by one must also import `core.css` (it always had
+  to, for separators and focus rings): without it these six are now bare
+  browser controls.
+- **An app that imports `styles.css` unlayered, with no id-scoped rules on
+  form controls, looks the same.** The rules carry the weight of an id, so
+  they beat the app CSS the inline styles beat (`button { … }`,
+  `button:hover { … }`, a utility class); `style` on the element still beats
+  them. Check for three things, each of which now wins where it could not
+  win over an inline style:
+  - a rule with an id in its selector that reaches a button or a field
+    (`#app button:hover`, Tailwind 3's `important: "#app"`);
+  - `core.css` imported into a cascade layer, which puts it under every
+    unlayered app rule: import it unlayered;
+  - these components inside a shadow root, where the stylesheet has to be
+    loaded too.
+- **Small edges that moved.** A control inside a `<fieldset disabled>` is now
+  dimmed like one with `disabled` on itself. A `Button` given a `size` the
+  system doesn't know is drawn at `md` instead of with the browser's padding.
 
 ### Added
 
@@ -191,6 +211,13 @@ under its version (see `CONTRIBUTING.md`).
   now fails if the two entry points list different files, or if a
   `tokens/*.css` file is in neither or is missing from `package.json`'s
   `exports` (#122).
+- **Plain HTML can draw the six basic controls.** `Button`, `Input`,
+  `Select`, `Textarea`, `Card` and `Chip` take their whole look from classes
+  and attributes in `core.css` (`ds-button` + `data-variant` and `data-size`,
+  `ds-input`, `ds-select-wrap`, `ds-textarea`, `ds-card`, `ds-chip` +
+  `data-tone`), and the React components render exactly those, so the two
+  can't drift. An `<a class="ds-button">` is drawn as a button too.
+  `guidelines/plain-html.md` has the markup (#121).
 
 ### Changed
 
@@ -204,6 +231,8 @@ under its version (see `CONTRIBUTING.md`).
 - **`ADOPTING.md` names two supported import routes** and no longer offers
   the file-by-file one. It also drops the claim that `styles.css` downloads
   fonts from Google, which stopped being true in 1.0.
+- **`Card` and `Chip` now carry a class (`ds-card`, `ds-chip`)**, merged with
+  any `className` they are given.
 
 ### Fixed
 

@@ -1,15 +1,9 @@
-export function Card({ children, style, ...props }) {
+import { cx } from "./cx.js";
+
+// The look is in core.css under .ds-card.
+export function Card({ children, className, ...props }) {
   return (
-    <div
-      {...props}
-      style={{
-        background: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: "var(--radius-lg)",
-        padding: "var(--space-4)",
-        ...style,
-      }}
-    >
+    <div {...props} className={cx("ds-card", className)}>
       {children}
     </div>
   );

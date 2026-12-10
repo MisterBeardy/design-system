@@ -11,7 +11,8 @@
 /* The larger scale an app opts into with data-density="comfortable". It sets
    nothing until that attribute is present. */
 @import "./tokens/density.css";
-/* Not tokens — the few component rules that need real selectors (Row's
-   hairline ::after, :last-child, hover, focus-visible). Everything else in
+/* Not tokens — the whole look of Button, Input, Select, Textarea, Card and
+   Chip, and the rules the other components need real selectors for (Row's
+   hairline ::after, :last-child, hover, focus-visible). The rest of
    components/core/ is inline styles reading the tokens above. */
 @import "./components/core/core.css";

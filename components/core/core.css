@@ -493,6 +493,38 @@ a.ds-button[data-variant][aria-disabled="true"]:not(#\#) {
   background: var(--surface);
 }
 
+/* --- Icon ------------------------------------------------------------ */
+
+/* An icon is a block, so it has no gap under it and sits where a flex or
+   grid parent puts it. Directly inside a Button or a Chip it joins the line
+   of text instead, so `<Icon name="plus" /> Add trip` reads on one line with
+   no wrapper, the space between them being the one typed there. As a block
+   it took a line to itself and the label went underneath.
+
+   Only the icon changes: the button is the same box it was, so a caller's
+   `text-align`, ellipsis or own `display` on a button work as before. */
+.ds-icon:not(#\#) {
+  display: block;
+}
+
+/* The negative margin keeps the icon from making the line taller: a 16px or
+   20px glyph in a 13px line would otherwise add a fraction of a pixel, and a
+   button with an icon must be the same height as the one beside it. It is
+   the same above and below, so the glyph stays centred.
+
+   A button holding nothing but an icon keeps the block: there is no line of
+   text to join, and it stays the size it has always been. React's Button
+   marks that case itself. */
+:is(.ds-button[data-variant]:not([data-icon-only]), .ds-chip) > .ds-icon:not(#\#) {
+  display: inline-block;
+  vertical-align: middle;
+  margin-block: -2px;
+  /* `middle` centres on the lowercase letters; a label starts with a
+     capital, so the glyph read a pixel low. This lifts it to the centre of
+     the capitals without moving anything else. */
+  transform: translateY(-0.08em);
+}
+
 .ds-chip:not(#\#) {
   display: inline-block;
   padding: var(--chip-pad, 5px 12px);

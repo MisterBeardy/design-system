@@ -13,20 +13,6 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Upgrading
 
-- **Text controls are 16px on a touch screen** (#140), see Fixed. On a
-  phone or tablet, check any screen with a form:
-  - A boxed `Input` or `Select` is about 3px taller (44px to 47px), a
-    `SearchField` the same, a small `SearchField` about 4px taller, and a
-    three-line `Textarea` about 9px taller.
-  - In a `Field` row the value is now larger than its label (16px beside
-    13px), and a bare `Select`'s value goes from 12px to 16px.
-  - A row or toolbar given a fixed height to fit a field will clip it; let
-    it size itself.
-  - `SearchField`'s type now comes from `core.css`, not an inline style, and
-    it carries `data-size="sm"` when small.
-  - An app that set `maximum-scale=1` or `user-scalable=no` in its viewport
-    tag to stop the zoom should take it out: it also stops pinch zoom, and
-    it is no longer needed.
 - **Rows inside a wrapper get their separators back.** A `Row` wrapped in a
   link or an `<li>` was the last child of its wrapper, so core.css hid
   its separator and the list had none. Inside a `Group` a row now loses its
@@ -99,6 +85,40 @@ under its version (see `CONTRIBUTING.md`).
 - **Small edges that moved.** A control inside a `<fieldset disabled>` is now
   dimmed like one with `disabled` on itself. A `Button` given a `size` the
   system doesn't know is drawn at `md` instead of with the browser's padding.
+- **An `Icon` gets its `display` from `core.css` now, not an inline style**,
+  and is inline directly inside a `Button` (beside a label) or a `Chip`; see
+  Fixed. Three things to check in an app:
+  - A wrapper added to put an icon beside a label (`<span style={{ display:
+    "flex", gap: 6 }}><Icon /> Add</span>`) still works, because the icon is
+    no longer a direct child of the button. It can be deleted; type a space
+    between the icon and the label instead.
+  - A `Button` you turned into a flex row yourself (`style={{ display:
+    "flex", gap: 6 }}` on the Button, with the `Icon` directly inside) keeps
+    its layout, but the glyph is lifted by about 1px, and with a 20px
+    icon the button is the height of its label (about 2px shorter). Drop the
+    style to get the built-in layout.
+  - `Button` now sets `data-icon-only` when its only child is an `Icon`.
+    Plain-HTML buttons that hold only an `<svg class="ds-icon">` should set
+    it too (`guidelines/plain-html.md`). It looks at the child itself, so an
+    icon-only button whose `Icon` is inside your own component or a fragment
+    is not marked, and is about 1.5px shorter than before (the height of a
+    button with a label). Pass `data-icon-only=""` to keep the old size.
+  - A `Chip` holding only an icon is now the height of a chip with text
+    (24px; it was 22px with a 12px icon and 26px with a 16px one).
+- **Text controls are 16px on a touch screen** (#140), see Fixed. On a
+  phone or tablet, check any screen with a form:
+  - A boxed `Input` or `Select` is about 3px taller (44px to 47px), a
+    `SearchField` the same, a small `SearchField` about 4px taller, and a
+    three-line `Textarea` about 9px taller.
+  - In a `Field` row the value is now larger than its label (16px beside
+    13px), and a bare `Select`'s value goes from 12px to 16px.
+  - A row or toolbar given a fixed height to fit a field will clip it; let
+    it size itself.
+  - `SearchField`'s type now comes from `core.css`, not an inline style, and
+    it carries `data-size="sm"` when small.
+  - An app that set `maximum-scale=1` or `user-scalable=no` in its viewport
+    tag to stop the zoom should take it out: it also stops pinch zoom, and
+    it is no longer needed.
 
 ### Added
 
@@ -243,32 +263,50 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Changed
 
-- **The registry says which rows are in use.** That'll Be 5 Bucks uses its
-  own `fivebucks` row (hue 185); it had been using `commandcenter` (hue 45),
-  the row added in 1.4.0 for the surfacebuddy web app, which is now archived
-  and folded into it. The `commandcenter` row stays, noted as open for a new
-  app. No value in the registry changed, so no app's colours move by
-  upgrading; the header now states the rule (one row per app, used under its
-  own key).
 - **`ADOPTING.md` names two supported import routes** and no longer offers
   the file-by-file one. It also drops the claim that `styles.css` downloads
   fonts from Google, which stopped being true in 1.0.
 - **`Card` and `Chip` now carry a class (`ds-card`, `ds-chip`)**, merged with
   any `className` they are given.
+- **The registry says which rows are in use, and That'll Be 5 Bucks keeps
+  its orange** (#104). The app has pasted `accentCssFor("commandcenter")`
+  (hue 45) since 1.4.0, while its own `fivebucks` row said teal (hue 185),
+  a colour it never showed. The `fivebucks` row is now that orange (hue 45,
+  chroma 0.15), and the `commandcenter` row is gone: its key still works
+  and gives the same CSS, byte for byte, until the next major release. No
+  app's colours move by upgrading; anything that read the `fivebucks` row
+  directly (a press kit, a mock-up) now gets hue 45 where it got 185. The
+  teal is free for another app.
+  The header states the rule (one row per app, used under its own key).
 
 ### Fixed
 
-- **Focusing a text field no longer zooms the page on an iPhone** (#140).
-  Safari zooms in on a field whose type is under 16px and stays zoomed.
-  `Input`, `Select`, `Textarea` and `SearchField` are now 16px on a touch
-  screen (`pointer: coarse`), boxed or bare in a `Field`. With a mouse
-  nothing changes.
+- **`Segmented` works from the keyboard like the radio group it says it is.**
+  It announced `role="radiogroup"` but every option was its own Tab stop and
+  the arrow keys did nothing. Now Tab lands on the chosen option only (the
+  first one when nothing is chosen), the arrow keys move the choice and wrap
+  round (mirrored in a right-to-left page), and Home and End jump to the
+  ends, the same as `Swatches`. It looks the same. An `onKeyDown` passed to
+  `Segmented` still runs first, and calling `preventDefault()` in it stops
+  the move. (#148)
 - **A wrapped `Row` lost its separator** (#100), see Upgrading.
 - **The type-scale guideline named the deprecated `--text-*` shorthands**
   (#105). It now says `--type-*`.
 - **`Popover`**: a `Menu` opened from inside a popover is treated as part of
   it. Choosing an item or pressing Escape in the menu no longer closes the
   popover.
+- **An `Icon` and its label sit on one line in a `Button` and a `Chip`.**
+  `<Button><Icon name="plus" /> Add trip</Button>`, the example in the Icon
+  docs, drew the icon above the text, because an icon is a block. Directly
+  inside a Button or a Chip it now joins the line of text, centred on the
+  label, and adds no height. A text-only button, a button whose only child
+  is an `Icon`, and a chip without an icon are unchanged, pixel for pixel.
+  (#143)
+- **Focusing a text field no longer zooms the page on an iPhone** (#140).
+  Safari zooms in on a field whose type is under 16px and stays zoomed.
+  `Input`, `Select`, `Textarea` and `SearchField` are now 16px on a touch
+  screen (`pointer: coarse`), boxed or bare in a `Field`. With a mouse
+  nothing changes.
 
 ### Documentation
 

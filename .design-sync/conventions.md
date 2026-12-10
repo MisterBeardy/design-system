@@ -12,8 +12,9 @@ classes, no provider, no build step required.**
 2. **Tint the page.** Set the app background to `var(--bg)` (a warm off-white
    `#f6f5f3`, never pure white). The system is deliberately **flat — no
    shadows**; depth comes entirely from the `--surface`/`--bg` contrast plus 1px
-   borders. (Only four things float over the page and carry a shadow token:
-   a `Sheet`, a `Popover`, a `Dialog` and a `Toast`. The translucent `TabBar` has none.)
+   borders. (Only what floats over the page carries a shadow token: a `Sheet`, a
+   `Popover`, a `Dialog`, an open `Menu` and a `Toast`. A `Tooltip` and the
+   translucent `TabBar` have none.)
    A `Group` or `Card` on a white page looks like it's floating; the
    fix is the page background, not a shadow.
 3. **Dark mode** is `[data-theme="dark"]` on a root element — every token has a
@@ -38,19 +39,25 @@ CSS). Components carry their own look; you compose them and space them.
 | Surfaces | `--bg` `--surface` `--surface-alt` `--border` `--border-soft` `--hairline` |
 | Text | `--text-ink` `--text-muted` |
 | Accent slot (per-app) | `--accent` `--accent-soft` `--accent-text` `--on-accent` (text or glyph on a solid accent) |
-| On-colours | `--on-success` `--on-warning` `--on-danger` `--on-neutral` (glyph on that solid fill) |
-| Status (app-agnostic) | `--success[-soft/-text]` `--warning[-soft/-text]` `--danger[-soft/-text]` |
+| On-colours | `--on-success` `--on-warning` `--on-danger` `--on-info` `--on-neutral` (glyph on that solid fill) |
+| Status (app-agnostic) | `--success[-soft/-text]` `--warning[-soft/-text]` `--danger[-soft/-text]` `--info[-soft/-text]` (information that isn't an outcome: a hint, a note, "new") |
 | Data (categories, series) | `--data-1`…`--data-6` (in that order), `--on-data` (glyph on a data fill) |
 | Ramp (counts, density) | `--ramp-1` (least) … `--ramp-7` (most) |
 | Fonts | `--font-display` (Space Grotesk), `--font-mono` (JetBrains Mono) |
 | Type shorthands | `--type-display` `--type-heading` `--type-subhead` `--type-body` `--type-label` `--type-section` `--type-row-label` `--type-row-sub` `--type-row-value` `--type-stat` `--type-stat-label` `--type-message-title` `--type-message` `--type-page-sub` `--type-tab` |
 | Spacing | `--space-1`…`--space-6` |
 | Chrome | `--header-height` (a sticky offset under `PageHeader`), `--tabbar-height` (the room a list leaves above `TabBar`) |
+| Page | `--page-narrow` `--page` `--page-wide` (the three column widths `PageShell` offers), `--page-gutter` |
+| Breakpoints | `--bp-tablet` `--bp-desktop` (write the number in a media query: a custom property doesn't work there) |
+| Layers | `--layer-sticky` `--layer-sheet` `--layer-dialog` `--layer-popover` `--layer-toast` (an overlay's `z-index`, never a number of your own) |
 | Radius | `--radius-sm` `--radius-md` `--radius-lg` `--radius-card` `--radius-pill` `--radius-xl` |
 | Tracking | `--tracking-caps` `--tracking-label` `--tracking-stat` |
 
 **The `--accent` is a slot** — each app overrides `--accent`/`--accent-soft`/
 `--accent-text` with its own hue; everything else is identical across apps.
+**Designing for a named app? Use its row in `guidelines/registry.md`**: its
+accent, and the order it takes the data colours in. How an app is put on the
+system is in `guidelines/adopting.md`.
 Status tokens are **never** overridden, so a "PAID" chip reads the same
 everywhere. Color lives on small elements (a `GlyphTile`, a `Chip`), never as a
 surface wash — that keeps color meaningful. (One exception: a `Banner`, whose
@@ -72,10 +79,13 @@ tint is the message.)
 - **`Switch`** is on/off *now* (track goes `--success`, not accent). **`Segmented`**
   is "one of a few peers" (3–4 max). **`Chip`** is `mono` uppercase for status.
 - One headline metric per screen sets `accent` on `StatTile`/`StatStrip`.
-- **Elevation is three components, nothing else.** `Dialog` is a centred modal panel for a confirmation or a short form, the only thing that dims the page. `Sheet` is a panel over live
+- **A panel over the page is one of three components.** `Dialog` is a centred modal
+  panel for a confirmation or a short form, the only thing that dims the page.
+  `Sheet` is a panel over live
   content (a map, a video): translucent, never dims what's behind, not modal.
   `Popover` is a small panel anchored to its trigger (`trigger={<Button …/>}`),
-  focus trapped, Escape closes. Everything else stays flat — no shadows.
+  focus trapped, Escape closes. An open `Menu` and a `Toast` take the Popover's
+  shadow; a `Tooltip` has none. Everything else stays flat — no shadows.
 - **Forms are grouped lists.** Each input is a `Field` row in a `Group`
   (`<Field label="Trip name"><Input … /></Field>`; also `Select`, `Textarea`);
   Field draws the control bare and wires the label, `aria-invalid` and

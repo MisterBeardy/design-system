@@ -9,6 +9,7 @@ import type { RowProps } from "./Row";
 import type { GlyphTileProps, GlyphTone } from "./GlyphTile";
 import type { SegmentedProps, SegmentedOption } from "./Segmented";
 import type { SwitchProps } from "./Switch";
+import type { SliderProps } from "./Slider";
 import type { StatStripProps, StatStripItem } from "./StatStrip";
 import type { SwatchesProps, SwatchOption } from "./Swatches";
 import type { IconProps, IconName } from "./Icon";
@@ -41,6 +42,7 @@ export type {
   SegmentedProps,
   SegmentedOption,
   SwitchProps,
+  SliderProps,
   StatStripProps,
   StatStripItem,
   SwatchesProps,
@@ -81,6 +83,7 @@ export declare const Row: FC<RowProps>;
 export declare const GlyphTile: FC<GlyphTileProps>;
 export declare function Segmented<T extends string = string>(props: SegmentedProps<T>): ReactElement;
 export declare const Switch: FC<SwitchProps>;
+export declare const Slider: FC<SliderProps>;
 export declare const StatStrip: FC<StatStripProps>;
 export declare function Swatches<T extends string = string>(props: SwatchesProps<T>): ReactElement;
 

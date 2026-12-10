@@ -11,6 +11,13 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`Slider`**: a number picked by dragging, on a real range input. `value`,
+  `min`, `max`, `step`, a `label` with the value shown beside it, `format`
+  for the unit, `onChange` along the drag and `onChangeEnd` when it ends.
+  Works alone or inside a `Field` (#131).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

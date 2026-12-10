@@ -15,6 +15,7 @@ A form is a grouped list whose rows take input. Related fields share a `Group` w
 | `Segmented` | One of two to four peers, always visible |
 | `Swatches` | One colour from a few: a theme, a livery. Name the chosen one in text beside it |
 | `Switch` | On or off, taking effect now: a settings screen with no Save button |
+| `Slider` | A number where the rough amount matters more than the exact figure: volume, opacity, zoom. Its value is always shown beside it. A number someone will type is an `Input` |
 
 ## Layout
 
@@ -33,5 +34,5 @@ A form is a grouped list whose rows take input. Related fields share a `Group` w
 ## Accessibility
 
 - Every control has a visible label. A placeholder is an example, never the label.
-- Keep the native controls: `Checkbox` and `Switch` are real checkboxes, `Select` is a real `<select>`, so keyboards, screen readers and autofill work unchanged.
+- Keep the native controls: `Checkbox` and `Switch` are real checkboxes, `Slider` is a real range input, `Select` is a real `<select>`, so keyboards, screen readers and autofill work unchanged.
 - Colour: `danger-text` on the surface is at least 4.5:1, and an unticked checkbox outline and an invalid border at least 3:1, in both themes (`npm run check` holds all three).

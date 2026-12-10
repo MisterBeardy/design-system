@@ -10,6 +10,7 @@ export { Row } from "./Row.jsx";
 export { GlyphTile } from "./GlyphTile.jsx";
 export { Segmented } from "./Segmented.jsx";
 export { Switch } from "./Switch.jsx";
+export { Slider } from "./Slider.jsx";
 export { StatStrip } from "./StatStrip.jsx";
 export { Swatches } from "./Swatches.jsx";
 

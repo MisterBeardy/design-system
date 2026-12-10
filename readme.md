@@ -99,6 +99,7 @@ changes colour, and per-app accents are untouched.
 | `StatStrip` | The number is the hero; its label is furniture. One accent metric per screen. |
 | `Segmented` | Replaces tab rows and year/range pickers. Three or four options, max. |
 | `Switch` | Replaces the checkbox wherever the change takes effect immediately. |
+| `Slider` | A number where the rough amount matters more than the exact figure. Always shows its value. |
 | `Swatches` | One colour from a few (a theme, a livery). The chosen one's name goes beside it in text. |
 | `Field` | A form is a grouped list whose rows take input: label left, bare control right, help or error under it. |
 | `Sheet` | The one elevation and the one translucent surface: a panel over live content, which it never dims. |
@@ -268,7 +269,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   `tokens/spacing.css`,
   `tokens/motion.css`, `tokens/materials.css`
 - `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
-  GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet and
+  GlyphTile, Segmented, Switch, Slider, StatStrip, Swatches, Icon; for elevation Sheet and
   Popover; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav (`.jsx` + `.d.ts` + `.prompt.md` each)

@@ -501,3 +501,185 @@
     box-shadow: inset 0 0 0 1px currentColor;
   }
 }
+
+/* --- Slider ---------------------------------------------------------- */
+
+/* A real range input, redrawn. Slider.jsx sets --ds-slider-part (0 to 1).
+   The thumb's centre travels from half a thumb in to half a thumb short of
+   the end, so the fill stops where the centre is, not at a bare percentage. */
+.ds-slider {
+  --ds-slider-thumb: 18px;
+  --ds-slider-track: 4px;
+  /* The empty part of the track. --border alone nearly vanishes on a dark
+     card, so it is the muted text colour thinned out where that is supported. */
+  --ds-slider-rail: var(--border);
+  --ds-slider-fill: calc(var(--ds-slider-thumb) / 2 + (100% - var(--ds-slider-thumb)) * var(--ds-slider-part, 0));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .ds-slider {
+    --ds-slider-rail: color-mix(in srgb, var(--text-muted) 35%, transparent);
+  }
+}
+
+/* In a Field it takes the room beside the label, as an Input does. */
+.ds-field .ds-slider {
+  flex: 1;
+}
+
+.ds-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ds-slider-label {
+  min-width: 0;
+  color: var(--text-ink);
+  font: var(--type-row-label);
+}
+
+.ds-slider-value {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font: var(--type-row-value);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.ds-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ds-slider .ds-slider-input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  width: 100%;
+  min-width: 80px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ds-slider-input::-webkit-slider-runnable-track {
+  height: var(--ds-slider-track);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--accent) var(--ds-slider-fill), var(--ds-slider-rail) var(--ds-slider-fill));
+}
+
+/* Right to left it fills from the right. :dir() follows the `dir` in force
+   on the input itself, so a left-to-right island in a right-to-left page is
+   right too. A browser from before 2024 that lacks it fills from the left. */
+.ds-slider-input:dir(rtl)::-webkit-slider-runnable-track {
+  background: linear-gradient(to left, var(--accent) var(--ds-slider-fill), var(--ds-slider-rail) var(--ds-slider-fill));
+}
+
+.ds-slider-input::-moz-range-track {
+  height: var(--ds-slider-track);
+  border-radius: var(--radius-pill);
+  background: var(--ds-slider-rail);
+}
+
+.ds-slider-input::-moz-range-progress {
+  height: var(--ds-slider-track);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+/* The surface colour ringed in accent: it reads on the filled and the empty
+   part of the track alike, in both themes. */
+.ds-slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--ds-slider-thumb);
+  height: var(--ds-slider-thumb);
+  margin-top: calc((var(--ds-slider-track) - var(--ds-slider-thumb)) / 2);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.ds-slider-input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--ds-slider-thumb);
+  height: var(--ds-slider-thumb);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+/* The same 2px accent ring as the other controls, drawn round the thumb. */
+.ds-slider-input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ds-slider-input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ds-slider[data-disabled="true"] {
+  opacity: 0.5;
+}
+
+.ds-slider[data-disabled="true"] .ds-slider-input {
+  cursor: default;
+}
+
+/* Forced colours drop gradients, which would leave a thumb with no track.
+   Draw it in the system's own colours instead. */
+@media (forced-colors: active) {
+  .ds-slider-input {
+    forced-color-adjust: none;
+  }
+
+  .ds-slider-input::-webkit-slider-runnable-track {
+    background: linear-gradient(to right, Highlight var(--ds-slider-fill), CanvasText var(--ds-slider-fill));
+  }
+
+  .ds-slider-input:dir(rtl)::-webkit-slider-runnable-track {
+    background: linear-gradient(to left, Highlight var(--ds-slider-fill), CanvasText var(--ds-slider-fill));
+  }
+
+  .ds-slider-input::-moz-range-track {
+    background: CanvasText;
+  }
+
+  .ds-slider-input::-moz-range-progress {
+    background: Highlight;
+  }
+
+  .ds-slider-input::-webkit-slider-thumb {
+    border-color: Highlight;
+    background: Canvas;
+  }
+
+  .ds-slider-input::-moz-range-thumb {
+    border-color: Highlight;
+    background: Canvas;
+  }
+}
+
+/* The drawn track stays 4px; the input grows, so a finger has 44px to land on. */
+@media (pointer: coarse) {
+  .ds-slider .ds-slider-input {
+    height: 44px;
+  }
+}

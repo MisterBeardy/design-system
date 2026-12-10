@@ -249,18 +249,21 @@ under its version (see `CONTRIBUTING.md`).
 
 ### Changed
 
-- **The registry says which rows are in use.** That'll Be 5 Bucks uses its
-  own `fivebucks` row (hue 185); it had been using `commandcenter` (hue 45),
-  the row added in 1.4.0 for the surfacebuddy web app, which is now archived
-  and folded into it. The `commandcenter` row stays, noted as open for a new
-  app. No value in the registry changed, so no app's colours move by
-  upgrading; the header now states the rule (one row per app, used under its
-  own key).
 - **`ADOPTING.md` names two supported import routes** and no longer offers
   the file-by-file one. It also drops the claim that `styles.css` downloads
   fonts from Google, which stopped being true in 1.0.
 - **`Card` and `Chip` now carry a class (`ds-card`, `ds-chip`)**, merged with
   any `className` they are given.
+- **The registry says which rows are in use, and That'll Be 5 Bucks keeps
+  its orange** (#104). The app has pasted `accentCssFor("commandcenter")`
+  (hue 45) since 1.4.0, while its own `fivebucks` row said teal (hue 185),
+  a colour it never showed. The `fivebucks` row is now that orange (hue 45,
+  chroma 0.15), and the `commandcenter` row is gone: its key still works
+  and gives the same CSS, byte for byte, until the next major release. No
+  app's colours move by upgrading; anything that read the `fivebucks` row
+  directly (a press kit, a mock-up) now gets hue 45 where it got 185. The
+  teal is free for another app.
+  The header states the rule (one row per app, used under its own key).
 
 ### Fixed
 

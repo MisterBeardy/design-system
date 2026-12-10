@@ -36,14 +36,13 @@ const ROWS = [
   { key: 'idleairport',    name: 'IdleAirport',          hue: 75,  chroma: 0.14, dataOrder: [2, 3, 4, 6, 1, 5], note: 'Real brand color #ffd24a' },
   { key: 'wescup',         name: 'Wes Cup',              hue: 95,  chroma: 0.15, dataOrder: [2, 3, 4, 6, 5, 1] },
   { key: 'parametricchaos',name: 'ParametricChaos',      hue: 155, chroma: 0.13, dataOrder: [1, 2, 4, 5, 6, 3] },
-  { key: 'fivebucks',      name: "That'll Be 5 Bucks",   hue: 185, chroma: 0.13, dataOrder: [1, 2, 4, 5, 6, 3] },
+  { key: 'fivebucks',      name: "That'll Be 5 Bucks",   hue: 45,  chroma: 0.15, dataOrder: [1, 2, 3, 4, 6, 5], note: 'The orange added in 1.4.0 as `commandcenter` for the surfacebuddy web app, since archived and folded into this one' },
   { key: 'washmycar',      name: 'WashMyCar',            hue: 230, chroma: 0.13, dataOrder: [1, 2, 5, 6, 3, 4] },
   { key: 'idrovewhere',    name: 'iDroveWhere',          hue: 256, chroma: 0.15, dataOrder: [1, 2, 5, 3, 6, 4] },
   { key: 'modeler',        name: 'Modeler',              hue: 300, chroma: 0.16, dataOrder: [1, 3, 5, 2, 6, 4] },
   { key: 'scoreacardgame', name: 'ScoreACardGame',       hue: 20,  chroma: 0.16, dataOrder: [1, 3, 4, 6, 2, 5] },
   { key: 'sessionlog',     name: 'Session Log',          hue: 340, chroma: 0.15, dataOrder: [1, 3, 6, 5, 4, 2] },
   { key: 'infraconsole',   name: 'Infra Console',        hue: 125, chroma: 0.13, dataOrder: [2, 3, 4, 5, 6, 1] },
-  { key: 'commandcenter',  name: 'Command Center',       hue: 45,  chroma: 0.15, dataOrder: [1, 2, 3, 4, 6, 5], note: 'Open: no app uses it. Added in 1.4.0 for the surfacebuddy web app (since archived and folded into That\'ll Be 5 Bucks, which used it too until it moved to its own row)' },
 ];
 
 // `dataLast` is kept for code that read it: the slot each app uses last.
@@ -55,6 +54,8 @@ export const APPS = ROWS.map((row) => ({ ...row, dataLast: row.dataOrder[row.dat
 export const ALIASES = {
   drinkwin: 'wescup',
   whatwillithink: 'modeler',
+  // The row That'll Be 5 Bucks pasted until it took the orange under its own key.
+  commandcenter: 'fivebucks',
 };
 
 /** The registry row for an app key, following a renamed key to its new one.

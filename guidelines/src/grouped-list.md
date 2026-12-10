@@ -14,3 +14,5 @@ The grouped-list vocabulary (`Group` + `Row` + `GlyphTile` + `Segmented` + `Swit
 - **Vibrancy is a signal, not a texture.** Translucency is only for a panel over live content, a map or a video — never decoration. See [elevation](elevation.md).
 
 The Group has no padding of its own — rows own their padding so separators can run edge to edge. Don't wrap rows in a padded div to "fix" spacing; it breaks the hairline inset.
+
+A row that navigates is a link, not a row inside a link: give `Row` an `href` (and the router's link as `as`). A row that does need a wrapper (an `<li>`, a row with its expanded detail) keeps its separator, because the `Group`'s card (`ds-group-list`) hides only the rule of the row at the very end of the card. In plain HTML, put that class on the card.

@@ -1,7 +1,7 @@
 Input — standard text field.
 
 ```jsx
-<Input placeholder="Search…" />
+<Input placeholder="Customer name" />
 ```
 
 Same radius/border/surface family as Card and Button so a form reads as one

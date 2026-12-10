@@ -7,13 +7,14 @@ Segmented — pick exactly one of a few.
             { value: "all", label: "All time" }]} />
 ```
 
-Replaces tab rows, year pickers, date-range pickers — anything structurally "one
+Replaces short tab rows, year pickers, date-range pickers — anything structurally "one
 of a few". Why it earns its place: the pattern it replaces (a row of bordered
 buttons, or two stacked option cards) spends far more width and height to say
 the same thing, and reads as several decisions instead of one.
 
 **Three or four options, maximum.** It stays legible down to about four; past
-that use a `Row` with a chevron into a real picker rather than squeezing. If the
+that use `Tabs` for the sections of a page, or a `Row` with a chevron into a
+real picker for a choice, rather than squeezing. If the
 labels are truncating, you've already passed the limit.
 
 Rendered as a `radiogroup`, not a row of buttons, so arrow keys and screen
@@ -26,3 +27,5 @@ Not a toggle. Two options that are on/off ("Enabled" / "Disabled") is a
 On a touch screen each option takes taps across 44px of height, reaching
 beyond the track while drawn at the same size. Leave room above and below
 before the next control.
+
+Under `data-density="comfortable"` (see `guidelines/density.md`) it is drawn larger, with its 44px tap area for any pointer, not only a touch one.

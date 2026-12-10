@@ -18,6 +18,7 @@ category: Components
 <button class="ds-button" data-variant="secondary">Cancel</button>
 <button class="ds-button" data-variant="soft">Share</button>
 <button class="ds-button" data-variant="ghost">Skip</button>
+<button class="ds-button" data-variant="danger">Delete trip</button>
 
 <button class="ds-button" data-variant="primary" data-size="sm">Save</button>
 <button class="ds-button" data-variant="primary" disabled>Save</button>

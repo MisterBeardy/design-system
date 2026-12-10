@@ -1,0 +1,27 @@
+<!-- @dsCard group="Foundations" viewport="700x300" subtitle="data-density=&quot;comfortable&quot; for touch and distance" name="Density" -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-5); align-items:start; color:var(--text-ink);">
+  <div>
+    <div style="font:var(--type-section); letter-spacing:var(--tracking-caps); text-transform:uppercase; color:var(--text-muted); padding:2px var(--row-pad-x) 6px;">Default</div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); overflow:hidden;">
+      <div class="ds-row"><span style="flex:1; min-width:0;"><span style="display:block; font:var(--type-row-label);">Printer</span><span style="display:block; font:var(--type-row-sub); color:var(--text-muted); margin-top:1px;">Row label {{size:--type-row-label}}, sub {{size:--type-row-sub}}</span></span><span style="font:var(--type-row-value); color:var(--text-muted);">X1C</span></div>
+      <div class="ds-row"><span style="flex:1; min-width:0; font:var(--type-row-label);">Nozzle</span><span style="font:var(--type-row-value); color:var(--text-muted);">0.4 mm</span></div>
+    </div>
+    <div style="display:flex; gap:var(--space-2); align-items:center; margin-top:var(--space-3);">
+      <span style="font:var(--type-button); padding:var(--button-pad, 10px 19px); border:1px solid transparent; border-radius:var(--radius-md); background:var(--accent); color:var(--on-accent);">Start</span>
+      <span style="font:var(--type-chip); letter-spacing:var(--tracking-caps); text-transform:uppercase; padding:var(--chip-pad, 5px 12px); border-radius:var(--radius-pill); background:var(--success-soft); color:var(--success-text);">Ready</span>
+    </div>
+  </div>
+  <div data-density="comfortable">
+    <div style="font:var(--type-section); letter-spacing:var(--tracking-caps); text-transform:uppercase; color:var(--text-muted); padding:2px var(--row-pad-x) 6px;">Comfortable</div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); overflow:hidden;">
+      <div class="ds-row"><span style="flex:1; min-width:0;"><span style="display:block; font:var(--type-row-label);">Printer</span><span style="display:block; font:var(--type-row-sub); color:var(--text-muted); margin-top:1px;">Row label {{comfortable-spec:--type-row-label}}</span></span><span style="font:var(--type-row-value); color:var(--text-muted);">X1C</span></div>
+      <div class="ds-row"><span style="flex:1; min-width:0; font:var(--type-row-label);">Nozzle</span><span style="font:var(--type-row-value); color:var(--text-muted);">0.4 mm</span></div>
+    </div>
+    <div style="display:flex; gap:var(--space-2); align-items:center; margin-top:var(--space-3);">
+      <span style="font:var(--type-button); padding:var(--button-pad, 10px 19px); border:1px solid transparent; border-radius:var(--radius-md); background:var(--accent); color:var(--on-accent);">Start</span>
+      <span style="font:var(--type-chip); letter-spacing:var(--tracking-caps); text-transform:uppercase; padding:var(--chip-pad, 5px 12px); border-radius:var(--radius-pill); background:var(--success-soft); color:var(--success-text);">Ready</span>
+    </div>
+  </div>
+</div>

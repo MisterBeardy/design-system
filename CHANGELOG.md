@@ -154,6 +154,11 @@ under its version (see `CONTRIBUTING.md`).
   `children`. A real tablist: arrow keys, Home and End move along the row,
   and `activation="manual"` makes Enter or Space choose. The row scrolls sideways on
   one line when it doesn't fit (#126).
+- **`SearchField`**: a search or filter box with a magnifier, a clear button
+  that appears once there is text, and an optional `count` of what's left
+  that is read out when it changes. `label` is required and doubles as the
+  placeholder. Works held (`value`, `onChange`) or in a plain form (`name`);
+  sizes `md` and `sm` (#127).
 
 ### Changed
 

@@ -80,7 +80,7 @@ tint is the message.)
   Field draws the control bare and wires the label, `aria-invalid` and
   `aria-describedby`. Errors go in Field's `error`. Yes/no on submit is
   `<Checkbox row … />`; takes-effect-now is `Switch`. Boxed `Input`/`Select`/
-  `Textarea` only for a lone control (a search box).
+  `Textarea` only for a lone control; a search box is `SearchField`.
 - **Feedback and states.** `Banner` for an outcome that stays until it's dealt
   with (errors, offline is a warning Banner); `Toast` only for "that worked",
   one at a time, never an error. Loading is a `Skeleton` in the shape of the

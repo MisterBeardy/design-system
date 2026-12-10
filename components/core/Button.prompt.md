@@ -32,3 +32,5 @@ the ring still shows in an app whose accent is red); `disabled` drops to 50% opa
 with no pointer, the same as `Row` and `Switch`. On a touch screen it takes taps
 across at least 44×44px, drawn at the same size, and a small button's (33px) area
 reaches about 5.5px past its edge: stack two of them 11px apart.
+
+Under `data-density="comfortable"` (see `guidelines/density.md`) it is drawn larger, with its 44px tap area for any pointer, not only a touch one.

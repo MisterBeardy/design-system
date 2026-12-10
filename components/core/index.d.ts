@@ -14,6 +14,7 @@ import type { SwatchesProps, SwatchOption } from "./Swatches";
 import type { IconProps, IconName } from "./Icon";
 import type { SheetProps } from "./Sheet";
 import type { PopoverProps } from "./Popover";
+import type { DialogProps } from "./Dialog";
 import type { FieldProps } from "./Field";
 import type { SelectProps, SelectOption } from "./Select";
 import type { TextareaProps } from "./Textarea";
@@ -26,7 +27,9 @@ import type { ErrorStateProps } from "./ErrorState";
 import type { PageHeaderProps } from "./PageHeader";
 import type { ToolbarProps } from "./Toolbar";
 import type { TabBarProps, TabBarItem } from "./TabBar";
-import type { SideNavProps, SideNavItem, SideNavPage } from "./SideNav";
+import type { SideNavProps, SideNavItem, SideNavPage, SideNavSection, SideNavHeading, SideNavDivider } from "./SideNav";
+import type { PageShellProps } from "./PageShell";
+import type { PageHeadingProps } from "./PageHeading";
 
 export type {
   ButtonProps,
@@ -48,6 +51,7 @@ export type {
   IconProps,
   SheetProps,
   PopoverProps,
+  DialogProps,
   FieldProps,
   SelectProps,
   SelectOption,
@@ -68,6 +72,11 @@ export type {
   SideNavProps,
   SideNavItem,
   SideNavPage,
+  SideNavSection,
+  SideNavHeading,
+  SideNavDivider,
+  PageShellProps,
+  PageHeadingProps,
 };
 
 export declare const Button: FC<ButtonProps>;
@@ -91,6 +100,7 @@ export { ICON_NAMES } from "./Icon";
 // Elevation.
 export declare const Sheet: FC<SheetProps>;
 export declare const Popover: FC<PopoverProps>;
+export declare const Dialog: FC<DialogProps>;
 
 // Forms.
 export declare const Field: FC<FieldProps>;
@@ -110,3 +120,5 @@ export declare const PageHeader: FC<PageHeaderProps>;
 export declare const Toolbar: FC<ToolbarProps>;
 export declare const TabBar: FC<TabBarProps>;
 export declare const SideNav: FC<SideNavProps>;
+export declare const PageShell: FC<PageShellProps>;
+export declare const PageHeading: FC<PageHeadingProps>;

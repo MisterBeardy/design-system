@@ -3,7 +3,8 @@ import { cx } from "./cx.js";
 // Every variant carries a 1px border, transparent where it isn't drawn, so a
 // primary and a secondary button side by side are the same height. The
 // padding is 1px less than the old borderless primary's, which keeps that
-// variant's box exactly as it was.
+// variant's box exactly as it was. The padding is a variable only so
+// tokens/density.css can raise it; the fallback is the size it has always been.
 const VARIANTS = {
   primary:   { background: "var(--accent)", color: "var(--on-accent)", borderColor: "transparent" },
   secondary: { background: "var(--surface)", color: "var(--text-ink)", borderColor: "var(--border)" },
@@ -15,8 +16,8 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: { font: "var(--type-button-sm)", padding: "7px 13px" },
-  md: { font: "var(--type-button)", padding: "10px 19px" },
+  sm: { font: "var(--type-button-sm)", padding: "var(--button-pad-sm, 7px 13px)" },
+  md: { font: "var(--type-button)", padding: "var(--button-pad, 10px 19px)" },
 };
 
 export function Button({ variant = "primary", size = "md", disabled = false, className, children, style, ...props }) {

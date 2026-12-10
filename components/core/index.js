@@ -25,6 +25,7 @@ export { Sheet } from "./Sheet.jsx";
 export { Popover } from "./Popover.jsx";
 export { Dialog } from "./Dialog.jsx";
 export { Menu } from "./Menu.jsx";
+export { Tooltip } from "./Tooltip.jsx";
 
 // Forms.
 export { Field } from "./Field.jsx";

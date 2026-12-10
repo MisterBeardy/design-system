@@ -171,6 +171,11 @@ under its version (see `CONTRIBUTING.md`).
   focus returns to the trigger. It is drawn on the body, so a scrolling table
   can't clip it (#128).
 - **Icon `more`**: three dots, for the button that opens a menu.
+- **`Tooltip`**: a short label beside a control on hover and on keyboard
+  focus, hidden on Escape, on blur and on press. It flips below when there is
+  no room above, follows the control on scroll, and is drawn on the body, so
+  nothing clips it.
+  New token `--type-tooltip` (#130).
 
 ### Changed
 

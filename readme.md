@@ -108,6 +108,7 @@ changes colour, and per-app accents are untouched.
 | `Popover` | A small panel anchored to the control that opened it. Floats, so it takes the popover shadow. |
 | `Dialog` | A question or short task in the middle of the page that must be answered first. The only thing that dims the page. |
 | `Menu` | Actions behind a button. Verbs, about seven at most, the destructive one last under a separator. |
+| `Tooltip` | A few words on hover and keyboard focus. Never the only place a fact lives: a phone can't show it. |
 | Material | Translucency only over live content. Everywhere else, solid. |
 | Accent | Interactive things only. Per-app, from the registry. |
 | `Banner` | An outcome, or a note (`info`), that stays until it's dealt with. The one surface that takes a status tint: the tone's `-soft` fill, its `-text` ink. |
@@ -281,7 +282,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   larger scale behind `data-density="comfortable"`; `guidelines/density.md`)
 - `components/core/` — Button, Chip, Badge, Card, Input, SearchField, StatTile, Group, Row,
   GlyphTile, Segmented, Tabs, Switch, StatStrip, Table, Swatches, Icon; for elevation Sheet,
-  Popover, Dialog and Menu; for forms Field, Select, Textarea, Checkbox; for feedback and
+  Popover, Dialog, Menu and Tooltip; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, Progress, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav, PageShell, PageHeading (`.jsx` + `.d.ts` + `.prompt.md` each)
 - `components/core/core.css` — the few component rules that need real selectors

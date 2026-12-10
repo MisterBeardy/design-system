@@ -1390,3 +1390,23 @@
     min-height: 44px;
   }
 }
+
+/* --- Tooltip --------------------------------------------------------- */
+
+/* Drawn on the body and fixed to the viewport; Tooltip.jsx sets top and
+   left. Ink reversed, so it reads as a label over the page, not a surface
+   on it: no shadow. The border is transparent until forced colours draw it. */
+.ds-tooltip {
+  position: fixed;
+  z-index: var(--layer-popover, 950);
+  box-sizing: border-box;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--text-ink);
+  color: var(--bg);
+  font: var(--type-tooltip);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

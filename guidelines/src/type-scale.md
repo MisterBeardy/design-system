@@ -43,5 +43,6 @@ The components set their own type from a third group of role tokens, so the scal
 | `--type-message` | {{spec:--type-message}} | `Banner` and `ErrorState` sentence, `PageHeading` sub-line |
 | `--type-page-sub` | {{spec:--type-page-sub}} | `PageHeader` sub-line |
 | `--type-tab` | {{spec:--type-tab}} | `TabBar` label |
+| `--type-tooltip` | {{spec:--type-tooltip}} | `Tooltip` text |
 
 Data (numbers, codes, deltas) goes in `--font-mono` with `font-variant-numeric: tabular-nums`; everything a person reads goes in `--font-display`. Pair mono values with `--tracking-caps` / `--tracking-stat` where the components already do.

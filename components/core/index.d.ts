@@ -20,6 +20,7 @@ import type { SheetProps } from "./Sheet";
 import type { PopoverProps } from "./Popover";
 import type { DialogProps } from "./Dialog";
 import type { MenuProps, MenuItem, MenuAction, MenuSeparator } from "./Menu";
+import type { TooltipProps } from "./Tooltip";
 import type { FieldProps } from "./Field";
 import type { SelectProps, SelectOption } from "./Select";
 import type { TextareaProps } from "./Textarea";
@@ -68,6 +69,7 @@ export type {
   MenuItem,
   MenuAction,
   MenuSeparator,
+  TooltipProps,
   FieldProps,
   SelectProps,
   SelectOption,
@@ -123,6 +125,7 @@ export declare const Sheet: FC<SheetProps>;
 export declare const Popover: FC<PopoverProps>;
 export declare const Dialog: FC<DialogProps>;
 export declare const Menu: FC<MenuProps>;
+export declare const Tooltip: FC<TooltipProps>;
 
 // Forms.
 export declare const Field: FC<FieldProps>;

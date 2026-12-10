@@ -1,14 +1,14 @@
 # MisterBeardy Design System — how to build with it
 
-A small React kit (26 components) with a flat, calm, Apple-HIG-grouped-list
+A small React kit (39 components) with a flat, calm, Apple-HIG-grouped-list
 visual language. Inline styles reading CSS custom properties — **no utility
 classes, no provider, no build step required.**
 
 ## Setup (do this once)
 
-1. **Import the stylesheet.** Everything visual comes from `styles.css` and its
-   `@import` closure (`tokens/*.css` + `_ds_bundle.css`). Without it, components
-   render as unstyled boxes — the tokens they read are undefined.
+1. **Load the stylesheet.** Everything visual comes from `components/bundle.css`
+   (the tokens and the component rules, joined). Without it, components render
+   as unstyled boxes — the tokens they read are undefined.
 2. **Tint the page.** Set the app background to `var(--bg)` (a warm off-white
    `#f6f5f3`, never pure white). The system is deliberately **flat — no
    shadows**; depth comes entirely from the `--surface`/`--bg` contrast plus 1px
@@ -63,8 +63,9 @@ tint is the message.)
   padding so separators inset to the label edge — don't wrap rows in a padded div.
 - **`GlyphTile` carries color, holds an `Icon`** at 13px (never an emoji — the
   system bans emoji in chrome). `Icon name=…` draws the house glyphs: `check`
-  `close` `plus` `chevron-right` `chevron-down` `alert` `info` `inbox` `search`
-  `calendar` `pin` `map` `bolt` `ruler` `thermometer` `trophy`; 16px beside text. `tone` = semantic state; `data={1…6}` = a category
+  `close` `plus` `more` `chevron-right` `chevron-left` `chevron-down` `alert`
+  `info` `inbox` `search` `calendar` `pin` `map` `bolt` `ruler` `thermometer`
+  `trophy`; 16px beside text. `tone` = semantic state; `data={1…6}` = a category
   from the data palette. Charts colour series with `var(--data-1)` …
   `var(--data-6)` in that order and counts with `var(--ramp-1)` (least) …
   `var(--ramp-7)` (most); never the accent or a status colour for data.
@@ -95,15 +96,24 @@ tint is the message.)
   `Sheet` because the list runs under it, with `--accent-text` on the current
   tab and nothing else; the scrolling area above needs
   `calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px))` at its foot.
+- **A desktop page is three more.** `PageShell` is the column the page sits in
+  (its width, gutter and section gap; it draws nothing), `PageHeading` is the
+  page's title and actions, and `SideNav` is the places in one part of the app
+  down its side (it becomes a plain list on a phone).
+- **Records compared down a column are a `Table`**; a list of things you tap
+  into stays a `Group` of `Row`s. `Tabs` split one page into sections; a
+  `Menu` is a list of actions behind a button; a `Badge` is a count or a dot
+  on a control, never a word (that is a `Chip`).
 
 ## Where the truth lives
 
-- `styles.css` → `tokens/*.css` (the token definitions) and `_ds_bundle.css`
-  (the rules that need real selectors: Row separators and hover, the focus
-  rings, the Switch and Checkbox inputs, the Sheet's and TabBar's glass, the
-  Toolbar's sideways scroll, the Skeleton's pulse, and touch targets).
-- Per component: `components/core/<Name>/<Name>.prompt.md` (usage + intent, hand
-  written) and `<Name>.d.ts` (the props contract).
+- `components/bundle.css`: the token definitions plus the rules that need real
+  selectors (Row separators and hover, the focus rings, the Switch and Checkbox
+  inputs, the Sheet's and TabBar's glass, the Toolbar's sideways scroll, the
+  Skeleton's pulse, and touch targets). `tokens.css` and `tokens.json` list the
+  tokens on their own.
+- Per component: `components/<Name>/README.md` (usage and intent, hand
+  written) and `components/index.d.ts` (every `<Name>Props`, the props contract).
 
 ## One idiomatic snippet
 

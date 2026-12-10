@@ -2,6 +2,7 @@ import type { FC, ReactElement } from "react";
 import type { ButtonProps } from "./Button";
 import type { CardProps } from "./Card";
 import type { ChipProps } from "./Chip";
+import type { BadgeProps } from "./Badge";
 import type { InputProps } from "./Input";
 import type { SearchFieldProps } from "./SearchField";
 import type { StatTileProps } from "./StatTile";
@@ -39,6 +40,7 @@ export type {
   ButtonProps,
   CardProps,
   ChipProps,
+  BadgeProps,
   InputProps,
   SearchFieldProps,
   StatTileProps,
@@ -92,6 +94,7 @@ export type {
 export declare const Button: FC<ButtonProps>;
 export declare const Card: FC<CardProps>;
 export declare const Chip: FC<ChipProps>;
+export declare const Badge: FC<BadgeProps>;
 export declare const Input: FC<InputProps>;
 export declare const SearchField: FC<SearchFieldProps>;
 export declare const StatTile: FC<StatTileProps>;

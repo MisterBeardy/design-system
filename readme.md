@@ -278,7 +278,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   `tokens/spacing.css`,
   `tokens/motion.css`, `tokens/materials.css`, and `tokens/density.css` (the
   larger scale behind `data-density="comfortable"`; `guidelines/density.md`)
-- `components/core/` — Button, Chip, Card, Input, SearchField, StatTile, Group, Row,
+- `components/core/` — Button, Chip, Badge, Card, Input, SearchField, StatTile, Group, Row,
   GlyphTile, Segmented, Tabs, Switch, StatStrip, Table, Swatches, Icon; for elevation Sheet,
   Popover and Dialog; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, Progress, EmptyState, ErrorState; and for app chrome

@@ -60,7 +60,7 @@ viewport. Pressing the trigger again closes it; focus returns to the trigger.
 Mark the target with `ds-editing` (2px `--accent` outline, faint `--accent-soft`
 wash; it sets `box-shadow`, so a target that has its own shadow loses it), so it's clear which of several similar widgets the panel changes.
 
-Below `narrow` (700px), or when neither side of the anchor has room for the
+Below `narrow` (720px, the tablet breakpoint), or when neither side of the anchor has room for the
 panel, it becomes a bottom sheet up to 52vh and the page scrolls to keep the anchor just above it. Give
 `topInset` the height of any sticky bar.
 

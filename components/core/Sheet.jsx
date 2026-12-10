@@ -83,7 +83,7 @@ export function Sheet({
         left: 0,
         right: 0,
         bottom: 0,
-        zIndex: 900,
+        zIndex: "var(--layer-sheet)",
         boxSizing: "border-box",
         height,
         maxHeight: "85vh",

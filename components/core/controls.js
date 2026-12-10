@@ -37,7 +37,8 @@ export function controlStyle({ bare, invalid, disabled }) {
     // by weight as well as colour.
     boxShadow: invalid ? "inset 0 0 0 1px var(--danger)" : undefined,
     borderRadius: "var(--radius-md)",
-    padding: "12px 14px",
+    // tokens/density.css sets this; the fallback is the default size.
+    padding: "var(--control-pad, 12px 14px)",
   };
 }
 

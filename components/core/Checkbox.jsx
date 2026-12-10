@@ -17,8 +17,8 @@ export function Checkbox({ checked, onChange, label, sub, disabled = false, row 
         cursor: disabled ? "default" : "pointer",
         opacity: disabled && !row ? 0.5 : undefined,
         // In a row the box stands where a GlyphTile would, so the separator
-        // insets to the label's edge past a 20px box instead of a 23px tile.
-        ...(row ? { "--row-inset": "calc(var(--row-pad-x) + 20px + var(--row-gap))" } : null),
+        // insets to the label's edge past the box instead of a glyph tile.
+        ...(row ? { "--row-inset": "calc(var(--row-pad-x) + var(--checkbox-size, 20px) + var(--row-gap))" } : null),
         ...style,
       }}
     >
@@ -39,8 +39,8 @@ export function Checkbox({ checked, onChange, label, sub, disabled = false, row 
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          width: 20,
-          height: 20,
+          width: "var(--checkbox-size, 20px)",
+          height: "var(--checkbox-size, 20px)",
           borderRadius: "var(--radius-sm)",
           // Ticking is an interactive choice, so it spends the accent.
           ...(checked

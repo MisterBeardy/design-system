@@ -22,6 +22,11 @@
 //   {{contrast-dark:--border}}  the same, dark. Both resolve the way the
 //                         cascade does, so a token high contrast leaves
 //                         alone gives its normal value
+//   {{comfortable:--row-gap}}  the value under data-density="comfortable"
+//                         (tokens/density.css), or the normal one when that
+//                         density leaves it alone
+//   {{comfortable-px:--row-inset}}       the px form, at that density
+//   {{comfortable-spec:--type-row-label}}  the spec form, at that density
 //
 // No spaces inside the braces: that's what keeps a JSX example's
 // style={{ … }} from being read as one.
@@ -59,6 +64,9 @@ async function readTokens() {
   // top-level @media (prefers-contrast: more).
   const contrastLight = {};
   const contrastDark = {};
+  // data-density="comfortable": the one block in tokens/density.css.
+  const comfortable = {};
+  const comfortableSource = {};
   for (const file of (await readdir("tokens")).filter((f) => f.endsWith(".css")).sort()) {
     // Comments first: they mention tokens in prose ("--accent / --accent-soft"),
     // and a colon in the wrong place would read as a definition.
@@ -93,15 +101,24 @@ async function readTokens() {
               source[name] ??= `tokens/${file}`;
             }
           }
+          if (selector.split(",").some((sel) => sel.trim() === '[data-density="comfortable"]')) {
+            for (const [, name, value] of css.slice(start, i).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+              comfortable[name] = value.trim().replace(/\s+/g, " ");
+              comfortableSource[name] = `tokens/${file}`;
+            }
+          }
           start = i + 1;
         }
       }
     }
   }
-  return { light, dark, source, contrastLight, contrastDark };
+  // A variable that exists only at that density (--button-pad) has to be
+  // named in a guideline like any other token.
+  for (const [name, file] of Object.entries(comfortableSource)) source[name] ??= file;
+  return { light, dark, source, contrastLight, contrastDark, comfortable };
 }
 
-function formatter({ light, dark, contrastLight, contrastDark }) {
+function formatter({ light, dark, contrastLight, contrastDark, comfortable }) {
   // Each theme resolves the way the cascade does on one element: high
   // contrast dark, then high contrast light, then dark, then light.
   const chains = {
@@ -109,6 +126,7 @@ function formatter({ light, dark, contrastLight, contrastDark }) {
     dark: [dark, light],
     "contrast-light": [contrastLight, light],
     "contrast-dark": [contrastDark, contrastLight, dark, light],
+    comfortable: [comfortable, light],
   };
   const get = (theme, name) => {
     const value = chains[theme].map((t) => t[name]).find((v) => v !== undefined);
@@ -116,42 +134,43 @@ function formatter({ light, dark, contrastLight, contrastDark }) {
     return value;
   };
   // Follow var(--x) to a literal, for the numeric forms.
-  const resolve = (name, seen = new Set()) => {
+  const resolve = (name, theme = "light", seen = new Set()) => {
     if (seen.has(name)) throw new Error(`${name} refers to itself`);
-    const value = get("light", name);
+    const value = get(theme, name);
     const ref = value.match(/^var\((--[\w-]+)\)$/);
-    return ref ? resolve(ref[1], seen.add(name)) : value;
+    return ref ? resolve(ref[1], theme, seen.add(name)) : value;
   };
   // A px length, or a calc() that adds them up (--row-inset is the sum of
   // three others), as a number.
-  const pixels = (name) => {
-    const value = resolve(name);
+  const pixels = (name, theme = "light") => {
+    const value = resolve(name, theme);
     const sum = value.match(/^calc\((.*)\)$/);
     const terms = sum ? sum[1].split("+").map((t) => t.trim()) : [value];
     return terms.reduce((total, term) => {
       const ref = term.match(/^var\((--[\w-]+)\)$/);
-      if (ref) return total + pixels(ref[1]);
+      if (ref) return total + pixels(ref[1], theme);
       const px = term.match(/^([\d.]+)px$/);
       if (!px) throw new Error(`${name} is ${value}, not a px length or a sum of them`);
       return total + Number(px[1]);
     }, 0);
   };
-  const font = (name) => {
-    const m = resolve(name).match(/^(\d+)\s+([\d.]+)px\/([\d.]+)\s+var\((--font-[\w-]+)\)$/);
+  const font = (name, theme = "light") => {
+    const m = resolve(name, theme).match(/^(\d+)\s+([\d.]+)px\/([\d.]+)\s+var\((--font-[\w-]+)\)$/);
     if (!m) throw new Error(`${name} isn't a font shorthand (weight size/line-height family)`);
     return { weight: m[1], size: m[2], lineHeight: m[3], mono: m[4] === "--font-mono" };
   };
+  const spec = (f) => `${f.weight} ${f.size}px/${f.lineHeight}${f.mono ? " mono" : ""}`;
   return {
     "": (n) => get("light", n),
     dark: (n) => get("dark", n),
     contrast: (n) => get("contrast-light", n),
     "contrast-dark": (n) => get("contrast-dark", n),
     px: (n) => String(pixels(n)),
-    spec: (n) => {
-      const f = font(n);
-      return `${f.weight} ${f.size}px/${f.lineHeight}${f.mono ? " mono" : ""}`;
-    },
+    spec: (n) => spec(font(n)),
     size: (n) => font(n).size,
+    comfortable: (n) => get("comfortable", n),
+    "comfortable-px": (n) => String(pixels(n, "comfortable")),
+    "comfortable-spec": (n) => spec(font(n, "comfortable")),
   };
 }
 
@@ -186,7 +205,7 @@ export async function buildGuidelines() {
     // not text. Whitespace is what tells a JSX style object in a code example
     // (style={{ padding: 0 }}) apart from a placeholder.
     const out = src.replace(/\{\{([^\s{}]+)\}\}/g, (whole, inner) => {
-      const m = inner.match(/^(?:(dark|px|spec|size|contrast|contrast-dark):)?(--[\w-]+)$/);
+      const m = inner.match(/^(?:(dark|px|spec|size|contrast|contrast-dark|comfortable|comfortable-px|comfortable-spec):)?(--[\w-]+)$/);
       if (!m) {
         problems.push(`${SRC}/${file}: ${whole} isn't a placeholder this understands (see the top of scripts/build-guidelines.mjs)`);
         return whole;

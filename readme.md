@@ -271,7 +271,8 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
 - `tokens/fonts.css` (the two families, from `fonts/`; skip it when you load
   your own copies), `tokens/typography.css`, `tokens/colors.css`,
   `tokens/spacing.css`,
-  `tokens/motion.css`, `tokens/materials.css`
+  `tokens/motion.css`, `tokens/materials.css`, and `tokens/density.css` (the
+  larger scale behind `data-density="comfortable"`; `guidelines/density.md`)
 - `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
   GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet and
   Popover; for forms Field, Select, Textarea, Checkbox; for feedback and

@@ -45,7 +45,7 @@ export function Skeleton({ variant = "rows", count = 3, label = "Loading", class
           ))
         : items.map((i) => (
             // The Row's own class: same padding, gap and inset separators.
-            <div key={i} aria-hidden="true" className="ds-row" data-glyph="true" style={{ minHeight: 44 }}>
+            <div key={i} aria-hidden="true" className="ds-row" data-glyph="true" style={{ minHeight: "calc(var(--row-pad-y, 10px) * 2 + 24px)" }}>
               <Bar width="var(--glyph-size)" height="var(--glyph-size)" radius="var(--radius-sm)" />
               <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 5 }}>
                 <Bar width={LABEL_WIDTHS[i % LABEL_WIDTHS.length]} height={10} />

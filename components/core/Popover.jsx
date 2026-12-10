@@ -2,6 +2,7 @@ import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef, useState
 import { createPortal } from "react-dom";
 import { cx } from "./cx.js";
 import { Icon } from "./Icon.jsx";
+import { BREAKPOINTS } from "../../breakpoints.js";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -36,7 +37,7 @@ export function Popover({
   align = "start",
   anchor,
   pointer = false,
-  narrow = 700,
+  narrow = BREAKPOINTS.tablet,
   topInset = 0,
   children,
   className,

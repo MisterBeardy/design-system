@@ -278,6 +278,16 @@ for (const app of APPS) {
   }
 }
 
+// Breakpoints: the numbers in breakpoints.js are the ones in the tokens.
+{
+  const { BREAKPOINTS } = await import("../breakpoints.js");
+  const spacing = await readFile(new URL("../tokens/spacing.css", import.meta.url), "utf8");
+  for (const [name, px] of Object.entries(BREAKPOINTS)) {
+    const token = spacing.match(new RegExp(`--bp-${name}:\\s*([^;]+);`))?.[1].trim();
+    expect(token === `${px}px`, `breakpoints.js ${name} is ${px}px, tokens/spacing.css --bp-${name} is ${token ?? "missing"}`);
+  }
+}
+
 if (failures.length) {
   console.error(`${failures.length} colour check(s) failed:\n  ${failures.join("\n  ")}`);
   process.exit(1);

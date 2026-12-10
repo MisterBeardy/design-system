@@ -20,7 +20,11 @@
     "./core.css": "./components/core/core.css",
     "./mockup-picker": "./components/mockup/mockup-picker.js",
     "./icons/*": "./icons/*",
-    "./app-registry": "./app-registry.js"
+    "./app-registry": "./app-registry.js",
+    "./breakpoints": {
+      "types": "./breakpoints.d.ts",
+      "default": "./breakpoints.js"
+    }
   },
   "files": [
     "dist",
@@ -35,6 +39,8 @@
     "fonts",
     "styles.css",
     "app-registry.js",
+    "breakpoints.js",
+    "breakpoints.d.ts",
     "readme.md",
     "SKILL.md"
   ],

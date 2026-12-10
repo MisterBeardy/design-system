@@ -11,6 +11,23 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Upgrading
+
+- **`SideNav` and `Popover` change shape at 720px, not 700px.** Their
+  `narrow` default is now the tablet breakpoint. Between 700 and 719px wide
+  the rail becomes the list and an anchored popover becomes a sheet, where
+  before they did not. An app that passes `narrow` itself is unaffected.
+
+### Added
+
+- **Named breakpoints**: tablet at 720px and desktop at 1100px. They are
+  `--bp-tablet` and `--bp-desktop` in `tokens/spacing.css`, and
+  `BREAKPOINTS`, `up()` and `below()` from
+  `@misterbeardy/design-system/breakpoints` for `matchMedia` and framework
+  config. A new guideline, `guidelines/breakpoints.md`, has the two media
+  queries to copy and says what changes at each width; `ADOPTING.md` has the
+  Tailwind setting (#120).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

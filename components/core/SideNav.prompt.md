@@ -27,7 +27,7 @@ the rail it opens and closes under its name, and opening one goes to its
 first page. It is a heading, not a page of its own. The section holding the
 current page is always open when you arrive at it.
 
-**Below `narrow` (700px) it becomes the grouped list a phone expects**:
+**Below `narrow` (720px, the tablet breakpoint) it becomes the grouped list a phone expects**:
 chevron `Row`s, each section's pages in a `Group` headed by its name, top-level
 pages with their icon in a `GlyphTile`. Given the page as `children`,
 `SideNav` lays it out for you: beside the rail when there's room, and on a

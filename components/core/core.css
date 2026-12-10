@@ -468,6 +468,24 @@ a.ds-button[data-variant][aria-disabled="true"]:not(#\#) {
   opacity: 0.5;
 }
 
+/* On a touch screen every text control is set at 16px. Below that, Safari on
+   an iPhone zooms the page in when the field takes focus and doesn't zoom
+   back out. The other way to stop it, `maximum-scale=1` in the viewport tag,
+   also stops people pinching to zoom, so it isn't used.
+
+   Only the size changes: each control keeps its face, weight and line
+   height, and grows by the few pixels the larger type needs. A mouse or
+   trackpad keeps the sizes above. Under the comfortable density
+   (tokens/density.css) a boxed field is 16px already; the bare ones in a
+   row are not, and this rule raises them too. */
+@media (pointer: coarse) {
+  .ds-input:not(#\#),
+  .ds-input[data-bare="true"]:not(#\#),
+  .ds-select[data-bare="true"]:not(#\#) {
+    font-size: 16px;
+  }
+}
+
 .ds-card:not(#\#) {
   padding: var(--space-4);
   border: 1px solid var(--border);
@@ -563,6 +581,25 @@ a.ds-button[data-variant][aria-disabled="true"]:not(#\#) {
   .ds-search .ds-search-input:is(input):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+}
+
+/* The type is here, not inline, so the touch rule below can raise it. At
+   the weight of an id, as the inline style was, so an app's own rule for
+   inputs can't shrink it back under 16px. */
+.ds-search .ds-search-input:is(input):not(#\#) {
+  font: var(--type-input);
+}
+
+.ds-search[data-size="sm"] .ds-search-input:is(input):not(#\#) {
+  font: var(--type-row-label);
+}
+
+/* 16px on a touch screen, for the reason given at the Input's rule. */
+@media (pointer: coarse) {
+  .ds-search .ds-search-input:is(input):not(#\#),
+  .ds-search[data-size="sm"] .ds-search-input:is(input):not(#\#) {
+    font-size: 16px;
   }
 }
 

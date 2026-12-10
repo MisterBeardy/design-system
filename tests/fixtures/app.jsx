@@ -364,6 +364,7 @@ function Added() {
       </Fixture>
       <Fixture name="SearchField">
         <SearchField id="search" label="Search trips" value={query} onChange={setQuery} count={query ? "2 of 48" : undefined} placeholder="Search" />
+        <SearchField id="search-sm" size="sm" label="Filter invoices" />
         <output id="search-value">{query}</output>
       </Fixture>
       <Fixture name="Slider">

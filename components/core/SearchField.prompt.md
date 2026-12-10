@@ -30,7 +30,7 @@ Other input attributes (`id`, `name`, `autoFocus`, `onKeyDown`,
 `enterKeyHint`) pass through to the `<input>`; `className` and `style` go on
 the box around it.
 
-`size="sm"` fits a `Toolbar`; the default matches `Input`.
+`size="sm"` fits a `Toolbar`; the default matches `Input`. On a touch screen both are set at 16px, so an iPhone doesn't zoom the page when the field takes focus, and the small one is about 4px taller there.
 
 Filter as the person types when the list is already loaded. When each
 search costs a request, wait for a pause or for Enter, and show a `Skeleton`

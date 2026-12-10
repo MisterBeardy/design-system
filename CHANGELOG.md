@@ -11,14 +11,182 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Upgrading
+
+- **Rows inside a wrapper get their separators back.** A `Row` wrapped in a
+  link or an `<li>` was the last child of its wrapper, so core.css hid
+  its separator and the list had none. Inside a `Group` a row now loses its
+  rule only when nothing follows it in the card. A list that looked right only because of
+  that bug (wrapped rows meant to have no rules) will now show them. An app
+  that patched this itself (`.my-link .ds-row:last-child::after { display:
+  block }`) can delete the patch; leaving it in does no harm.
+- **`SideNav`'s rail is now styled by `core.css`, not by inline styles.**
+  It renders the same (checked pixel for pixel against 1.5.0, with and
+  without icons, light and dark), but three things follow:
+  - An app rule that out-ranks two classes, such as `.sidebar a:hover` or
+    `.settings button { padding }`, can now restyle an item; before, nothing
+    could. Check any page where a `SideNav` sits inside app-styled chrome.
+  - A `className` or `style` on `SideNav` used to lose to its inline layout
+    and now wins.
+  - The `--sidenav-item-bg` variable is gone. Nothing documented it; an app
+    that set it should style `.ds-sidenav-item` instead.
+  An app that loads `core.css` in a cascade layer should know that every
+  unlayered app rule now beats the rail.
+- **`SideNavItem` is now a union** (a page or section, a heading, a
+  divider). Passing `items` is unchanged, but TypeScript code that reads
+  `item.label` or `item.children` from a `SideNavItem`, or extends it, should
+  use `SideNavSection`, which is the old shape and is now exported with
+  `SideNavHeading` and `SideNavDivider`.
+- **The phone list tints the current page's row** when `SideNav` is given a
+  `value` and no `children`.
+- **An app that imports the token files one by one, or vendors them, adds
+  `tokens/density.css`** if it wants the new density (below). Without the
+  file nothing changes: every component falls back to the size it has always
+  had. `styles.css` imports it already.
+- **Don't define these variables in an app's own CSS:** `--row-pad-y`,
+  `--button-pad`, `--button-pad-sm`, `--control-pad`, `--segment-pad`,
+  `--segment-pad-sm`, `--chip-pad`, `--switch-width`, `--switch-height` and
+  `--checkbox-size`. The components now read them (that is how the density
+  reaches them), so an app that happens to use one of the names resizes the
+  system's controls. None of the portfolio's apps does today.
+- **`GlyphTile` now carries the classes `ds-glyph` and `ds-glyph-auto`**
+  beside any `className` the app passes. Nothing is styled from them at the
+  default density.
+- **`Popover` now sits above `Sheet`** (z-index 800 to 950; the sheet stays at
+  900). A popover opened from a control inside a sheet used to open behind
+  it. An app that stacked something of its own between 800 and 950 to sit
+  above popovers should move it to a layer token.
+- **`SideNav` and `Popover` change shape at 720px, not 700px.** Their
+  `narrow` default is now the tablet breakpoint. Between 700 and 719px wide
+  the rail becomes the list and an anchored popover becomes a sheet, where
+  before they did not. An app that passes `narrow` itself is unaffected.
+
 ### Added
 
+- **`Row` takes `href`, `as` and `selected`** (#100). `href` makes the row an
+  `<a>`; `as` swaps in the app's router link (`as={Link}`); `selected` tints
+  the current row and sets `aria-current`. Use them instead of wrapping a row.
+- **`ds-group-list`**, the class on a `Group`'s card. Plain HTML puts it on
+  the card that holds its rows so wrapped rows keep their separators.
+- **`ds-check`, a command apps run in CI** (#103). It counts hard-coded
+  colours, Tailwind palette classes, font sizes and radii in an app's source,
+  compares them with a committed baseline (`ds-check.json`) and fails when
+  any count goes up, or goes down without the baseline being updated.
+  `npx ds-check --update` writes the baseline;
+  `ADOPTING.md`, step 10, has the rest. Nothing changes for an app until it
+  adds the step.
+- **`SideNav` can be an app's main sidebar** (#101). Items take `href`
+  (with `linkAs` for the router's link), `badge` and `linkProps`;
+  `{ heading: "…" }` and `{ divider: true }` go between items; `header` and
+  `footer` are slots above and below; `collapsed` gives an icon-only rail;
+  `backHref` makes the phone's back bar a link; `onChange` is optional.
+  `--sidenav-width` sets the rail's column beside a page.
+- **The rail in plain HTML.** The `ds-sidenav-*` classes carry the whole
+  layout, and `SideNav.prompt.md` has the markup.
+- **A desktop page shell: `PageShell` and `PageHeading`.** `PageShell` is the
+  column a page sits in: one of three widths (`width="narrow"`, the default,
+  `"wide"`, or `"full"` for no cap), the gutter around it and one gap between
+  its blocks. `PageHeading` is the page's title: the name at the left in
+  `--type-heading`, an optional muted line under it, and the page's actions
+  at the far end, which drop under the title when the two don't fit on one
+  line. The page is
+  left-aligned beside a sidebar; `align="center"` is for an app without one.
+  The layout is all in `core.css` (`.ds-page`, `.ds-page-heading`), so plain
+  HTML gets the same page. `PageHeader`, the phone's pinned bar, is
+  unchanged. A `Toolbar` directly inside a `PageShell` has no vertical
+  padding of its own; anywhere else it is as before. See `guidelines/page.md`.
+- **Page tokens**: `--page-narrow` (640px), `--page` (960px), `--page-wide`
+  (1280px), `--page-gutter` (16px on a phone, growing to 32px) and
+  `--section-gap` (24px).
+- **A second density, `data-density="comfortable"`**, for a screen that is
+  touched or read from further away: a workbench tablet, a kiosk, a wall
+  dashboard. Set it on `<html>`, or on one page's wrapper. Every small type
+  role goes up about two pixels (row labels 13 to 15px, section heads 10 to
+  12px, text fields 14 to 16px, nothing under 11px), rows, glyph tiles and
+  the chrome grow with it, and `Button`, `Input`, `Select`, `Segmented` and a
+  one-line `Row` are drawn at 44px or more for any pointer; `Switch`, `Checkbox`,
+  `Swatches` and `SideNav`'s rail grow too. It is an attribute and variables
+  (`tokens/density.css`), with no prop, so a Jinja or static page gets it the
+  same way. Use it in place of redefining `--type-*` in an app's stylesheet.
+  `guidelines/density.md` has every value and where it stops.
+- Guideline placeholders `{{comfortable:…}}`, `{{comfortable-px:…}}` and
+  `{{comfortable-spec:…}}`, which state a token's value at that density.
+- **Layer tokens** in `tokens/materials.css`: `--layer-sticky` (700),
+  `--layer-sheet` (900), `--layer-dialog` (920), `--layer-popover` (950) and
+  `--layer-toast` (1000). `PageHeader`, `TabBar`, `Sheet`, `Popover` and
+  `Toast` read them instead of a number written into each component, so an
+  app can place its own overlays relative to them. The order is in the
+  elevation guideline (#119).
+- **`Dialog`**: a centred panel over a dimmed page, for a confirmation or a
+  short form. `title`, `actions` (the row of buttons), `width` (`"sm"` 400px,
+  `"md"` 560px, or a length) and `dismissible` (false for a question that
+  must be answered: no close button, and Escape and a click outside do
+  nothing). Focus moves in, stays in, and returns to the opener. It sits on
+  `--layer-dialog`, under a `Popover` opened from inside it. New token
+  `--scrim`, the dim behind it (#117).
+- **`Button variant="danger"`**: a solid `--danger` fill with an `--on-danger`
+  label, for the final step of a destructive action (the button inside the
+  confirmation, not the one that opens it). The colour check now holds that
+  label to 4.5:1 in both themes (#118).
+- **Named breakpoints**: tablet at 720px and desktop at 1100px. They are
+  `--bp-tablet` and `--bp-desktop` in `tokens/spacing.css`, and
+  `BREAKPOINTS`, `up()` and `below()` from
+  `@misterbeardy/design-system/breakpoints` for `matchMedia` and framework
+  config. A new guideline, `guidelines/breakpoints.md`, has the two media
+  queries to copy and says what changes at each width; `ADOPTING.md` has the
+  Tailwind setting (#120).
+- **`Progress`**: a bar for a job the person is waiting on. `value` and
+  `max` fill it; without a `value` it is indeterminate, a band that travels
+  the track (and holds still under reduced motion). `label` sits above it
+  with the percentage, or `valueText` ("3 of 12 files"), opposite. Tones
+  `accent`, `success`, `warning`, `danger`; sizes `sm` and `md` (#124).
+- **`Table`**: records compared across the same few fields. `columns`
+  (`numeric` ones are right-aligned in the mono face with tabular figures),
+  `rows`, `rowKey`, `header`, `label`, `footer`, `dense` and `empty`; a
+  column also takes `nowrap`, `align`, `width`, `render` and `rowHeader`. It scrolls
+  sideways inside its own card when the columns don't fit, so a wide table
+  never widens the page. The look is in `core.css`, so a plain
+  `<table class="ds-table">` inside `<div class="ds-table-wrap">` gets it
+  without React (#125).
+- **`Tabs`**: the sections of one page, each with its own panel, for when
+  there are more than a `Segmented` holds. `items` (each with an optional
+  `count`), `value`, `onChange`, `label`, and the current panel as
+  `children`. A real tablist: arrow keys, Home and End move along the row,
+  and `activation="manual"` makes Enter or Space choose. The row scrolls sideways on
+  one line when it doesn't fit (#126).
+- **`SearchField`**: a search or filter box with a magnifier, a clear button
+  that appears once there is text, and an optional `count` of what's left
+  that is read out when it changes. `label` is required and doubles as the
+  placeholder. Works held (`value`, `onChange`) or in a plain form (`name`);
+  sizes `md` and `sm` (#127).
 - **`Badge`**: a count or a dot on something else. Wrap a control and it
   rides on the top corner; alone, it sits inline at the end of a `Row`.
   `count` (0 shows nothing; past `max` it reads "99+"), `dot`, `showZero`,
   tones `accent`, `neutral` and `danger`, and a `label` read out in place of
   the bare number when it is used alone. It mirrors in a right-to-left layout. The colour check now holds `--on-danger` on `--danger` to
   4.5:1 (#129).
+
+### Changed
+
+- **The registry says which rows are in use.** That'll Be 5 Bucks uses its
+  own `fivebucks` row (hue 185); it had been using `commandcenter` (hue 45),
+  the row added in 1.4.0 for the surfacebuddy web app, which is now archived
+  and folded into it. The `commandcenter` row stays, noted as open for a new
+  app. No value in the registry changed, so no app's colours move by
+  upgrading; the header now states the rule (one row per app, used under its
+  own key).
+
+### Fixed
+
+- **A wrapped `Row` lost its separator** (#100), see Upgrading.
+- **The type-scale guideline named the deprecated `--text-*` shorthands**
+  (#105). It now says `--type-*`.
+
+### Documentation
+
+- **`ADOPTING.md` has the full shadcn/ui bridge** (#107): the variable map,
+  and what to do about the three names shadcn and the design system both use
+  (`--border`, `--accent`, `--radius`).
 
 ## [1.5.0] — 2026-11-18
 

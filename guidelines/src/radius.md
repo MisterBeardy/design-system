@@ -8,8 +8,8 @@ category: Spacing
 |---|---|---|
 | `--radius-sm` | {{--radius-sm}} | `GlyphTile` |
 | `--radius-md` | {{--radius-md}} | Inputs, buttons, segmented track |
-| `--radius-lg` | {{--radius-lg}} | `Card`, `StatTile` |
-| `--radius-xl` | {{--radius-xl}} | `Sheet` top corners; for app code, other large panels (a modal, a hero card) |
+| `--radius-lg` | {{--radius-lg}} | `Card`, `StatTile`, `Dialog` |
+| `--radius-xl` | {{--radius-xl}} | `Sheet` top corners; for app code, other large panels (a drawer, a hero card) |
 | `--radius-pill` | {{--radius-pill}} | `Chip`, `Switch` track |
 | `--radius-card` | {{--radius-card}} | The grouped `Group` card |
 

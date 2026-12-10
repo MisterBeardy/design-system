@@ -121,6 +121,9 @@ for (const theme of ["light", "dark"]) {
     const r = contrast(v[on], v[fill]);
     expect(r >= 3, `${theme} ${on} on ${fill}: ${r.toFixed(2)}:1${r >= 3 ? "" : " (needs 3)"}`);
   }
+  // The danger Button's label is text, not a mark: 4.5:1.
+  const label = contrast(v["--on-danger"], v["--danger"]);
+  expect(label >= 4.5, `${theme} danger button label (--on-danger on --danger): ${label.toFixed(2)}:1${label >= 4.5 ? "" : " (needs 4.5)"}`);
   for (const status of ["success", "warning", "danger", "info"]) {
     const r = contrast(v[`--${status}-text`], v["--surface"]);
     expect(r >= 4.5, `${theme} --${status}-text on --surface: ${r.toFixed(2)}:1${r >= 4.5 ? "" : " (needs 4.5)"}`);
@@ -275,6 +278,16 @@ for (const app of APPS) {
     floor(contrast(a["--on-accent"], a["--accent"]), 7, `${app.name}, high contrast ${theme}: button label on --accent`);
     for (const g of ["--accent-soft", "--surface", "--bg"]) floor(contrast(a["--accent-text"], a[g]), 7, `${app.name}, high contrast ${theme}: --accent-text on ${g}`);
     for (const g of ["--bg", "--surface"]) floor(contrast(a["--accent"], a[g]), 3, `${app.name}, high contrast ${theme}: focus ring (--accent) on ${g}`);
+  }
+}
+
+// Breakpoints: the numbers in breakpoints.js are the ones in the tokens.
+{
+  const { BREAKPOINTS } = await import("../breakpoints.js");
+  const spacing = await readFile(new URL("../tokens/spacing.css", import.meta.url), "utf8");
+  for (const [name, px] of Object.entries(BREAKPOINTS)) {
+    const token = spacing.match(new RegExp(`--bp-${name}:\\s*([^;]+);`))?.[1].trim();
+    expect(token === `${px}px`, `breakpoints.js ${name} is ${px}px, tokens/spacing.css --bp-${name} is ${token ?? "missing"}`);
   }
 }
 

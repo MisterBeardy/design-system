@@ -2,7 +2,7 @@
 // can't drift apart.
 //
 // boxed: a field on its own, with its own surface, border and radius (a
-//   search box, a single field on a card).
+//   single field on a card). SearchField draws the same box around itself.
 // bare: inside a Field row in a Group, where the Group is the box. No border
 //   or fill; the value sits right-aligned, like a Row's value.
 export function controlStyle({ bare, invalid, disabled }) {
@@ -37,7 +37,8 @@ export function controlStyle({ bare, invalid, disabled }) {
     // by weight as well as colour.
     boxShadow: invalid ? "inset 0 0 0 1px var(--danger)" : undefined,
     borderRadius: "var(--radius-md)",
-    padding: "12px 14px",
+    // tokens/density.css sets this; the fallback is the default size.
+    padding: "var(--control-pad, 12px 14px)",
   };
 }
 

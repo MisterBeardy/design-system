@@ -35,7 +35,8 @@ export interface PopoverProps extends Omit<HTMLAttributes<HTMLDivElement>, "titl
    *  kept in line with it when the panel is clamped to the viewport. */
   pointer?: boolean;
   /** With `anchor`: below this viewport width (px) it becomes a bottom sheet
-   *  (up to 52vh) and scrolls the anchor into view above it. Default 700. */
+   *  (up to 52vh) and scrolls the anchor into view above it. Default 720, the tablet
+   *  breakpoint. */
   narrow?: number;
   /** With `anchor`: px of sticky bar at the top of the page, so the scroll that
    *  makes room never slides the anchor under it. */

@@ -193,8 +193,8 @@ not "Error: request failed".
 ## Accent registry
 `app-registry.js` (project root) is the single source of truth for which
 hue/chroma belongs to which app, and computes open slots for new apps from
-the widest remaining gaps around the hue wheel. The **Accent Registry** and
-**Palette Check** tools that visualise it live in the Claude Design project.
+the widest remaining gaps around the hue wheel. `guidelines/registry.md` is
+that file written out as a table, rebuilt by `npm run build`.
 
 One formula for every app, and `accentCssFor(key)` prints it: light
 `--accent: oklch(0.54 C H)` with a white label, dark
@@ -206,8 +206,8 @@ app's block comes after the package's CSS, so without it the app's normal
 accent would win in high contrast too.
 
 **Adding app #9:**
-1. Run `suggestOpenSlots()` from `app-registry.js` (or open the Accent Registry
-   tool in the Claude Design project) — it computes the current open hue slots.
+1. Run `suggestOpenSlots()` from `app-registry.js` (or read "Adding an app" in
+   `guidelines/registry.md`) — it computes the current open hue slots.
 2. Pick an open slot (or keep a real existing brand color, accepting the
    tradeoff if it lands near another app). Greens and cyans (roughly H156–226)
    need chroma of 0.13 or less, or the button label misses 4.5:1.

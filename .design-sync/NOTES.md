@@ -3,14 +3,16 @@
 Target: the **"lookwhatibuilt.today" Design System artifact** in Claude
 (https://claude.ai/code/artifact/3d0d682e-18ce-4858-ac7b-864582d9ae8d, recorded in `.design-sync/artifact.json`).
 It is what the claude.ai/design project `38437aad-…` became when it moved to Claude on 2026-12-10;
-`projectId` in config.json is that old project, kept as the record. A separate, hand-built
-"MisterBeardy Design System" artifact also exists; this sync does not update it.
+`projectId` in config.json is that old project, kept as the record. It is the only mirror: a
+hand-built "MisterBeardy Design System" artifact existed beside it until December 2026, and what
+it had that this one lacked (the accent registry, the adopting guide) now comes from
+`guidelines/registry.md` and `guidelines/adopting.md`.
 Shape: **package** (no Storybook). 39 components (since v1.6.0), all authored previews, all graded good.
 Last synced: v1.6.0 (2026-12-10), the first sync to the artifact; it added previews for the 13
 components new since 1.3.0 (Badge, Dialog, Menu, PageHeading, PageShell, Progress, SearchField,
 SideNav, Slider, Swatches, Table, Tabs, Tooltip).
 
-**Which branch to sync.** The mirrors show the last release, so the sync reads what `main` has (the last release: v1.6.0). Work lands on `dev` (see `CONTRIBUTING.md`); `dev` and `main` differ only between releases. The sync's own durable changes (config, previews, this file) go in a PR against `dev`.
+**Which branch to sync.** The mirror shows the last release, so the sync reads what `main` has (the last release: v1.6.0). Work lands on `dev` (see `CONTRIBUTING.md`); `dev` and `main` differ only between releases. The sync's own durable changes (config, previews, this file) go in a PR against `dev`.
 
 ## Repo-specific setup (the gotchas that cost time — do these before the converter)
 
@@ -122,7 +124,7 @@ SideNav, Slider, Swatches, Table, Tabs, Tooltip).
 ## 2026-12-10 artifact sync: things to fix next time
 
 - `components/bundle.css` declares the nine @font-face rules twice: once from `tokens/fonts.css` and again from `fonts/fonts.css`, which `extraFonts` adds. That's about 155 KB of repeated base64 and changes nothing on screen. Drop one source on the next sync.
-- The docs read-through found these. The first and last are in the repo's own docs, so fix them in the source, not in the bundle:
-  - `Popover` README example passes `icon="settings"` to Button. Button has no `icon` prop, and `settings` is not a house glyph.
+- The docs read-through found these. The two that were in the repo's own docs (Popover's example, the doubled Layers section) are fixed in the source. What is left:
   - A converter follow-up, not a repo source fix: the `components/index.d.ts` the sync generates (not the repo's `components/core/index.d.ts`) uses React types it never imports (CSSProperties, ReactElement, ...). It also refers to item and option types it never declares (MenuItem, SelectOption, TableColumn, ...), and it cuts a union short at `/* +164 more */`.
-  - `elevation.md` has two "## Layers" sections that disagree, and the README says three floating components in one place and four in another (Toast).
+- `guidelines/registry.md` is written by `npm run build` from `app-registry.js` (the `{{registry:…}}` placeholders in `scripts/build-guidelines.mjs`), so the app table needs no hand edit when a key is added.
+- Still only in the retired hand-built artifact, and not ported: a usage note and contrast ratio on each token, the type scale as token groups (`type.groups` is empty here; `guidelines/type-scale.md` covers it in prose), and the Cover card. The converter writes `tokens.json`, so those would be converter work.

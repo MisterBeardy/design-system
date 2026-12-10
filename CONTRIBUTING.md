@@ -47,7 +47,7 @@ There are two kinds, and only one of them touches `main`.
 
 When an app needs work before the next major version is out, tag `dev` as a
 pre-release of it: `v1.0.0-beta.1`, then `beta.2`, and so on. An app opts in
-by pinning that tag; `main` and the two mirrors don't move.
+by pinning that tag; `main` and the mirror in Claude don't move.
 
 1. **Open a pull request against `dev`**, from an up-to-date `dev`:
    - In `CHANGELOG.md`, rename `## [Unreleased]` to
@@ -74,7 +74,7 @@ release routine below with `X.Y.Z` in place of `X.0.0`: a version pull request
 into `dev` (`package.json`, and `## [Unreleased]` renamed to
 `## [X.Y.Z] — YYYY-MM-DD` with a fresh empty one above it), `dev` to `main`
 with a merge commit, the tag with the changelog section as its notes, `dev`
-fast-forwarded, and the mirrors re-synced. Tag only after the version pull
+fast-forwarded, and the mirror re-synced. Tag only after the version pull
 request is on `main`: the tag must point at a commit whose `package.json`
 says the same version.
 
@@ -103,9 +103,11 @@ says the same version.
    git push origin main:dev
    ```
 
-5. **Re-sync both mirrors from `main`** — the release you just tagged, not
-   `dev`'s work in progress: run `/design-sync` for the Claude Design project,
-   and re-sync the Design System artifact.
+5. **Re-sync the mirror from `main`** — the release you just tagged, not
+   `dev`'s work in progress: run `/design-sync` in Claude Code, in a terminal.
+   It rebuilds the "lookwhatibuilt.today" Design System artifact in Claude,
+   the one copy of the system that designs are made from
+   (`.design-sync/NOTES.md` has the target and the setup).
 6. **Close the milestone** on GitHub.
 
 Apps then move to the new tag, or to a beta when they need to. `CHANGELOG.md`'s Upgrading notes are what they

@@ -4,14 +4,14 @@ category: Type
 
 # Type scale
 
-Two families: **Space Grotesk** (`--font-display`) for all UI copy, **JetBrains Mono** (`--font-mono`) for data — numbers, codes, status labels. Both ship in the package (`fonts/`) and are declared by `@font-face` in `tokens/fonts.css`; an app that loads its own copies skips that file and sets the two variables itself. The type scale below is `tokens/typography.css`, which declares no font files.
+Two families: **Space Grotesk** (`--font-display`) for all UI copy, **JetBrains Mono** (`--font-mono`) for data — numbers, codes, status labels. Both ship in the package (`fonts/`) and are declared by `@font-face` in `tokens/fonts.css`; an app that loads its own copies imports `styles-without-fonts.css`, which leaves that file out, and sets the two variables itself. The type scale below is `tokens/typography.css`, which declares no font files.
 
-Use the `--text-*` shorthands (each packs weight/size/line-height/family) rather than setting font properties by hand.
+Use the `--type-*` shorthands (each packs weight/size/line-height/family) rather than setting font properties by hand.
 
 | Token | Spec | Role |
 |---|---|---|
 | `--type-display` | {{spec:--type-display}} | Page hero |
-| `--type-heading` | {{spec:--type-heading}} | Section heading |
+| `--type-heading` | {{spec:--type-heading}} | Section heading, `PageHeading` title |
 | `--type-subhead` | {{spec:--type-subhead}} | Subheading |
 | `--type-body` | {{spec:--type-body}} | Body copy (all UI text) |
 | `--type-label` | {{spec:--type-label}} | Mono label, uppercase |
@@ -40,8 +40,9 @@ The components set their own type from a third group of role tokens, so the scal
 | `--type-tile-value` | {{spec:--type-tile-value}} | `StatTile` number |
 | `--type-tile-sub` | {{spec:--type-tile-sub}} | `StatTile` sub-line |
 | `--type-message-title` | {{spec:--type-message-title}} | `Banner` and `ErrorState` title, `Toast` message, `Popover` title |
-| `--type-message` | {{spec:--type-message}} | `Banner` and `ErrorState` sentence |
+| `--type-message` | {{spec:--type-message}} | `Banner` and `ErrorState` sentence, `PageHeading` sub-line |
 | `--type-page-sub` | {{spec:--type-page-sub}} | `PageHeader` sub-line |
 | `--type-tab` | {{spec:--type-tab}} | `TabBar` label |
+| `--type-tooltip` | {{spec:--type-tooltip}} | `Tooltip` text |
 
 Data (numbers, codes, deltas) goes in `--font-mono` with `font-variant-numeric: tabular-nums`; everything a person reads goes in `--font-display`. Pair mono values with `--tracking-caps` / `--tracking-stat` where the components already do.

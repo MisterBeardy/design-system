@@ -22,6 +22,10 @@ const CONTROLS = [
   ["Banner's close button", "#banner button", "self"],
   ["TabBar tab", '[data-fixture="TabBar"] button >> nth=0', "self"],
   ["SideNav item", '[data-fixture="SideNav"] .ds-sidenav-item >> nth=0', "self"],
+  ["Button, danger", "#dialog-open", "self"],
+  ["Menu's trigger", "#menu-open", "self"],
+  ["Tabs tab", '[data-fixture="Tabs"] [role="tab"][aria-selected="true"]', "self"],
+  ["Tooltip's control", "#tip-target", "self"],
 ];
 
 // How many of the control, the piece after it and its Field row show a ring,

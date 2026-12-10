@@ -1,26 +1,9 @@
-export function Chip({ tone = "neutral", mono = true, children, style, ...props }) {
-  const tones = {
-    neutral: { background: "var(--surface-alt)", color: "var(--text-muted)" },
-    accent:  { background: "var(--accent-soft)", color: "var(--accent-text)" },
-    ink:     { background: "var(--text-ink)", color: "var(--bg)" },
-    success: { background: "var(--success-soft)", color: "var(--success-text)" },
-    warning: { background: "var(--warning-soft)", color: "var(--warning-text)" },
-    danger:  { background: "var(--danger-soft)", color: "var(--danger-text)" },
-    info:    { background: "var(--info-soft)", color: "var(--info-text)" },
-  };
+import { cx } from "./cx.js";
+
+// The look is in core.css under .ds-chip, keyed on data-tone and data-mono.
+export function Chip({ tone = "neutral", mono = true, children, className, ...props }) {
   return (
-    <span
-      {...props}
-      style={{
-        display: "inline-block",
-        font: mono ? "var(--type-chip)" : "var(--type-chip-display)",
-        letterSpacing: mono ? "var(--tracking-caps)" : "normal",
-        borderRadius: "var(--radius-pill)",
-        padding: "5px 12px",
-        ...tones[tone],
-        ...style,
-      }}
-    >
+    <span {...props} className={cx("ds-chip", className)} data-tone={tone} data-mono={mono ? undefined : "false"}>
       {children}
     </span>
   );

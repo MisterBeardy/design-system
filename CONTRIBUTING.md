@@ -34,6 +34,10 @@ Releases up to v0.8.0 were made straight from `main`, before this.
   reason.
 - A pull request that changes what a person sees carries before and after
   screenshots, on the `session-screenshots` branch under `issue-N/`.
+- A change to what `bin/ds-check.mjs` counts moves every app's counts, and
+  their CI fails until they run `--update`. Put it under **Upgrading** in the
+  changelog. A new kind is safe: it isn't enforced until an app's baseline
+  has it.
 
 ## Releasing
 

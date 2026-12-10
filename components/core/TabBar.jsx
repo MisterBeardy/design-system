@@ -33,7 +33,7 @@ export function TabBar({
       {...props}
       className={cx("ds-tabbar", solid && "ds-tabbar-solid", className)}
       style={{
-        ...(fixed ? { position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 700 } : null),
+        ...(fixed ? { position: "fixed", left: 0, right: 0, bottom: 0, zIndex: "var(--layer-sticky)" } : null),
         boxSizing: "border-box",
         display: "flex",
         minHeight: "var(--tabbar-height)",

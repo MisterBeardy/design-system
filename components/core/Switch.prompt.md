@@ -25,3 +25,5 @@ nothing at all.
 
 On a touch screen it takes taps across 44×44px around the 37×22 track, drawn
 at the same size. Inside a `Row` that fits comfortably.
+
+Under `data-density="comfortable"` (see `guidelines/density.md`) it is drawn larger, with its 44px tap area for any pointer, not only a touch one.

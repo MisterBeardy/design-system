@@ -70,6 +70,7 @@
      interrupts the page but isn't the page. */
   --type-message-title: 600 14px/1.35 var(--font-display);
   --type-message:       400 13px/1.45 var(--font-display);
+  --type-tooltip:       500 12px/1.35 var(--font-display);
 
   /* Tracking can't ride in the font shorthand, so it's separate. Numerals
      tighten, small uppercase opens up — the usual pairing. */

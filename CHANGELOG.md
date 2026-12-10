@@ -11,6 +11,14 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`SearchField`**: a search or filter box with a magnifier, a clear button
+  that appears once there is text, and an optional `count` of what's left
+  that is read out when it changes. `label` is required and doubles as the
+  placeholder. Works held (`value`, `onChange`) or in a plain form (`name`);
+  sizes `md` and `sm` (#127).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

@@ -149,6 +149,58 @@
   opacity: 1;
 }
 
+/* --- SearchField ------------------------------------------------------ */
+
+/* The box is the wrapper, so the ring is too: drawn while the input inside
+   has keyboard focus, laid over the border like the Input's. */
+.ds-search:has(.ds-search-input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* The input inside is only text: no box, no ring, no shadow of its own, in
+   any state. With :is(input) and a state so an app's `input:focus { … }` or a
+   forms plugin's `[type="search"]:focus` stops here; inline styles already
+   settle border, background, padding and font. */
+.ds-search .ds-search-input:is(input),
+.ds-search .ds-search-input:is(input):is(:hover, :focus, :focus-visible, :active, :disabled) {
+  -webkit-appearance: none;
+  appearance: none;
+  height: auto;
+  min-height: 0;
+  max-width: none;
+  letter-spacing: normal;
+  text-transform: none;
+  outline: none;
+  box-shadow: none;
+}
+
+/* A browser without :has() can't ring the box, so the input keeps a ring of
+   its own there rather than showing no focus at all. */
+@supports not selector(:has(*)) {
+  .ds-search .ds-search-input:is(input):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.ds-search-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* The browser's own clear button and magnifier; the field has its own. */
+.ds-search-input::-webkit-search-cancel-button,
+.ds-search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Tight against the box, so it takes a ring that sits inside its own edge. */
+.ds-search-clear:focus-visible {
+  outline-offset: -2px;
+}
+
 /* --- Segmented ------------------------------------------------------- */
 
 .ds-segment {

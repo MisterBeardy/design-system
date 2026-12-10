@@ -267,7 +267,7 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   your own copies), `tokens/typography.css`, `tokens/colors.css`,
   `tokens/spacing.css`,
   `tokens/motion.css`, `tokens/materials.css`
-- `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
+- `components/core/` — Button, Chip, Card, Input, SearchField, StatTile, Group, Row,
   GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet and
   Popover; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, EmptyState, ErrorState; and for app chrome

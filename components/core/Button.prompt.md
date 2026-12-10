@@ -14,6 +14,19 @@ presence), `ghost` (no fill/border, for the lowest-emphasis action, e.g. "remove
 Sizes: `md` (default) and `sm` (inline/table-row actions). Every variant is the
 same height, so a primary and a secondary sit level side by side.
 
+An `Icon` beside the label needs no wrapper: it sits in the line of text,
+centred on the label, and the button stays the height of one without an icon.
+The gap is the space you type between them, so type one. A 16px icon goes
+beside text; a 20px one goes alone, with an `aria-label` on the button.
+Put the `Icon` itself in the button: one wrapped in your own component isn't
+recognised as alone, so add `data-icon-only=""` to that button.
+
+```jsx
+<Button><Icon name="plus" /> Add trip</Button>
+<Button variant="secondary">Next <Icon name="chevron-right" /></Button>
+<Button variant="ghost" aria-label="Close"><Icon name="close" size={20} /></Button>
+```
+
 `danger` is for the **final step** of something that can't be undone: the
 "Delete trip" button in the confirmation, not the "Delete" that opens it. The
 control that starts a destructive action stays `secondary` or `ghost`, so a

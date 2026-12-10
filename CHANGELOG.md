@@ -36,6 +36,16 @@ under its version (see `CONTRIBUTING.md`).
   `ADOPTING.md`, step 10, has the rest. Nothing changes for an app until it
   adds the step.
 
+### Changed
+
+- **The registry says which rows are in use.** That'll Be 5 Bucks uses its
+  own `fivebucks` row (hue 185); it had been using `commandcenter` (hue 45),
+  the row added in 1.4.0 for the surfacebuddy web app, which is now archived
+  and folded into it. The `commandcenter` row stays, noted as open for a new
+  app. No value in the registry changed, so no app's colours move by
+  upgrading; the header now states the rule (one row per app, used under its
+  own key).
+
 ### Fixed
 
 - **A wrapped `Row` lost its separator** (#100), see Upgrading.

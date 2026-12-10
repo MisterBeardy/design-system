@@ -205,8 +205,74 @@ components inherit them:
   reference` block (`--radius-sm: 0.25rem;` …) and drop it when the
   screens move over. `--ease-out` and `--ease-in-out` are shared names
   too, with the same curves as Tailwind's, so they change nothing.
-- **shadcn/ui**: map its CSS vars (`--background`, `--foreground`,
-  `--primary`, `--border`, …) to the tokens in `globals.css`.
+- **shadcn/ui** (on Tailwind v4, where a colour is used as
+  `var(--background)`; the older `hsl(var(--background))` form needs the
+  wrapper removed first): replace the values shadcn generated in `:root`
+  with this map, and delete its `.dark` block. The tokens change with the
+  theme, so the map follows; left in, `.dark` brings shadcn's own colours
+  back in dark mode.
+
+  ```css
+  :root {
+    --background: var(--bg);
+    --foreground: var(--text-ink);
+    --card: var(--surface);
+    --card-foreground: var(--text-ink);
+    --popover: var(--surface);
+    --popover-foreground: var(--text-ink);
+    --primary: var(--accent);
+    --primary-foreground: var(--on-accent);
+    --secondary: var(--surface-alt);
+    --secondary-foreground: var(--text-ink);
+    --muted: var(--surface-alt);
+    --muted-foreground: var(--text-muted);
+    --destructive: var(--danger);
+    --destructive-foreground: var(--on-danger);   /* older shadcn only */
+    --input: var(--border);
+    --ring: var(--accent);
+    --chart-1: var(--data-1);   /* and so on to --chart-5 */
+    --sidebar: var(--surface);
+    --sidebar-foreground: var(--text-ink);
+    --sidebar-primary: var(--accent);
+    --sidebar-primary-foreground: var(--on-accent);
+    --sidebar-accent: var(--surface-alt);
+    --sidebar-accent-foreground: var(--text-ink);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--accent);
+  }
+  ```
+
+  shadcn and the design system both use three names, so they are not in
+  that list. Delete shadcn's own definitions of `--border`, `--accent` and
+  `--accent-foreground` (in `:root` and in `.dark`), or they replace the
+  design system's wherever `globals.css` loads after the tokens.
+
+  - **`--border`** is the same name and the same idea. With shadcn's
+    definition gone, the design system's value reaches shadcn unchanged.
+  - **`--accent`** is shadcn's hover tint, and the design system's brand
+    colour. Never set `--accent` to a tint. Point shadcn's utility at the
+    soft pair instead, in the `@theme inline` block shadcn generated:
+
+    ```css
+    @theme inline {
+      --color-accent: var(--accent-soft);
+      --color-accent-foreground: var(--accent-text);
+    }
+    ```
+
+  - **`--radius`**. shadcn builds its scale from one value: its generated
+    `@theme inline` block has `--radius-sm: calc(var(--radius) - 4px)` up
+    to `--radius-xl: calc(var(--radius) + 4px)`, which is 6, 8, 10 and 14px
+    at shadcn's default (newer templates go on to `--radius-4xl`). The design system's `--radius-sm/md/lg/xl` are 6,
+    10, 14 and 20px. With both in place, shadcn's components are rounded on
+    one scale and the design system's on the other, side by side on the
+    same screen. Delete the `--radius-sm`, `-md`, `-lg` and `-xl` lines from
+    the `@theme inline` block: `rounded-md` and the rest then read the
+    design system's tokens, and a shadcn `Button` gets the same corners as
+    the system's. Keep `--radius` itself, because the larger steps and some
+    components still calculate from it. `rounded-md`, `-lg` and `-xl` get
+    rounder (`-sm` stays 6px), so do it in a pull request that is allowed
+    to change how things look, with before and after screenshots.
 - **MUI / styled-components**: feed the CSS vars into the theme object.
 
 New and touched UI migrates toward the system primitives. Migration is

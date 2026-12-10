@@ -32,6 +32,14 @@ under its version (see `CONTRIBUTING.md`).
 ### Fixed
 
 - **A wrapped `Row` lost its separator** (#100), see Upgrading.
+- **The type-scale guideline named the deprecated `--text-*` shorthands**
+  (#105). It now says `--type-*`.
+
+### Documentation
+
+- **`ADOPTING.md` has the full shadcn/ui bridge** (#107): the variable map,
+  and what to do about the three names shadcn and the design system both use
+  (`--border`, `--accent`, `--radius`).
 
 ## [1.5.0] — 2026-11-18
 

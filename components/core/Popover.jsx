@@ -304,7 +304,7 @@ export function Popover({
       {...props}
       className={cx("ds-popover", className)}
       style={{
-        zIndex: 800,
+        zIndex: "var(--layer-popover)",
         boxSizing: "border-box",
         background: "var(--surface)",
         border: "1px solid var(--border)",

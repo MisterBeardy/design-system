@@ -11,6 +11,22 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Upgrading
+
+- **`Popover` now sits above `Sheet`** (z-index 800 to 950; the sheet stays at
+  900). A popover opened from a control inside a sheet used to open behind
+  it. An app that stacked something of its own between 800 and 950 to sit
+  above popovers should move it to a layer token.
+
+### Added
+
+- **Layer tokens** in `tokens/materials.css`: `--layer-sticky` (700),
+  `--layer-sheet` (900), `--layer-dialog` (920), `--layer-popover` (950) and
+  `--layer-toast` (1000). `PageHeader`, `TabBar`, `Sheet`, `Popover` and
+  `Toast` read them instead of a number written into each component, so an
+  app can place its own overlays relative to them. The order is in the
+  elevation guideline (#119).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

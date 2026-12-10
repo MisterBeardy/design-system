@@ -759,7 +759,7 @@ function Sheet({
         left: 0,
         right: 0,
         bottom: 0,
-        zIndex: 900,
+        zIndex: "var(--layer-sheet)",
         boxSizing: "border-box",
         height,
         maxHeight: "85vh",
@@ -1070,7 +1070,7 @@ function Popover({
       ...props,
       className: cx("ds-popover", className),
       style: {
-        zIndex: 800,
+        zIndex: "var(--layer-popover)",
         boxSizing: "border-box",
         background: "var(--surface)",
         border: "1px solid var(--border)",
@@ -1455,7 +1455,7 @@ function Toast({
         left: 0,
         right: 0,
         bottom: "calc(24px + env(safe-area-inset-bottom, 0px))",
-        zIndex: 1e3,
+        zIndex: "var(--layer-toast)",
         display: "flex",
         justifyContent: "center",
         pointerEvents: "none"
@@ -1662,7 +1662,7 @@ function PageHeader({
       ...props,
       className: cx("ds-page-header", className),
       style: {
-        ...sticky ? { position: "sticky", top: 0, zIndex: 700 } : null,
+        ...sticky ? { position: "sticky", top: 0, zIndex: "var(--layer-sticky)" } : null,
         boxSizing: "border-box",
         display: "grid",
         gridTemplateColumns: "minmax(32px, auto) fit-content(100%) minmax(32px, auto)",
@@ -1739,7 +1739,7 @@ function TabBar({
       ...props,
       className: cx("ds-tabbar", solid && "ds-tabbar-solid", className),
       style: {
-        ...fixed ? { position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 700 } : null,
+        ...fixed ? { position: "fixed", left: 0, right: 0, bottom: 0, zIndex: "var(--layer-sticky)" } : null,
         boxSizing: "border-box",
         display: "flex",
         minHeight: "var(--tabbar-height)",

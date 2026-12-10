@@ -11,6 +11,17 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-10
+
+Eleven new components (`Dialog`, `Menu`, `Tabs`, `Table`, `Tooltip`, `Slider`,
+`SearchField`, `Progress`, `Badge`, and the `PageShell` and `PageHeading`
+page frame), a `danger` button, a second, roomier density, and `SideNav` as
+an app's main sidebar. The basic controls are now drawn by `core.css`, so
+plain HTML can use them, and an app imports one stylesheet. `ds-check` is a
+command apps run in CI, and the package has component tests. Nothing is
+removed, but read **Upgrading**: several changes can alter what an app
+shows, on a phone above all.
+
 ### Upgrading
 
 - **Rows inside a wrapper get their separators back.** A `Row` wrapped in a
@@ -1042,7 +1053,8 @@ The Apple HIG grouped-list language becomes the default UX.
 - `styles.css` imports `typography.css` first, so its Google Fonts `@import`
   stays valid.
 
-[Unreleased]: https://github.com/MisterBeardy/design-system/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/MisterBeardy/design-system/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/MisterBeardy/design-system/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/MisterBeardy/design-system/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/MisterBeardy/design-system/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/MisterBeardy/design-system/compare/v1.2.0...v1.3.0

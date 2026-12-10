@@ -97,7 +97,7 @@ the steps are the same.
 
 ## 4. CSS imports
 
-> **Since `styles-without-fonts.css` (the release after 1.5.0):** an app that
+> **Since `styles-without-fonts.css` (1.6.0):** an app that
 > hosts its own fonts imports that one file instead of the list at the end of
 > this step, and gets every token file a later release adds. The steps below
 > are kept for an app still on the file-by-file list while it moves to 1.0.

@@ -606,8 +606,8 @@ import { jsx as jsx13 } from "react/jsx-runtime";
 function Swatches({ options, value, onChange, label, className, style, ...props }) {
   const refs = useRef([]);
   const enabled = options.map((o, i) => o.disabled ? -1 : i).filter((i) => i >= 0);
-  const current = options.findIndex((o) => o.value === value && !o.disabled);
-  const tabStop = current >= 0 ? current : enabled[0];
+  const current2 = options.findIndex((o) => o.value === value && !o.disabled);
+  const tabStop = current2 >= 0 ? current2 : enabled[0];
   const pick = (i) => {
     if (i == null) return;
     onChange(options[i].value);
@@ -649,7 +649,7 @@ function Swatches({ options, value, onChange, label, className, style, ...props 
         ...style
       },
       children: options.map((opt, i) => {
-        const active = i === current;
+        const active = i === current2;
         return /* @__PURE__ */ jsx13(
           "button",
           {
@@ -1108,13 +1108,183 @@ function Popover({
   ] });
 }
 
+// components/core/Tooltip.jsx
+import { Fragment as Fragment3, cloneElement as cloneElement2, isValidElement as isValidElement2, useEffect as useEffect3, useId as useId2, useLayoutEffect as useLayoutEffect2, useRef as useRef4, useState as useState4 } from "react";
+import { createPortal as createPortal2 } from "react-dom";
+import { jsx as jsx16, jsxs as jsxs9 } from "react/jsx-runtime";
+var GAP2 = 6;
+var EDGE2 = 8;
+var WARM = 400;
+var LINGER = 120;
+var current = null;
+var lastHidden = 0;
+function Tooltip({ content, children, placement = "top", delay = 500, id: idProp, className, style, onPointerEnter, onPointerLeave, ...props }) {
+  const autoId = useId2();
+  const id = idProp ?? autoId;
+  const wrap = useRef4(null);
+  const tip = useRef4(null);
+  const timer = useRef4(0);
+  const [open, setOpen] = useState4(false);
+  const [pos, setPos] = useState4(null);
+  const has = content != null && content !== false && content !== "";
+  const self = useRef4(null);
+  if (!self.current) self.current = { hide: null };
+  const hide = () => {
+    clearTimeout(timer.current);
+    setOpen((was) => {
+      if (was) lastHidden = Date.now();
+      return false;
+    });
+    if (current === self.current) current = null;
+  };
+  self.current.hide = hide;
+  const show = (wait) => {
+    clearTimeout(timer.current);
+    if (!has) return;
+    const go = () => {
+      if (current && current !== self.current) current.hide();
+      current = self.current;
+      setOpen(true);
+    };
+    const warm = current && current !== self.current || Date.now() - lastHidden <= WARM;
+    if (wait > 0 && !warm) timer.current = setTimeout(go, wait);
+    else go();
+  };
+  const hideSoon = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => self.current.hide(), LINGER);
+  };
+  useEffect3(
+    () => () => {
+      clearTimeout(timer.current);
+      if (current === self.current) current = null;
+    },
+    []
+  );
+  useEffect3(() => {
+    if (!has && open) self.current.hide();
+  }, [has, open]);
+  useLayoutEffect2(() => {
+    if (!open) {
+      setPos(null);
+      return void 0;
+    }
+    let frame = 0;
+    const place = () => {
+      const el = tip.current;
+      const t = (wrap.current?.firstElementChild ?? wrap.current)?.getBoundingClientRect();
+      if (!el || !t) return;
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      if (t.bottom < 0 || t.top > vh || t.right < 0 || t.left > vw) {
+        self.current.hide();
+        return;
+      }
+      el.style.left = "0px";
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const above = t.top - GAP2 - h;
+      const below = t.bottom + GAP2;
+      const fitsAbove = above >= EDGE2;
+      const fitsBelow = below + h <= vh - EDGE2;
+      const up = placement === "bottom" ? !fitsBelow && fitsAbove : fitsAbove || !fitsBelow;
+      const left = Math.max(EDGE2, Math.min(t.left + t.width / 2 - w / 2, vw - w - EDGE2));
+      const top = up ? above : below;
+      el.style.left = `${left}px`;
+      setPos((p) => p && p.left === left && p.top === top ? p : { left, top });
+    };
+    const follow = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    place();
+    window.addEventListener("scroll", follow, true);
+    window.addEventListener("resize", follow);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", follow, true);
+      window.removeEventListener("resize", follow);
+    };
+  }, [open, placement, content]);
+  useEffect3(() => {
+    if (!open) return void 0;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      self.current.hide();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
+  const child = isValidElement2(children) && children.type !== Fragment3 ? children : null;
+  const repeats = typeof content === "string" && child?.props?.["aria-label"] === content;
+  const described = has && !!child && !repeats;
+  const describedBy = [child?.props?.["aria-describedby"], described ? id : null].filter(Boolean).join(" ") || void 0;
+  return /* @__PURE__ */ jsxs9(
+    "span",
+    {
+      ref: wrap,
+      className: "ds-tooltip-anchor",
+      style: { display: "contents" },
+      onPointerEnter: (e) => {
+        if (e.pointerType !== "touch") show(delay);
+      },
+      onPointerLeave: (e) => {
+        if (e.pointerType !== "touch") hideSoon();
+      },
+      onPointerDown: hide,
+      onFocus: (e) => {
+        let keyboard = true;
+        try {
+          keyboard = e.target.matches(":focus-visible");
+        } catch {
+        }
+        if (keyboard) show(0);
+      },
+      onBlur: hide,
+      children: [
+        child ? cloneElement2(child, { "aria-describedby": describedBy }) : children,
+        described && /* @__PURE__ */ jsx16("span", { id, role: "tooltip", hidden: true, children: content }),
+        open && has && typeof document !== "undefined" && createPortal2(
+          /* @__PURE__ */ jsx16(
+            "div",
+            {
+              "aria-hidden": "true",
+              ref: tip,
+              ...props,
+              className: cx("ds-tooltip", className),
+              style: {
+                top: pos?.top ?? 0,
+                left: pos?.left ?? 0,
+                // Measured before it is placed, so it never flashes in the corner.
+                visibility: pos ? void 0 : "hidden",
+                ...style
+              },
+              onPointerEnter: (e) => {
+                clearTimeout(timer.current);
+                onPointerEnter?.(e);
+              },
+              onPointerLeave: (e) => {
+                hideSoon();
+                onPointerLeave?.(e);
+              },
+              children: content
+            }
+          ),
+          document.body
+        )
+      ]
+    }
+  );
+}
+
 // components/core/Field.jsx
-import { Children, cloneElement as cloneElement2, useId as useId2 } from "react";
+import { Children, cloneElement as cloneElement3, useId as useId3 } from "react";
 
 // components/core/Textarea.jsx
-import { jsx as jsx16 } from "react/jsx-runtime";
+import { jsx as jsx17 } from "react/jsx-runtime";
 function Textarea({ disabled = false, bare = false, rows = 3, className, style, ...props }) {
-  return /* @__PURE__ */ jsx16(
+  return /* @__PURE__ */ jsx17(
     "textarea",
     {
       rows,
@@ -1137,21 +1307,21 @@ function Textarea({ disabled = false, bare = false, rows = 3, className, style, 
 }
 
 // components/core/Field.jsx
-import { jsx as jsx17, jsxs as jsxs9 } from "react/jsx-runtime";
+import { jsx as jsx18, jsxs as jsxs10 } from "react/jsx-runtime";
 function Field({ label, help, error, glyph, children, className, style, ...props }) {
-  const autoId = useId2();
+  const autoId = useId3();
   const child = Children.only(children);
   const id = child.props.id ?? `field${autoId.replace(/:/g, "")}`;
   const msgId = `${id}-msg`;
   const message = error || help;
   const stacked = child.type === Textarea;
-  const control = cloneElement2(child, {
+  const control = cloneElement3(child, {
     id,
     bare: true,
     "aria-invalid": error ? true : child.props["aria-invalid"],
     "aria-describedby": [child.props["aria-describedby"], message && msgId].filter(Boolean).join(" ") || void 0
   });
-  return /* @__PURE__ */ jsxs9(
+  return /* @__PURE__ */ jsxs10(
     "div",
     {
       ...props,
@@ -1160,7 +1330,7 @@ function Field({ label, help, error, glyph, children, className, style, ...props
       "data-invalid": error ? "true" : void 0,
       style: { flexDirection: "column", alignItems: "stretch", gap: 4, ...style },
       children: [
-        /* @__PURE__ */ jsxs9(
+        /* @__PURE__ */ jsxs10(
           "label",
           {
             htmlFor: id,
@@ -1173,7 +1343,7 @@ function Field({ label, help, error, glyph, children, className, style, ...props
             },
             children: [
               !stacked && glyph,
-              /* @__PURE__ */ jsx17(
+              /* @__PURE__ */ jsx18(
                 "span",
                 {
                   style: {
@@ -1185,11 +1355,11 @@ function Field({ label, help, error, glyph, children, className, style, ...props
                 }
               ),
               control,
-              error && !stacked && /* @__PURE__ */ jsx17(Icon, { name: "alert", size: 14, style: { color: "var(--danger-text)" } })
+              error && !stacked && /* @__PURE__ */ jsx18(Icon, { name: "alert", size: 14, style: { color: "var(--danger-text)" } })
             ]
           }
         ),
-        message && /* @__PURE__ */ jsx17(
+        message && /* @__PURE__ */ jsx18(
           "div",
           {
             id: msgId,
@@ -1208,13 +1378,13 @@ function Field({ label, help, error, glyph, children, className, style, ...props
 }
 
 // components/core/Select.jsx
-import { jsx as jsx18, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx19, jsxs as jsxs11 } from "react/jsx-runtime";
 function Select({ options, value, onChange, disabled = false, bare = false, placeholder, className, style, ...props }) {
   const opts = options.map((o) => typeof o === "string" ? { value: o, label: o } : o);
   const invalid = isInvalid(props["aria-invalid"]);
   const box = controlStyle({ bare, invalid, disabled });
   const empty = value == null || value === "";
-  return /* @__PURE__ */ jsxs10(
+  return /* @__PURE__ */ jsxs11(
     "span",
     {
       style: {
@@ -1226,7 +1396,7 @@ function Select({ options, value, onChange, disabled = false, bare = false, plac
         width: bare ? void 0 : "100%"
       },
       children: [
-        /* @__PURE__ */ jsxs10(
+        /* @__PURE__ */ jsxs11(
           "select",
           {
             ...props,
@@ -1256,12 +1426,12 @@ function Select({ options, value, onChange, disabled = false, bare = false, plac
               ...style
             },
             children: [
-              placeholder != null && /* @__PURE__ */ jsx18("option", { value: "", disabled: true, children: placeholder }),
-              opts.map((o) => /* @__PURE__ */ jsx18("option", { value: o.value, disabled: o.disabled, children: o.label }, o.value))
+              placeholder != null && /* @__PURE__ */ jsx19("option", { value: "", disabled: true, children: placeholder }),
+              opts.map((o) => /* @__PURE__ */ jsx19("option", { value: o.value, disabled: o.disabled, children: o.label }, o.value))
             ]
           }
         ),
-        /* @__PURE__ */ jsx18(
+        /* @__PURE__ */ jsx19(
           Icon,
           {
             name: bare ? "chevron-right" : "chevron-down",
@@ -1281,9 +1451,9 @@ function Select({ options, value, onChange, disabled = false, bare = false, plac
 }
 
 // components/core/Checkbox.jsx
-import { jsx as jsx19, jsxs as jsxs11 } from "react/jsx-runtime";
+import { jsx as jsx20, jsxs as jsxs12 } from "react/jsx-runtime";
 function Checkbox({ checked, onChange, label, sub, disabled = false, row = false, className, style, ...props }) {
-  return /* @__PURE__ */ jsxs11(
+  return /* @__PURE__ */ jsxs12(
     "label",
     {
       className: cx(row && "ds-row", "ds-checkbox", className),
@@ -1301,7 +1471,7 @@ function Checkbox({ checked, onChange, label, sub, disabled = false, row = false
         ...style
       },
       children: [
-        /* @__PURE__ */ jsx19(
+        /* @__PURE__ */ jsx20(
           "input",
           {
             type: "checkbox",
@@ -1312,7 +1482,7 @@ function Checkbox({ checked, onChange, label, sub, disabled = false, row = false
             className: "ds-checkbox-input"
           }
         ),
-        /* @__PURE__ */ jsx19(
+        /* @__PURE__ */ jsx20(
           "span",
           {
             "aria-hidden": "true",
@@ -1329,12 +1499,12 @@ function Checkbox({ checked, onChange, label, sub, disabled = false, row = false
               // Ticking is an interactive choice, so it spends the accent.
               ...checked ? { background: "var(--accent)", border: "1px solid transparent", color: "var(--on-accent)" } : { background: "var(--surface)", border: "1.5px solid var(--text-muted)", color: "transparent" }
             },
-            children: checked && /* @__PURE__ */ jsx19(Icon, { name: "check", size: 14 })
+            children: checked && /* @__PURE__ */ jsx20(Icon, { name: "check", size: 14 })
           }
         ),
-        (label || sub) && /* @__PURE__ */ jsxs11("span", { style: { minWidth: 0, paddingTop: sub ? 1 : 0 }, children: [
-          /* @__PURE__ */ jsx19("span", { style: { display: "block", font: row ? "var(--type-row-label)" : "var(--type-input)", color: "var(--text-ink)" }, children: label }),
-          sub && /* @__PURE__ */ jsx19("span", { style: { display: "block", font: "var(--type-row-sub)", color: "var(--text-muted)", marginTop: 2 }, children: sub })
+        (label || sub) && /* @__PURE__ */ jsxs12("span", { style: { minWidth: 0, paddingTop: sub ? 1 : 0 }, children: [
+          /* @__PURE__ */ jsx20("span", { style: { display: "block", font: row ? "var(--type-row-label)" : "var(--type-input)", color: "var(--text-ink)" }, children: label }),
+          sub && /* @__PURE__ */ jsx20("span", { style: { display: "block", font: "var(--type-row-sub)", color: "var(--text-muted)", marginTop: 2 }, children: sub })
         ] })
       ]
     }
@@ -1342,7 +1512,7 @@ function Checkbox({ checked, onChange, label, sub, disabled = false, row = false
 }
 
 // components/core/Banner.jsx
-import { jsx as jsx20, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx21, jsxs as jsxs13 } from "react/jsx-runtime";
 var TONES = {
   success: { fill: "var(--success-soft)", ink: "var(--success-text)", icon: "check" },
   warning: { fill: "var(--warning-soft)", ink: "var(--warning-text)", icon: "alert" },
@@ -1363,8 +1533,8 @@ function Banner({
   ...props
 }) {
   const t = TONES[tone] ?? TONES.neutral;
-  const glyph = icon === void 0 ? /* @__PURE__ */ jsx20(Icon, { name: t.icon }) : icon;
-  return /* @__PURE__ */ jsxs12(
+  const glyph = icon === void 0 ? /* @__PURE__ */ jsx21(Icon, { name: t.icon }) : icon;
+  return /* @__PURE__ */ jsxs13(
     "div",
     {
       role: tone === "danger" ? "alert" : "status",
@@ -1382,13 +1552,13 @@ function Banner({
         ...style
       },
       children: [
-        glyph && /* @__PURE__ */ jsx20("span", { style: { display: "flex", flexShrink: 0, marginTop: 2 }, children: glyph }),
-        /* @__PURE__ */ jsxs12("div", { style: { flex: 1, minWidth: 0 }, children: [
-          title && /* @__PURE__ */ jsx20("div", { style: { font: "var(--type-message-title)" }, children: title }),
-          children && /* @__PURE__ */ jsx20("div", { style: { font: "var(--type-message)", marginTop: title ? 2 : 0 }, children }),
-          action && /* @__PURE__ */ jsx20("div", { style: { marginTop: 10 }, children: action })
+        glyph && /* @__PURE__ */ jsx21("span", { style: { display: "flex", flexShrink: 0, marginTop: 2 }, children: glyph }),
+        /* @__PURE__ */ jsxs13("div", { style: { flex: 1, minWidth: 0 }, children: [
+          title && /* @__PURE__ */ jsx21("div", { style: { font: "var(--type-message-title)" }, children: title }),
+          children && /* @__PURE__ */ jsx21("div", { style: { font: "var(--type-message)", marginTop: title ? 2 : 0 }, children }),
+          action && /* @__PURE__ */ jsx21("div", { style: { marginTop: 10 }, children: action })
         ] }),
-        onClose && /* @__PURE__ */ jsx20(
+        onClose && /* @__PURE__ */ jsx21(
           "button",
           {
             type: "button",
@@ -1410,7 +1580,7 @@ function Banner({
               color: "inherit",
               cursor: "pointer"
             },
-            children: /* @__PURE__ */ jsx20(Icon, { name: "close", size: 14 })
+            children: /* @__PURE__ */ jsx21(Icon, { name: "close", size: 14 })
           }
         )
       ]
@@ -1419,8 +1589,8 @@ function Banner({
 }
 
 // components/core/Toast.jsx
-import { useEffect as useEffect3, useRef as useRef4, useState as useState4 } from "react";
-import { jsx as jsx21, jsxs as jsxs13 } from "react/jsx-runtime";
+import { useEffect as useEffect4, useRef as useRef5, useState as useState5 } from "react";
+import { jsx as jsx22, jsxs as jsxs14 } from "react/jsx-runtime";
 function Toast({
   open,
   message,
@@ -1433,18 +1603,18 @@ function Toast({
   ...props
 }) {
   const ms = duration ?? (action ? 8e3 : 5e3);
-  const [paused, setPaused] = useState4(false);
-  const close = useRef4(onClose);
+  const [paused, setPaused] = useState5(false);
+  const close = useRef5(onClose);
   close.current = onClose;
-  useEffect3(() => {
+  useEffect4(() => {
     if (!open) setPaused(false);
   }, [open]);
-  useEffect3(() => {
+  useEffect4(() => {
     if (!open || paused || !Number.isFinite(ms)) return void 0;
     const id = setTimeout(() => close.current?.(), ms);
     return () => clearTimeout(id);
   }, [open, message, paused, ms]);
-  return /* @__PURE__ */ jsx21(
+  return /* @__PURE__ */ jsx22(
     "div",
     {
       role: "status",
@@ -1460,7 +1630,7 @@ function Toast({
         justifyContent: "center",
         pointerEvents: "none"
       },
-      children: open && /* @__PURE__ */ jsxs13(
+      children: open && /* @__PURE__ */ jsxs14(
         "div",
         {
           ...props,
@@ -1493,8 +1663,8 @@ function Toast({
             ...style
           },
           children: [
-            /* @__PURE__ */ jsx21("span", { style: { flex: 1, minWidth: 0, font: "var(--type-message-title)" }, children: message }),
-            action && /* @__PURE__ */ jsx21(
+            /* @__PURE__ */ jsx22("span", { style: { flex: 1, minWidth: 0, font: "var(--type-message-title)" }, children: message }),
+            action && /* @__PURE__ */ jsx22(
               "button",
               {
                 type: "button",
@@ -1525,13 +1695,13 @@ function Toast({
 }
 
 // components/core/Skeleton.jsx
-import { jsx as jsx22, jsxs as jsxs14 } from "react/jsx-runtime";
+import { jsx as jsx23, jsxs as jsxs15 } from "react/jsx-runtime";
 var LABEL_WIDTHS = ["62%", "48%", "70%", "40%", "56%", "66%"];
 var VALUE_WIDTHS = [44, 36, 52, 30, 40, 48];
-var Bar = ({ width, height, radius = 4 }) => /* @__PURE__ */ jsx22("span", { className: "ds-skeleton-bar", style: { display: "block", flexShrink: 0, width, height, borderRadius: radius } });
+var Bar = ({ width, height, radius = 4 }) => /* @__PURE__ */ jsx23("span", { className: "ds-skeleton-bar", style: { display: "block", flexShrink: 0, width, height, borderRadius: radius } });
 function Skeleton({ variant = "rows", count = 3, label = "Loading", className, style, ...props }) {
   const items = Array.from({ length: count }, (_, i) => i);
-  return /* @__PURE__ */ jsxs14(
+  return /* @__PURE__ */ jsxs15(
     "div",
     {
       role: "status",
@@ -1541,8 +1711,8 @@ function Skeleton({ variant = "rows", count = 3, label = "Loading", className, s
       className: cx("ds-skeleton", className),
       style: variant === "tiles" ? { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: 10, ...style } : style,
       children: [
-        /* @__PURE__ */ jsx22("span", { className: "ds-visually-hidden", children: label }),
-        variant === "tiles" ? items.map((i) => /* @__PURE__ */ jsxs14(
+        /* @__PURE__ */ jsx23("span", { className: "ds-visually-hidden", children: label }),
+        variant === "tiles" ? items.map((i) => /* @__PURE__ */ jsxs15(
           "div",
           {
             "aria-hidden": "true",
@@ -1557,20 +1727,20 @@ function Skeleton({ variant = "rows", count = 3, label = "Loading", className, s
               gap: 10
             },
             children: [
-              /* @__PURE__ */ jsx22(Bar, { width: "55%", height: 9 }),
-              /* @__PURE__ */ jsx22(Bar, { width: "70%", height: 22, radius: 6 })
+              /* @__PURE__ */ jsx23(Bar, { width: "55%", height: 9 }),
+              /* @__PURE__ */ jsx23(Bar, { width: "70%", height: 22, radius: 6 })
             ]
           },
           i
         )) : items.map((i) => (
           // The Row's own class: same padding, gap and inset separators.
-          /* @__PURE__ */ jsxs14("div", { "aria-hidden": "true", className: "ds-row", "data-glyph": "true", style: { minHeight: 44 }, children: [
-            /* @__PURE__ */ jsx22(Bar, { width: "var(--glyph-size)", height: "var(--glyph-size)", radius: "var(--radius-sm)" }),
-            /* @__PURE__ */ jsxs14("span", { style: { flex: 1, display: "flex", flexDirection: "column", gap: 5 }, children: [
-              /* @__PURE__ */ jsx22(Bar, { width: LABEL_WIDTHS[i % LABEL_WIDTHS.length], height: 10 }),
-              /* @__PURE__ */ jsx22(Bar, { width: "30%", height: 8 })
+          /* @__PURE__ */ jsxs15("div", { "aria-hidden": "true", className: "ds-row", "data-glyph": "true", style: { minHeight: 44 }, children: [
+            /* @__PURE__ */ jsx23(Bar, { width: "var(--glyph-size)", height: "var(--glyph-size)", radius: "var(--radius-sm)" }),
+            /* @__PURE__ */ jsxs15("span", { style: { flex: 1, display: "flex", flexDirection: "column", gap: 5 }, children: [
+              /* @__PURE__ */ jsx23(Bar, { width: LABEL_WIDTHS[i % LABEL_WIDTHS.length], height: 10 }),
+              /* @__PURE__ */ jsx23(Bar, { width: "30%", height: 8 })
             ] }),
-            /* @__PURE__ */ jsx22(Bar, { width: VALUE_WIDTHS[i % VALUE_WIDTHS.length], height: 10 })
+            /* @__PURE__ */ jsx23(Bar, { width: VALUE_WIDTHS[i % VALUE_WIDTHS.length], height: 10 })
           ] }, i)
         ))
       ]
@@ -1579,9 +1749,9 @@ function Skeleton({ variant = "rows", count = 3, label = "Loading", className, s
 }
 
 // components/core/EmptyState.jsx
-import { jsx as jsx23, jsxs as jsxs15 } from "react/jsx-runtime";
+import { jsx as jsx24, jsxs as jsxs16 } from "react/jsx-runtime";
 function EmptyState({ icon, title, action, children, className, style, ...props }) {
-  return /* @__PURE__ */ jsxs15(
+  return /* @__PURE__ */ jsxs16(
     "div",
     {
       ...props,
@@ -1599,17 +1769,17 @@ function EmptyState({ icon, title, action, children, className, style, ...props 
         ...style
       },
       children: [
-        /* @__PURE__ */ jsx23(GlyphTile, { tone: "neutral", size: 44, children: icon ?? /* @__PURE__ */ jsx23(Icon, { name: "inbox", size: 22 }) }),
-        title && /* @__PURE__ */ jsx23("div", { style: { font: "var(--type-subhead)", color: "var(--text-ink)" }, children: title }),
-        children && /* @__PURE__ */ jsx23("div", { style: { font: "var(--type-body)", color: "var(--text-muted)", maxWidth: 300 }, children }),
-        action && /* @__PURE__ */ jsx23("div", { style: { marginTop: 4 }, children: action })
+        /* @__PURE__ */ jsx24(GlyphTile, { tone: "neutral", size: 44, children: icon ?? /* @__PURE__ */ jsx24(Icon, { name: "inbox", size: 22 }) }),
+        title && /* @__PURE__ */ jsx24("div", { style: { font: "var(--type-subhead)", color: "var(--text-ink)" }, children: title }),
+        children && /* @__PURE__ */ jsx24("div", { style: { font: "var(--type-body)", color: "var(--text-muted)", maxWidth: 300 }, children }),
+        action && /* @__PURE__ */ jsx24("div", { style: { marginTop: 4 }, children: action })
       ]
     }
   );
 }
 
 // components/core/ErrorState.jsx
-import { jsx as jsx24, jsxs as jsxs16 } from "react/jsx-runtime";
+import { jsx as jsx25, jsxs as jsxs17 } from "react/jsx-runtime";
 function ErrorState({
   title,
   onRetry,
@@ -1621,7 +1791,7 @@ function ErrorState({
   style,
   ...props
 }) {
-  return /* @__PURE__ */ jsxs16(
+  return /* @__PURE__ */ jsxs17(
     "div",
     {
       role: "alert",
@@ -1629,11 +1799,11 @@ function ErrorState({
       className: cx("ds-error", className),
       style: { display: "flex", gap: "var(--row-gap)", alignItems: "flex-start", padding: "14px var(--row-pad-x)", ...style },
       children: [
-        /* @__PURE__ */ jsx24(GlyphTile, { tone: "danger", children: icon ?? /* @__PURE__ */ jsx24(Icon, { name: "alert", size: 13 }) }),
-        /* @__PURE__ */ jsxs16("div", { style: { flex: 1, minWidth: 0 }, children: [
-          title && /* @__PURE__ */ jsx24("div", { style: { font: "var(--type-message-title)", color: "var(--text-ink)" }, children: title }),
-          children && /* @__PURE__ */ jsx24("div", { style: { font: "var(--type-message)", color: "var(--text-muted)", marginTop: title ? 3 : 0 }, children }),
-          (action || onRetry) && /* @__PURE__ */ jsx24("div", { style: { marginTop: 10 }, children: action ?? /* @__PURE__ */ jsx24(Button, { variant: "secondary", size: "sm", onClick: onRetry, children: retryLabel }) })
+        /* @__PURE__ */ jsx25(GlyphTile, { tone: "danger", children: icon ?? /* @__PURE__ */ jsx25(Icon, { name: "alert", size: 13 }) }),
+        /* @__PURE__ */ jsxs17("div", { style: { flex: 1, minWidth: 0 }, children: [
+          title && /* @__PURE__ */ jsx25("div", { style: { font: "var(--type-message-title)", color: "var(--text-ink)" }, children: title }),
+          children && /* @__PURE__ */ jsx25("div", { style: { font: "var(--type-message)", color: "var(--text-muted)", marginTop: title ? 3 : 0 }, children }),
+          (action || onRetry) && /* @__PURE__ */ jsx25("div", { style: { marginTop: 10 }, children: action ?? /* @__PURE__ */ jsx25(Button, { variant: "secondary", size: "sm", onClick: onRetry, children: retryLabel }) })
         ] })
       ]
     }
@@ -1642,7 +1812,7 @@ function ErrorState({
 
 // components/core/PageHeader.jsx
 import { createElement as createElement2 } from "react";
-import { jsx as jsx25, jsxs as jsxs17 } from "react/jsx-runtime";
+import { jsx as jsx26, jsxs as jsxs18 } from "react/jsx-runtime";
 var truncate4 = { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 function PageHeader({
   title,
@@ -1656,7 +1826,7 @@ function PageHeader({
   ...props
 }) {
   const side = { display: "flex", alignItems: "center", gap: "var(--space-1)", minWidth: 0 };
-  return /* @__PURE__ */ jsxs17(
+  return /* @__PURE__ */ jsxs18(
     "header",
     {
       ...props,
@@ -1676,25 +1846,25 @@ function PageHeader({
         ...style
       },
       children: [
-        /* @__PURE__ */ jsx25("div", { style: { ...side, justifyContent: "flex-start" }, children: leading }),
-        /* @__PURE__ */ jsxs17("div", { style: { minWidth: 0, textAlign: "center" }, children: [
+        /* @__PURE__ */ jsx26("div", { style: { ...side, justifyContent: "flex-start" }, children: leading }),
+        /* @__PURE__ */ jsxs18("div", { style: { minWidth: 0, textAlign: "center" }, children: [
           createElement2(
             `h${headingLevel}`,
             { style: { margin: 0, font: "var(--type-subhead)", color: "var(--text-ink)", ...truncate4 } },
             title
           ),
-          sub && /* @__PURE__ */ jsx25("span", { style: { ...truncate4, font: "var(--type-page-sub)", color: "var(--text-muted)" }, children: sub })
+          sub && /* @__PURE__ */ jsx26("span", { style: { ...truncate4, font: "var(--type-page-sub)", color: "var(--text-muted)" }, children: sub })
         ] }),
-        /* @__PURE__ */ jsx25("div", { style: { ...side, justifyContent: "flex-end" }, children: trailing })
+        /* @__PURE__ */ jsx26("div", { style: { ...side, justifyContent: "flex-end" }, children: trailing })
       ]
     }
   );
 }
 
 // components/core/Toolbar.jsx
-import { jsx as jsx26 } from "react/jsx-runtime";
+import { jsx as jsx27 } from "react/jsx-runtime";
 function Toolbar({ label, wrap = false, children, className, style, ...props }) {
-  return /* @__PURE__ */ jsx26(
+  return /* @__PURE__ */ jsx27(
     "div",
     {
       ...label ? { role: "group", "aria-label": label } : null,
@@ -1719,7 +1889,7 @@ function Toolbar({ label, wrap = false, children, className, style, ...props }) 
 }
 
 // components/core/TabBar.jsx
-import { jsx as jsx27, jsxs as jsxs18 } from "react/jsx-runtime";
+import { jsx as jsx28, jsxs as jsxs19 } from "react/jsx-runtime";
 var truncate5 = { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" };
 function TabBar({
   items,
@@ -1732,7 +1902,7 @@ function TabBar({
   style,
   ...props
 }) {
-  return /* @__PURE__ */ jsx27(
+  return /* @__PURE__ */ jsx28(
     "nav",
     {
       "aria-label": label,
@@ -1750,12 +1920,12 @@ function TabBar({
         ...style
       },
       children: items.map((item) => {
-        const current = item.value === value;
-        return /* @__PURE__ */ jsxs18(
+        const current2 = item.value === value;
+        return /* @__PURE__ */ jsxs19(
           "button",
           {
             type: "button",
-            "aria-current": current ? "page" : void 0,
+            "aria-current": current2 ? "page" : void 0,
             onClick: () => onChange?.(item.value),
             className: "ds-tab",
             style: {
@@ -1773,11 +1943,11 @@ function TabBar({
               cursor: "pointer",
               // --accent-text, not --accent: this is text and a line-art glyph
               // on the page background, and it has to clear 4.5:1 there.
-              color: current ? "var(--accent-text)" : "var(--text-muted)"
+              color: current2 ? "var(--accent-text)" : "var(--text-muted)"
             },
             children: [
-              item.icon && /* @__PURE__ */ jsx27(Icon, { name: item.icon, size: 20 }),
-              /* @__PURE__ */ jsx27("span", { style: { ...truncate5, font: "var(--type-tab)" }, children: item.label })
+              item.icon && /* @__PURE__ */ jsx28(Icon, { name: item.icon, size: 20 }),
+              /* @__PURE__ */ jsx28("span", { style: { ...truncate5, font: "var(--type-tab)" }, children: item.label })
             ]
           },
           item.value
@@ -1788,12 +1958,12 @@ function TabBar({
 }
 
 // components/core/SideNav.jsx
-import { useEffect as useEffect4, useId as useId3, useLayoutEffect as useLayoutEffect2, useRef as useRef5, useState as useState5 } from "react";
-import { jsx as jsx28, jsxs as jsxs19 } from "react/jsx-runtime";
-var useIsoLayoutEffect = typeof window === "undefined" ? useEffect4 : useLayoutEffect2;
+import { useEffect as useEffect5, useId as useId4, useLayoutEffect as useLayoutEffect3, useRef as useRef6, useState as useState6 } from "react";
+import { jsx as jsx29, jsxs as jsxs20 } from "react/jsx-runtime";
+var useIsoLayoutEffect = typeof window === "undefined" ? useEffect5 : useLayoutEffect3;
 function useNarrow(narrow) {
   const query = `(max-width: ${narrow - 0.02}px)`;
-  const [match, setMatch] = useState5(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  const [match, setMatch] = useState6(() => typeof window !== "undefined" && window.matchMedia(query).matches);
   useIsoLayoutEffect(() => {
     const mq = window.matchMedia(query);
     const update = () => setMatch(mq.matches);
@@ -1812,7 +1982,7 @@ var findItem = (items, value) => {
   }
   return void 0;
 };
-var glyphFor = (icon, size) => typeof icon === "string" ? /* @__PURE__ */ jsx28(Icon, { name: icon, size }) : icon;
+var glyphFor = (icon, size) => typeof icon === "string" ? /* @__PURE__ */ jsx29(Icon, { name: icon, size }) : icon;
 var list = { listStyle: "none", margin: 0, padding: 0 };
 function SideNav({
   items,
@@ -1831,16 +2001,16 @@ function SideNav({
   const mode = layout === "auto" ? isNarrow ? "list" : "rail" : layout;
   const hasPage = children !== void 0 && children !== null && children !== false;
   const showPage = mode === "list" && hasPage && value != null;
-  const [open, setOpen] = useState5(() => new Set([parentOf(items, value)?.value].filter((v) => v != null)));
+  const [open, setOpen] = useState6(() => new Set([parentOf(items, value)?.value].filter((v) => v != null)));
   const holder = parentOf(items, value)?.value;
-  useEffect4(() => {
+  useEffect5(() => {
     if (holder != null) setOpen((prev) => prev.has(holder) ? prev : new Set(prev).add(holder));
   }, [holder]);
-  const pageRef = useRef5(null);
-  const navRef = useRef5(null);
-  const lastPage = useRef5(value);
-  const wasShowingPage = useRef5(showPage);
-  useEffect4(() => {
+  const pageRef = useRef6(null);
+  const navRef = useRef6(null);
+  const lastPage = useRef6(value);
+  const wasShowingPage = useRef6(showPage);
+  useEffect5(() => {
     if (showPage && !wasShowingPage.current) {
       const heading = pageRef.current?.querySelector("h1, h2, h3, h4, h5, h6");
       if (heading) {
@@ -1856,10 +2026,10 @@ function SideNav({
     wasShowingPage.current = showPage;
     if (value != null) lastPage.current = value;
   }, [showPage, mode, value]);
-  const idBase = useId3();
+  const idBase = useId4();
   if (showPage) {
-    const current = findItem(items, value);
-    return /* @__PURE__ */ jsxs19(
+    const current2 = findItem(items, value);
+    return /* @__PURE__ */ jsxs20(
       "div",
       {
         ...props,
@@ -1867,13 +2037,13 @@ function SideNav({
         className: cx("ds-sidenav-page", className),
         style: { display: "flex", flexDirection: "column", gap: "var(--space-4)", ...style },
         children: [
-          /* @__PURE__ */ jsx28(
+          /* @__PURE__ */ jsx29(
             PageHeader,
             {
               sticky: false,
               headingLevel,
-              title: current?.label,
-              leading: /* @__PURE__ */ jsxs19(
+              title: current2?.label,
+              leading: /* @__PURE__ */ jsxs20(
                 "button",
                 {
                   type: "button",
@@ -1894,8 +2064,8 @@ function SideNav({
                     cursor: "pointer"
                   },
                   children: [
-                    /* @__PURE__ */ jsx28(Icon, { name: "chevron-left", size: 18 }),
-                    /* @__PURE__ */ jsx28("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: label })
+                    /* @__PURE__ */ jsx29(Icon, { name: "chevron-left", size: 18 }),
+                    /* @__PURE__ */ jsx29("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: label })
                   ]
                 }
               )
@@ -1913,7 +2083,7 @@ function SideNav({
       else if (groups.length && !groups[groups.length - 1].header) groups[groups.length - 1].rows.push(it);
       else groups.push({ key: it.value, rows: [it] });
     }
-    const nav = /* @__PURE__ */ jsx28(
+    const nav = /* @__PURE__ */ jsx29(
       "nav",
       {
         ...hasPage ? {} : props,
@@ -1921,12 +2091,12 @@ function SideNav({
         "aria-label": label,
         className: cx("ds-sidenav", "ds-sidenav-list", !hasPage && className),
         style: { display: "flex", flexDirection: "column", gap: "var(--space-5)", ...hasPage ? null : style },
-        children: groups.map((g) => /* @__PURE__ */ jsx28(Group, { header: g.header, children: g.rows.map((it) => /* @__PURE__ */ jsx28(
+        children: groups.map((g) => /* @__PURE__ */ jsx29(Group, { header: g.header, children: g.rows.map((it) => /* @__PURE__ */ jsx29(
           Row,
           {
             "data-sidenav-value": it.value,
             "aria-current": it.value === value ? "page" : void 0,
-            glyph: it.icon ? /* @__PURE__ */ jsx28(GlyphTile, { children: glyphFor(it.icon, 13) }) : void 0,
+            glyph: it.icon ? /* @__PURE__ */ jsx29(GlyphTile, { children: glyphFor(it.icon, 13) }) : void 0,
             label: it.label,
             chevron: true,
             onClick: () => onChange(it.value)
@@ -1935,10 +2105,10 @@ function SideNav({
         )) }, g.key))
       }
     );
-    return hasPage ? /* @__PURE__ */ jsx28("div", { ...props, className: cx("ds-sidenav-layout", className), style, children: nav }) : nav;
+    return hasPage ? /* @__PURE__ */ jsx29("div", { ...props, className: cx("ds-sidenav-layout", className), style, children: nav }) : nav;
   }
   const withIcons = items.some((it) => it.icon);
-  const itemStyle = (current, depth) => ({
+  const itemStyle = (current2, depth) => ({
     display: "flex",
     alignItems: "center",
     gap: 10,
@@ -1950,15 +2120,15 @@ function SideNav({
     borderRadius: "var(--radius-md)",
     // The hover tint arrives through --sidenav-item-bg (core.css), so an
     // app's own `button:hover` background can't replace it.
-    background: current ? "var(--accent-soft)" : "var(--sidenav-item-bg, transparent)",
-    color: current ? "var(--accent-text)" : depth ? "var(--text-muted)" : "var(--text-ink)",
+    background: current2 ? "var(--accent-soft)" : "var(--sidenav-item-bg, transparent)",
+    color: current2 ? "var(--accent-text)" : depth ? "var(--text-muted)" : "var(--text-ink)",
     font: "var(--type-row-label)",
-    fontWeight: current || !depth ? 500 : 400,
+    fontWeight: current2 || !depth ? 500 : 400,
     textAlign: "start",
     cursor: "pointer"
   });
   const text = { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
-  const rail = /* @__PURE__ */ jsx28(
+  const rail = /* @__PURE__ */ jsx29(
     "nav",
     {
       ...hasPage ? {} : props,
@@ -1966,23 +2136,23 @@ function SideNav({
       "aria-label": label,
       className: cx("ds-sidenav", "ds-sidenav-rail", !hasPage && className),
       style: hasPage ? { position: "sticky", top: "var(--space-4)", alignSelf: "start" } : style,
-      children: /* @__PURE__ */ jsx28("ul", { role: "list", style: { ...list, display: "flex", flexDirection: "column", gap: 2 }, children: items.map((it, i) => {
+      children: /* @__PURE__ */ jsx29("ul", { role: "list", style: { ...list, display: "flex", flexDirection: "column", gap: 2 }, children: items.map((it, i) => {
         const sections = it.children?.length ? it.children : null;
         if (!sections) {
-          const current = it.value === value;
-          return /* @__PURE__ */ jsx28("li", { children: /* @__PURE__ */ jsxs19(
+          const current2 = it.value === value;
+          return /* @__PURE__ */ jsx29("li", { children: /* @__PURE__ */ jsxs20(
             "button",
             {
               type: "button",
               className: "ds-sidenav-item",
               "data-sidenav-value": it.value,
-              "aria-current": current ? "page" : void 0,
+              "aria-current": current2 ? "page" : void 0,
               title: typeof it.label === "string" ? it.label : void 0,
               onClick: () => onChange(it.value),
-              style: itemStyle(current, 0),
+              style: itemStyle(current2, 0),
               children: [
                 it.icon && glyphFor(it.icon, 18),
-                /* @__PURE__ */ jsx28("span", { style: text, children: it.label })
+                /* @__PURE__ */ jsx29("span", { style: text, children: it.label })
               ]
             }
           ) }, it.value);
@@ -1990,8 +2160,8 @@ function SideNav({
         const isOpen = open.has(it.value);
         const holdsCurrent = it.value === holder;
         const listId = `${idBase}-${i}`;
-        return /* @__PURE__ */ jsxs19("li", { children: [
-          /* @__PURE__ */ jsxs19(
+        return /* @__PURE__ */ jsxs20("li", { children: [
+          /* @__PURE__ */ jsxs20(
             "button",
             {
               type: "button",
@@ -2009,8 +2179,8 @@ function SideNav({
               style: itemStyle(false, 0),
               children: [
                 it.icon && glyphFor(it.icon, 18),
-                /* @__PURE__ */ jsx28("span", { style: text, children: it.label }),
-                /* @__PURE__ */ jsx28(
+                /* @__PURE__ */ jsx29("span", { style: text, children: it.label }),
+                /* @__PURE__ */ jsx29(
                   Icon,
                   {
                     name: "chevron-down",
@@ -2025,19 +2195,19 @@ function SideNav({
               ]
             }
           ),
-          isOpen && /* @__PURE__ */ jsx28("ul", { id: listId, role: "list", style: { ...list, display: "flex", flexDirection: "column", gap: 2, marginTop: 2 }, children: sections.map((c) => {
-            const current = c.value === value;
-            return /* @__PURE__ */ jsx28("li", { children: /* @__PURE__ */ jsx28(
+          isOpen && /* @__PURE__ */ jsx29("ul", { id: listId, role: "list", style: { ...list, display: "flex", flexDirection: "column", gap: 2, marginTop: 2 }, children: sections.map((c) => {
+            const current2 = c.value === value;
+            return /* @__PURE__ */ jsx29("li", { children: /* @__PURE__ */ jsx29(
               "button",
               {
                 type: "button",
                 className: "ds-sidenav-item",
                 "data-sidenav-value": c.value,
-                "aria-current": current ? "page" : void 0,
+                "aria-current": current2 ? "page" : void 0,
                 title: typeof c.label === "string" ? c.label : void 0,
                 onClick: () => onChange(c.value),
-                style: itemStyle(current, 1),
-                children: /* @__PURE__ */ jsx28("span", { style: text, children: c.label })
+                style: itemStyle(current2, 1),
+                children: /* @__PURE__ */ jsx29("span", { style: text, children: c.label })
               }
             ) }, c.value);
           }) })
@@ -2046,7 +2216,7 @@ function SideNav({
     }
   );
   if (!hasPage) return rail;
-  return /* @__PURE__ */ jsxs19(
+  return /* @__PURE__ */ jsxs20(
     "div",
     {
       ...props,
@@ -2060,7 +2230,7 @@ function SideNav({
       },
       children: [
         rail,
-        /* @__PURE__ */ jsx28("div", { style: { minWidth: 0 }, children })
+        /* @__PURE__ */ jsx29("div", { style: { minWidth: 0 }, children })
       ]
     }
   );
@@ -2094,5 +2264,6 @@ export {
   TabBar,
   Textarea,
   Toast,
-  Toolbar
+  Toolbar,
+  Tooltip
 };

@@ -41,6 +41,7 @@ The components set their own type from a third group of role tokens, so the scal
 | `--type-tile-sub` | {{spec:--type-tile-sub}} | `StatTile` sub-line |
 | `--type-message-title` | {{spec:--type-message-title}} | `Banner` and `ErrorState` title, `Toast` message, `Popover` title |
 | `--type-message` | {{spec:--type-message}} | `Banner` and `ErrorState` sentence |
+| `--type-tooltip` | {{spec:--type-tooltip}} | `Tooltip` |
 | `--type-page-sub` | {{spec:--type-page-sub}} | `PageHeader` sub-line |
 | `--type-tab` | {{spec:--type-tab}} | `TabBar` label |
 

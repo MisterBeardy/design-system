@@ -36,3 +36,7 @@ Translucency is spent twice, and on one argument: the content behind is live and
 | Closing | Focus returns to where it was | Focus returns to the trigger |
 
 A `Popover` holds anything: a filter, a short form, a menu built from `Row`s in a `Group`. When the choice is one of a short list, that's a menu — build it from Rows; when it's one of two to four peers that should always be visible, it's a `Segmented` and needs no popover at all.
+
+## Tooltip
+
+A `Tooltip` is a few words beside a control, on hover and on keyboard focus: the name of an icon button, a shortcut. It is not a surface: ink reversed (`--text-ink` behind, `--bg` for the text), no shadow, gone on Escape, on blur and on press. A phone never shows it, so it is never the only place a fact lives. What people need to know goes on the page, in a `Field`'s help or a `Row`'s `sub`; an ⓘ that explains something on a tap is a `Popover`.

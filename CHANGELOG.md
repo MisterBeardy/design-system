@@ -11,6 +11,14 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **`Tooltip`**: a short label beside a control on hover and on keyboard
+  focus, hidden on Escape, on blur and on press. It flips below when there is
+  no room above, follows the control on scroll, and is drawn on the body, so
+  nothing clips it.
+  New token `--type-tooltip` (#130).
+
 ## [1.5.0] — 2026-11-18
 
 The warning colour moves from amber toward olive-gold in every app, most apps

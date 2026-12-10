@@ -103,6 +103,7 @@ changes colour, and per-app accents are untouched.
 | `Field` | A form is a grouped list whose rows take input: label left, bare control right, help or error under it. |
 | `Sheet` | The one elevation and the one translucent surface: a panel over live content, which it never dims. |
 | `Popover` | A small panel anchored to the control that opened it. Floats, so it takes the popover shadow. |
+| `Tooltip` | A few words on hover and keyboard focus. Never the only place a fact lives: a phone can't show it. |
 | Material | Translucency only over live content. Everywhere else, solid. |
 | Accent | Interactive things only. Per-app, from the registry. |
 | `Banner` | An outcome, or a note (`info`), that stays until it's dealt with. The one surface that takes a status tint: the tone's `-soft` fill, its `-text` ink. |
@@ -268,8 +269,8 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
   `tokens/spacing.css`,
   `tokens/motion.css`, `tokens/materials.css`
 - `components/core/` — Button, Chip, Card, Input, StatTile, Group, Row,
-  GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet and
-  Popover; for forms Field, Select, Textarea, Checkbox; for feedback and
+  GlyphTile, Segmented, Switch, StatStrip, Swatches, Icon; for elevation Sheet,
+  Popover and Tooltip; for forms Field, Select, Textarea, Checkbox; for feedback and
   states Banner, Toast, Skeleton, EmptyState, ErrorState; and for app chrome
   PageHeader, Toolbar, TabBar, SideNav (`.jsx` + `.d.ts` + `.prompt.md` each)
 - `components/core/core.css` — the few component rules that need real selectors

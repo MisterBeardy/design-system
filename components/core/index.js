@@ -11,6 +11,7 @@ export { GlyphTile } from "./GlyphTile.jsx";
 export { Segmented } from "./Segmented.jsx";
 export { Switch } from "./Switch.jsx";
 export { StatStrip } from "./StatStrip.jsx";
+export { Table } from "./Table.jsx";
 export { Swatches } from "./Swatches.jsx";
 
 // Icons.

@@ -135,6 +135,106 @@
    the current row take it. Row reads this variable inline. */
 .ds-row[data-selected="true"] {
   --row-muted: var(--accent-text);
+
+/* --- Table ------------------------------------------------------------ */
+
+/* As a grid or flex item it would otherwise grow to the table's full width
+   (min-width: auto) and take the page with it. */
+.ds-table-group {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The card, and the thing that scrolls: a table wider than its column moves
+   inside this, so the page never does. */
+.ds-table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.ds-table-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ds-table {
+  width: 100%;
+  /* Separate, not collapsed: a collapsed border is rounded to whole pixels
+     (or dropped) by some engines, and the row rule is a half-pixel hairline. */
+  border-collapse: separate;
+  border-spacing: 0;
+  font: var(--type-row-label);
+  color: var(--text-ink);
+}
+
+.ds-table :is(th, td) {
+  box-sizing: border-box;
+  padding: 10px var(--row-pad-x);
+  text-align: start;
+  vertical-align: middle;
+  font: inherit;
+  /* An app's own `th, td { border: …; background: … }` stops here. */
+  border: 0;
+  border-bottom: var(--hairline) solid var(--border);
+  background: transparent;
+}
+
+/* Column headings are furniture, like a Group's header: small mono caps. They
+   don't wrap, so a heading never ends up taller than its rows. */
+.ds-table thead th {
+  font: var(--type-section);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  background: var(--surface-alt);
+}
+
+/* The card's own border closes the table, as it does a Group. */
+.ds-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+/* Numbers: right-aligned, tabular and unbroken, so a column can be read
+   down by its digits. */
+.ds-table [data-numeric="true"] {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.ds-table tbody [data-numeric="true"] {
+  font: var(--type-row-value);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* A text column keeps room for a few words a line. Without a floor, a table
+   squeezed onto a phone breaks every cell to one word per line before it
+   starts to scroll; with one, it scrolls instead. */
+.ds-table tbody :is(th, td):not([data-numeric="true"], [data-nowrap="true"], .ds-table-empty) {
+  min-width: 9em;
+}
+
+/* A short fixed thing in a text column: a Chip, a code, a pair of initials. */
+.ds-table [data-nowrap="true"] {
+  white-space: nowrap;
+}
+
+.ds-table [data-align="start"] { text-align: start; }
+.ds-table [data-align="center"] { text-align: center; }
+.ds-table [data-align="end"] { text-align: end; }
+
+.ds-table[data-dense="true"] tbody :is(th, td) {
+  padding-block: 6px;
+}
+
+.ds-table tbody td.ds-table-empty,
+.ds-table[data-dense="true"] tbody td.ds-table-empty {
+  padding: var(--space-5) var(--row-pad-x);
+  text-align: center;
+  color: var(--text-muted);
 }
 
 .ds-row[data-interactive="true"] {

@@ -140,6 +140,14 @@ under its version (see `CONTRIBUTING.md`).
   the track (and holds still under reduced motion). `label` sits above it
   with the percentage, or `valueText` ("3 of 12 files"), opposite. Tones
   `accent`, `success`, `warning`, `danger`; sizes `sm` and `md` (#124).
+- **`Table`**: records compared across the same few fields. `columns`
+  (`numeric` ones are right-aligned in the mono face with tabular figures),
+  `rows`, `rowKey`, `header`, `label`, `footer`, `dense` and `empty`; a
+  column also takes `nowrap`, `align`, `width`, `render` and `rowHeader`. It scrolls
+  sideways inside its own card when the columns don't fit, so a wide table
+  never widens the page. The look is in `core.css`, so a plain
+  `<table class="ds-table">` inside `<div class="ds-table-wrap">` gets it
+  without React (#125).
 
 ### Changed
 

@@ -1,8 +1,8 @@
 import { cx } from "./cx.js";
 
 const SIZES = {
-  sm: { padding: "4px 8px",   font: "var(--type-segment-sm)" },
-  md: { padding: "6px 12px",  font: "var(--type-segment)" },
+  sm: { padding: "var(--segment-pad-sm, 4px 8px)",  font: "var(--type-segment-sm)" },
+  md: { padding: "var(--segment-pad, 6px 12px)", font: "var(--type-segment)" },
 };
 
 const truncate = { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };

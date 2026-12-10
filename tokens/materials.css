@@ -29,6 +29,24 @@
      sheet is above the map rather than printed on it. */
   --shadow-sheet:     0 -4px 20px rgb(0 0 0 / 0.15);
   --shadow-popover:   0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+
+  /* The dim over the page behind a Dialog. It says the page is out of reach
+     until the dialog is answered; nothing else in the system dims anything.
+     Dark enough to read as "not now" in both themes, light enough that the
+     page is still recognisable behind it. */
+  --scrim:            rgb(0 0 0 / 0.45);
+
+  /* Layers: the stacking order of everything that sits above the page, lowest
+     first. The components read these, and an app's own overlay takes the
+     token for the kind of thing it is rather than a number of its own.
+     Ordinary page content stays below --layer-sticky (use 1 to 99 for local
+     stacking inside a component). The popover sits above the sheet and the
+     dialog because it can be opened from a control inside either. */
+  --layer-sticky:     700;   /* PageHeader when sticky, TabBar when fixed */
+  --layer-sheet:      900;   /* Sheet, and an app's own drawer or side panel */
+  --layer-dialog:     920;   /* Dialog and its backdrop, an app's own modal */
+  --layer-popover:    950;   /* Popover, and an app's own menu or tooltip */
+  --layer-toast:      1000;  /* Toast: above everything, so it is never hidden */
 }
 
 .ds-glass {

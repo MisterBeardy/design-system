@@ -13,6 +13,7 @@ A form is a grouped list whose rows take input. Related fields share a `Group` w
 | `Field` + `Select` | One of five or more options, or a list that changes. The platform's own picker opens |
 | `Field` + `Textarea` | Prose. Its label goes above it and it takes the full width |
 | `Checkbox row` | Yes or no, applied on submit |
+| `SearchField` | Narrowing what's on screen as you type: a list, a table, a page of settings. A tool over the content, not one of a form's questions |
 | `Segmented` | One of two to four peers, always visible |
 | `Swatches` | One colour from a few: a theme, a livery. Name the chosen one in text beside it |
 | `Switch` | On or off, taking effect now: a settings screen with no Save button |
@@ -23,7 +24,7 @@ A form is a grouped list whose rows take input. Related fields share a `Group` w
 - Label on the left in `type-row-label`, value on the right, drawn bare: no border or fill of its own. A Field row is 44px tall on a touch screen, and the whole row draws the focus ring.
 - One line of help under a row when the label isn't enough. A sentence about the whole group goes in the Group footer.
 - One primary action after the last Group: a full-width `Button` on a phone. Cancel, when there is one, is a secondary Button or the navigation's back.
-- On their own (a search box, a single field on a card), `Input`, `Select` and `Textarea` are boxed: Input's surface, 1px border and `radius-md`.
+- On their own (a single field on a card), `Input`, `Select` and `Textarea` are boxed: Input's surface, 1px border and `radius-md`. A search box is a `SearchField`, which is the same box with a magnifier, a clear button and a count.
 
 ## Errors
 

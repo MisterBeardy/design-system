@@ -1,6 +1,6 @@
 {
   "name": "@misterbeardy/design-system",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Shared design system for the MisterBeardy app portfolio — tokens, core components, accent registry.",
   "type": "module",
   "types": "./components/core/index.d.ts",
@@ -29,7 +29,8 @@
     }
   },
   "bin": {
-    "ds-check": "./bin/ds-check.mjs"
+    "ds-check": "./bin/ds-check.mjs",
+    "ds-vendor": "./bin/ds-vendor.mjs"
   },
   "files": [
     "dist",
@@ -64,7 +65,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "check": "node scripts/check-tokens.mjs && node scripts/check-imports.mjs && node scripts/check-changelog.mjs && node scripts/check-ds-check.mjs",
+    "check": "node scripts/check-tokens.mjs && node scripts/check-imports.mjs && node scripts/check-changelog.mjs && node scripts/check-ds-check.mjs && node scripts/check-ds-vendor.mjs",
     "test": "playwright test"
   }
 }

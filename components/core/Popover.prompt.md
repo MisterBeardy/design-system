@@ -47,7 +47,7 @@ const widget = useRef(null);
 
 <Popover open={open} onClose={() => setOpen(false)} title="Widget options"
          anchor={widget} pointer topInset={56}
-         trigger={<Button variant="ghost" size="sm" icon="settings" onClick={() => setOpen(!open)} />}>
+         trigger={<Button variant="ghost" size="sm" aria-label="Widget options" onClick={() => setOpen(!open)}><Icon name="more" /></Button>}>
   …
 </Popover>
 ```

@@ -28,6 +28,12 @@
 //   {{comfortable-px:--row-inset}}       the px form, at that density
 //   {{comfortable-spec:--type-row-label}}  the spec form, at that density
 //
+//   {{registry:table}}   app-registry.js as a table, one row per app
+//   {{registry:aliases}}  the renamed keys that still work, as a sentence
+//   {{registry:open-slots}}  the open hues suggestOpenSlots() gives
+//   {{registry:crowded}}  the pairs crowdedPairs() flags
+//   {{registry:css:washmycar}}  the block accentCssFor() prints for that key
+//
 // No spaces inside the braces: that's what keeps a JSX example's
 // style={{ … }} from being read as one.
 //
@@ -37,6 +43,7 @@
 // too, unless UNDOCUMENTED below says why it needn't be.
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { APPS, ALIASES, accentCssFor, accentFor, crowdedPairs, suggestOpenSlots } from "../app-registry.js";
 
 const SRC = "guidelines/src";
 const OUT = "guidelines";
@@ -174,6 +181,49 @@ function formatter({ light, dark, contrastLight, contrastDark, comfortable }) {
   };
 }
 
+// --- app-registry.js -----------------------------------------------------
+//
+// The registry guideline is the registry, written out. A table kept by hand
+// was wrong within a release of being written (a key renamed, an app's data
+// order recomputed), so nothing in it is typed.
+
+// A | in an app's name or note would end its table cell.
+const cell = (text) => String(text).replace(/\|/g, "\\|");
+
+const list = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+
+const registry = {
+  table: () =>
+    [
+      "| App | Key | Hue | Chroma | Light accent | Dark accent | Data order | Note |",
+      "|---|---|---|---|---|---|---|---|",
+      ...APPS.map(
+        (a) =>
+          `| ${cell(a.name)} | \`${a.key}\` | ${a.hue} | ${a.chroma} | \`${accentFor(a.hue, a.chroma)}\` | \`${accentFor(a.hue, a.chroma, true)}\` | ${a.dataOrder.join(" ")} | ${cell(a.note ?? "")} |`,
+      ),
+    ].join("\n"),
+  aliases: () => {
+    const renamed = Object.entries(ALIASES).map(([from, to]) => `\`${from}\` to \`${to}\``);
+    return renamed.length ? list(renamed) : "none";
+  },
+  "open-slots": () => {
+    const slots = suggestOpenSlots();
+    return slots.length ? list(slots.map((s) => `H${s.hue} (between ${s.betweenAfter} and ${s.betweenBefore})`)) : "none: no gap is wide enough";
+  },
+  crowded: () => {
+    const pairs = crowdedPairs();
+    return pairs.length ? list(pairs.map((g) => `${g.from} and ${g.to} (${g.size}° apart)`)) : "none";
+  },
+  css: (key) => accentCssFor(key).trimEnd(),
+};
+
+function registryValue(inner) {
+  const [, what, arg] = inner.match(/^registry:([\w-]+)(?::([\w-]+))?$/) ?? [];
+  if (!what || !Object.hasOwn(registry, what)) throw new Error(`no registry placeholder "${what}"`);
+  if ((what === "css") !== Boolean(arg)) throw new Error(what === "css" ? "registry:css needs an app key" : `registry:${what} takes no argument`);
+  return registry[what](arg);
+}
+
 // --- the files -------------------------------------------------------------
 
 const kindOf = (file) => KINDS.find((k) => file.endsWith(k));
@@ -181,8 +231,8 @@ const kindOf = (file) => KINDS.find((k) => file.endsWith(k));
 // Where the "don't edit this" note goes: after the frontmatter in markdown
 // (design-sync reads `category:` from it, so it must stay first), and after
 // the @dsCard line in a card (which must be the file's first line).
-function withNote(file, text) {
-  const note = `<!-- Generated from ${SRC}/${file} by scripts/build-guidelines.mjs, with values from tokens/*.css. Edit that file, not this one, then run npm run build. -->`;
+function withNote(file, text, fromRegistry = false) {
+  const note = `<!-- Generated from ${SRC}/${file} by scripts/build-guidelines.mjs, with values from ${fromRegistry ? "app-registry.js and " : ""}tokens/*.css. Edit that file, not this one, then run npm run build. -->`;
   if (file.endsWith(".md")) {
     const fm = text.match(/^---\n[\s\S]*?\n---\n/);
     return fm ? `${fm[0]}${note}\n${text.slice(fm[0].length)}` : `${note}\n${text}`;
@@ -205,6 +255,14 @@ export async function buildGuidelines() {
     // not text. Whitespace is what tells a JSX style object in a code example
     // (style={{ padding: 0 }}) apart from a placeholder.
     const out = src.replace(/\{\{([^\s{}]+)\}\}/g, (whole, inner) => {
+      if (inner.startsWith("registry:")) {
+        try {
+          return registryValue(inner);
+        } catch (e) {
+          problems.push(`${SRC}/${file}: ${whole} — ${e.message}`);
+          return whole;
+        }
+      }
       const m = inner.match(/^(?:(dark|px|spec|size|contrast|contrast-dark|comfortable|comfortable-px|comfortable-spec):)?(--[\w-]+)$/);
       if (!m) {
         problems.push(`${SRC}/${file}: ${whole} isn't a placeholder this understands (see the top of scripts/build-guidelines.mjs)`);
@@ -217,7 +275,7 @@ export async function buildGuidelines() {
         return whole;
       }
     });
-    written.push([file, withNote(file, out)]);
+    written.push([file, withNote(file, out, src.includes("{{registry:"))]);
   }
 
   // A guideline written straight into guidelines/ would be overwritten by the

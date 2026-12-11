@@ -175,23 +175,64 @@ declared on a descendant, and every descendant then inherits the broken value.
 - Replicate the other component shapes from `guidelines/*.card.html` and the
   inline styles in `components/core/*.jsx`, always via tokens.
 
-**Static HTML / no npm**
-- Vendor `styles.css` + `tokens/*.css` + `components/core/core.css` into the
-  project, **and the `fonts/` folder next to `tokens/`** (`fonts.css` points at
-  `../fonts/`; without them the page silently uses system faces), with a header comment: `/* vendored from @misterbeardy/design-system
-  vX.Y.Z — do not hand-edit; refresh from the repo */`. Rebuild component
-  shapes from `guidelines/grouped-list.card.html`, which is plain HTML against
-  the same classes and tokens.
-- This is the one sanctioned copy. Recording the version is what makes it
-  refreshable instead of drift.
+**Static HTML / no npm** (a Python app, a static site)
+- Copy the system in with `ds-vendor`, which ships with the package. It needs
+  Node on the machine that runs it, not in the app:
+
+  ```sh
+  npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-vendor static/vendor/design-system --icons check,close
+  ```
+
+  The folder gets `styles.css`, `styles-without-fonts.css`, `tokens/*.css`,
+  `components/core/core.css` and `fonts/` at the same paths the package has,
+  each stylesheet headed with the version it came from, and a `vendor.json`
+  with a hash of every file. Link `styles.css` from the page and commit the
+  whole folder. Icons are copied by name: `--icons` adds some (`--icons all`
+  for every one), and a later run refreshes the ones already there. A page
+  that works out an accent in the browser adds `--registry` once, which
+  copies `app-registry.js` too.
+- **To move to a new release, run the same command with the new tag.** It
+  rewrites what changed and removes what the system no longer has.
+- **Never edit the copy.** Overrides (the accent block, the app's own rules)
+  go in the app's stylesheet, loaded after it. CI holds that:
+
+  ```yaml
+  - uses: actions/setup-node@v4
+    with: { node-version: 22 }
+  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-vendor --check static/vendor/design-system
+  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-check
+  ```
+
+  `--check` fails when a file in the folder was edited or is missing, when
+  the folder holds a file that isn't the system's, or when the folder is at
+  another version than the tag in the command, so the two move together in
+  one pull request.
+- `ds-check` (section 10) is the same ratchet the npm apps run. It reads the
+  app's templates, stylesheets and scripts (`.html`, `.j2`, `.jinja`, `.css`,
+  `.js` and the rest of its list) and skips any folder named `vendor` or
+  `design-system`, so keep the copy in a folder with one of those names. It
+  passes without checking anything until there is a baseline, so write one
+  once and commit `ds-check.json`:
+
+  ```sh
+  npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-check --update
+  ```
+
+  Where section 10 says `npx --no -- ds-check`, an app without the package
+  installed uses this longer form.
+- Build component shapes from `guidelines/plain-html.md` and
+  `guidelines/grouped-list.card.html`: plain HTML against the same classes
+  and tokens, with `core.css` drawing Button, Input, Select, Card and Chip.
+- This is the one sanctioned copy. Recording the version and the hashes is
+  what makes it refreshable instead of drift.
 
 **A screen that is touched, or read from a distance** (a workbench tablet, a
 kiosk, a wall dashboard): set `data-density="comfortable"` on `<html>`, or on
 that page's wrapper, instead of redefining `--type-*` in the app. It raises the
 small type and draws controls at 44px; `guidelines/density.md` lists what
-changes. Both stylesheets above include it. An app that still imports the
-token files one by one, or vendors them, adds `tokens/density.css` after the
-others.
+changes. Both stylesheets above include it, and so does a folder written by
+`ds-vendor`. An app that still imports the token files one by one adds
+`tokens/density.css` after the others.
 
 ## 3. Accent override
 
@@ -396,7 +437,7 @@ Uses @misterbeardy/design-system (github.com/MisterBeardy/design-system).
 - Before UI work, read node_modules/@misterbeardy/design-system/readme.md —
   especially "Visual language" — and the .prompt.md beside each component used.
 - Never copy tokens; never hardcode a color that exists as a token.
-- CI runs `npx ds-check`; ds-check.json holds the baseline. Lower it, never raise it.
+- CI runs `npx --no -- ds-check`; ds-check.json holds the baseline. Lower it, never raise it.
 ```
 
 ## 8. Show it off: the presskit
@@ -456,23 +497,31 @@ and fails when any count goes up:
 It is a ratchet, not a gate. The app starts from whatever it has today:
 
 ```sh
-npx ds-check            # prints the counts and, before there is a baseline, the ten worst files
-npx ds-check --update   # writes ds-check.json; commit it
+npx --no -- ds-check            # prints the counts and, before there is a baseline, the ten worst files
+npx --no -- ds-check --update   # writes ds-check.json; commit it
 ```
+
+Write it that way every time. `--no` stops npx from downloading: without it,
+when the package isn't installed (a failed `npm ci`, a fresh clone), npx
+fetches whatever package is called `ds-check` on the public registry and runs
+it. The `--` goes with it: once `--no` is there, npx (npm 10) takes the
+flags that follow for itself, so `npx --no ds-check --update` runs a plain
+check and never writes the baseline.
 
 Then add one step to the app's CI, after `npm ci`:
 
 ```yaml
-- run: npx ds-check
+- run: npx --no -- ds-check
 ```
 
 From then on a pull request can lower a count but not raise it. A failure
 names the kind, the files that went up and the tokens to use instead.
-`npx ds-check --list colours` prints every line that has one, with its file
+`npx --no -- ds-check --list colours` prints every line that has one, with
+its file
 and line number (add a folder to narrow it: `--list colours src/app`).
 
 A count that went down fails as well, until the new baseline is committed:
-run `npx ds-check --update` in the pull request that did the work. That is
+run `npx --no -- ds-check --update` in the pull request that did the work. That is
 what locks the gain in; otherwise the next pull request could add the same
 number back.
 
@@ -487,6 +536,13 @@ What it leaves alone, and how to tell it about the rest:
   `*.test.*`, `*.spec.*`, `*.stories.*`, `*.min.*`, hidden folders and
   symbolic links. A `tests/` or `e2e/` folder is checked unless you list it
   in `ignore`.
+- **An issue number in a sentence.** `#138` is a legal colour, but in a
+  string or in JSX text it is nearly always a reference ("fixed in #138",
+  "(#1390)"). A short all-digit `#` after a plain word, or in brackets of its
+  own, is not counted. It still is after `=`, a comma, a quote or a
+  function's bracket, anywhere in a declaration's value (`"#333"`,
+  `border: 1px solid #333`, `linear-gradient(#111, #222)`), and always in a
+  `.css` or `.scss` file. Where it can't tell, it counts.
 - **Real exceptions.** A colour that is data (a team's kit colour from an
   API), or a brand asset. Put `ds-check-ignore` in a comment on that line and
   say why, or wrap a block in `ds-check-disable` and `ds-check-enable`
@@ -498,12 +554,17 @@ What it leaves alone, and how to tell it about the rest:
   { "include": ["src", "app"], "ignore": ["docs/", "src/emails/"] }
   ```
 
-  `include` is what the baseline covers. A folder named there that doesn't
-  exist stops the check with an error, so a renamed `src/` can't pass as
-  "nothing found".
+  `include` is what the baseline covers: folders, or single files
+  (`"index.html"`). An entry that doesn't exist stops the check with an
+  error, so a renamed `src/` can't pass as "nothing found". `ignore` is
+  folders and file paths, matched from the start of the path. `"docs/**"`
+  is read as `"docs/"`; any other `*` (`"**/*.html"`) stops the check,
+  because it would match nothing and say nothing. A named file over 600 kB
+  stops it too.
 
 The counts come from patterns, not a parser, so they are close, not exact.
 That is enough for a ratchet, which only needs the same answer for the same
 code. An app that doesn't install the package with npm (it copies the CSS in)
 runs the script from a checkout or with
-`npx --package=github:MisterBeardy/design-system#vX.Y.Z ds-check`.
+`npx --yes --package=github:MisterBeardy/design-system#vX.Y.Z -- ds-check`
+(there the download is the point, and it names this repository and a tag).

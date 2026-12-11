@@ -1,9 +1,18 @@
 # design-sync notes — @misterbeardy/design-system
 
-Target Claude Design project: **lookwhatibuilt.today** (`38437aad-2039-4a1a-ad1d-73b3aeb3cec2`).
-Shape: **package** (no Storybook). 26 components (since v0.8.0), all authored previews, all graded good. Last synced: v1.3.0 (2026-11-03). The 1.3.0 sync changed no previews; it fixed `fonts/` going missing from the bundle (`extraFonts`, see Fonts below).
+Target: the **"lookwhatibuilt.today" Design System artifact** in Claude
+(https://claude.ai/code/artifact/3d0d682e-18ce-4858-ac7b-864582d9ae8d, recorded in `.design-sync/artifact.json`).
+It is what the claude.ai/design project `38437aad-…` became when it moved to Claude on 2026-12-10;
+`projectId` in config.json is that old project, kept as the record. It is the only mirror: a
+hand-built "MisterBeardy Design System" artifact existed beside it until December 2026, and what
+it had that this one lacked (the accent registry, the adopting guide) now comes from
+`guidelines/registry.md` and `guidelines/adopting.md`.
+Shape: **package** (no Storybook). 39 components (since v1.6.0), all authored previews, all graded good.
+Last synced: v1.6.0 (2026-12-10), the first sync to the artifact; it added previews for the 13
+components new since 1.3.0 (Badge, Dialog, Menu, PageHeading, PageShell, Progress, SearchField,
+SideNav, Slider, Swatches, Table, Tabs, Tooltip).
 
-**Which branch to sync.** The mirrors show the last release, so the sync reads what `main` has (the last release: v1.3.0). Work lands on `dev` (see `CONTRIBUTING.md`); `dev` and `main` differ only between releases. The sync's own durable changes (config, previews, this file) go in a PR against `dev`.
+**Which branch to sync.** The mirror shows the last release, so the sync reads what `main` has (the last release: v1.6.0). Work lands on `dev` (see `CONTRIBUTING.md`); `dev` and `main` differ only between releases. The sync's own durable changes (config, previews, this file) go in a PR against `dev`.
 
 ## Repo-specific setup (the gotchas that cost time — do these before the converter)
 
@@ -46,6 +55,19 @@ Shape: **package** (no Storybook). 26 components (since v0.8.0), all authored pr
   are 390px phone-width frames (a Sheet needs a stand-in map under it, a TabBar a whole
   screen for the list to run under, a Toolbar the content column it lines up with), wider
   than a grid cell (`[GRID_OVERFLOW]`).
+- **Card modes for the 1.6.0 components.** `Dialog`, `Tooltip` and `Menu` are `cardMode: single`.
+  Dialog portals a fixed backdrop over the whole viewport. Menu portals its open list with
+  `position: fixed`, which escapes the grid cell (`[GRID_OVERFLOW]`). Tooltip has no `open` prop and
+  only one shows at a time, so each story focuses its button on mount, and a grid card would show
+  only the last one. `Table`, `PageHeading`, `PageShell`, `SideNav`, `Badge`, `Slider`, `Swatches`, `Tabs` are
+  `column` (wider than a grid cell: `[GRID_OVERFLOW]`). Column-mode capture runs at
+  900x700 with 24px padding: keep frames under ~850px or they clip. The `.d.ts` `@startingPoint`
+  viewport hints only apply in `single` mode.
+- **SideNav** previews pin `layout="rail"` or `"list"` (the default `auto` flips to the phone list
+  under 720px). The rail's footer reaches the bottom only in a flex column with a height and
+  `style={{ flex: 1, minHeight: 0 }}`. **PageShell** draws nothing: its previews outline it with a
+  dashed `var(--border)` so the widths read (preview glue, not the component).
+- **Menu** previews hold it open with `useState(true)` + `onOpenChange` in a 270px frame.
 - **Overlay previews position the component inside a frame** instead of letting it fix to
   the viewport: `Sheet` gets `style={{ position: 'absolute' }}` over a relative map frame,
   `TabBar` gets `fixed={false}` plus absolute positioning at the foot of a phone frame.
@@ -71,7 +93,9 @@ Shape: **package** (no Storybook). 26 components (since v0.8.0), all authored pr
 
 ## Known render warns
 
-- None. Render check is fully clean (26/26, bad 0, thin 0).
+- Not statically showable, by design: Tooltip on hover (focus shows the same), the indeterminate
+  Progress band (animated; caught mid-track), SideNav's phone back-bar flow, Tabs' manual activation.
+- Otherwise the render check is clean (39/39, bad 0, thin 0).
 - `[DTS_STYLE_SYSTEM]` fires on **Icon**, whose props extend `SVGAttributes`: the
   converter drops the inherited presentational attributes and keeps the real API
   (`name`, `size`, `label`, plus the `IconName` union inlined). Expected, not a
@@ -96,3 +120,11 @@ Shape: **package** (no Storybook). 26 components (since v0.8.0), all authored pr
   story names too: the export names become the card labels the design agent reads, so
   they follow the props (1.0 renamed PageHeader's `WithSubtitleAndActions` story to
   `WithSubAndTrailing` when the props became `sub` and `trailing`).
+
+## 2026-12-10 artifact sync: things to fix next time
+
+- `components/bundle.css` declares the nine @font-face rules twice: once from `tokens/fonts.css` and again from `fonts/fonts.css`, which `extraFonts` adds. That's about 155 KB of repeated base64 and changes nothing on screen. Drop one source on the next sync.
+- The docs read-through found these. The two that were in the repo's own docs (Popover's example, the doubled Layers section) are fixed in the source. What is left:
+  - A converter follow-up, not a repo source fix: the `components/index.d.ts` the sync generates (not the repo's `components/core/index.d.ts`) uses React types it never imports (CSSProperties, ReactElement, ...). It also refers to item and option types it never declares (MenuItem, SelectOption, TableColumn, ...), and it cuts a union short at `/* +164 more */`.
+- `guidelines/registry.md` is written by `npm run build` from `app-registry.js` (the `{{registry:…}}` placeholders in `scripts/build-guidelines.mjs`), so the app table needs no hand edit when a key is added.
+- Still only in the retired hand-built artifact, and not ported: a usage note and contrast ratio on each token, the type scale as token groups (`type.groups` is empty here; `guidelines/type-scale.md` covers it in prose), and the Cover card. The converter writes `tokens.json`, so those would be converter work.

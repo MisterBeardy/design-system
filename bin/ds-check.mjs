@@ -2,10 +2,14 @@
 // ds-check: counts the values an app hard-codes where the design system has a
 // token, and fails when a count goes up.
 //
-//   npx ds-check                 check the current directory against ds-check.json
-//   npx ds-check --update        write the current counts as the new baseline
-//   npx ds-check --list colours  print every line with a hit of one kind
-//   npx ds-check --list colours src/app   the same, for one folder
+//   npx --no -- ds-check                 check the current directory against ds-check.json
+//   npx --no -- ds-check --update        write the current counts as the new baseline
+//   npx --no -- ds-check --list colours  print every line with a hit of one kind
+//   npx --no -- ds-check --list colours src/app   the same, for one folder
+//
+// (--no keeps npx from fetching a package called "ds-check" from the public
+// registry when this one isn't installed; with --no there, the "--" is what
+// hands the flags to ds-check.)
 //
 // It is a ratchet, not a gate: an app adopts it with whatever counts it has
 // today, and from then on a pull request can lower a count but not raise it.
@@ -21,15 +25,18 @@
 //   radii      border-radius / borderRadius with a number, rounded-[6px]
 //
 // Not counted: a custom property being defined (`--brand: #123456;` is a
-// token, which is the point), comments, and anything switched off:
+// token, which is the point), comments, an issue number in a sentence
+// ("fixed in #138", outside CSS files), and anything switched off:
 //   a line containing              ds-check-ignore
 //   lines between                  ds-check-disable  and  ds-check-enable
 //
 // ds-check.json (all keys optional):
 //   { "include": ["src", "app"], "ignore": ["src/legacy/"], "baseline": {...},
 //     "files": {...} }
-// `include` is what gets checked (default: everything); `baseline` and
-// `files` are written by --update. Exit codes: 0 passed, 1 a count changed,
+// `include` is what gets checked (default: everything), folders or single
+// files; `ignore` is paths and folders left out ("docs/", and "docs/**" means
+// the same; no other wildcard). `baseline` and `files` are written by
+// --update. Exit codes: 0 passed, 1 a count changed,
 // 2 the check could not run. No dependencies.
 
 import { readdir, readFile, writeFile, stat } from "node:fs/promises";
@@ -94,7 +101,7 @@ function fail(message) {
   process.exit(2);
 }
 
-async function* walk(dir, root, ignore) {
+async function* walk(dir, root, ignored) {
   let entries;
   try {
     entries = await readdir(dir, { withFileTypes: true });
@@ -106,9 +113,9 @@ async function* walk(dir, root, ignore) {
     if (e.name.startsWith(".")) continue;
     const path = join(dir, e.name);
     const rel = relative(root, path).split(sep).join("/");
-    if (ignore.some((prefix) => rel === prefix || rel.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`))) continue;
+    if (ignored(rel)) continue;
     if (e.isDirectory()) {
-      if (!SKIP_DIRS.has(e.name)) yield* walk(path, root, ignore);
+      if (!SKIP_DIRS.has(e.name)) yield* walk(path, root, ignored);
     } else if (e.isFile() && EXTENSIONS.has(extname(e.name)) && !SKIP_FILE.test(e.name)) {
       // Symbolic links are not followed, and a file that can't be read is skipped.
       const size = await stat(path).then((st) => st.size, () => Infinity);
@@ -124,7 +131,36 @@ function stripComments(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/<!--[\s\S]*?-->/g, blank).replace(/\{#[\s\S]*?#\}/g, blank);
 }
 
-function scan(src) {
+// "#138" is a legal colour and, far more often outside a stylesheet, an issue
+// number. A short all-digit "#" is read as a reference when it sits in a
+// sentence: after a plain word ("fixed in #138") or in brackets of its own
+// ("(#138)"). It is still a colour after "=", ",", a quote or a function's
+// "(", anywhere in a declaration's value ("border: 1px solid #333",
+// "background: url(a.png) no-repeat #333"), and after another colour or a
+// length ("#fff #000", "0 2px #000"). So this stops counting prose, not
+// styles; where it can't tell ("Note: fixed in #138" in JSX text) it counts.
+const CSS_BEFORE_COLOUR = /^(?:#[\da-f]+|solid|dashed|dotted|double|groove|ridge|inset|outset|none|transparent|currentcolor|-?[\d.]+[a-z%]{0,4})$/i;
+function isIssueRef(text, index, match) {
+  if (!/^#\d{3,4}$/.test(match)) return false;
+  const before = text.slice(0, index);
+  const prev = before.trimEnd();
+  if (!prev) return false;
+  const last = prev[prev.length - 1];
+  if (last === "(") return !/[\w-]$/.test(prev.slice(0, -1));
+  if (before.length === prev.length) return false;
+  // Inside "property: value", with nothing closing the value yet.
+  if (/[\w-]\s*:[^;{}"'`<>]*$/.test(before)) return false;
+  // The same in a style object, where the value is quoted:
+  // { background: "url(a.png) no-repeat #333" }. Only for properties that
+  // take a colour, or { label: "Fixed in #138" } would count again.
+  if (/\b(?:background[\w-]*|border[\w-]*|outline[\w-]*|text-?decoration[\w-]*|(?:box|text)-?shadow|column-?rule[\w-]*|[\w-]*color|fill|stroke|filter)["']?\s*:\s*["'`][^"'`]*$/i.test(before)) return false;
+  // Ending a declaration whose property is on an earlier line.
+  if (/^\s*(?:!important\s*)?;/.test(text.slice(index + match.length))) return false;
+  const word = prev.match(/#?[\w%.-]+$/)?.[0];
+  return word != null && !CSS_BEFORE_COLOUR.test(word);
+}
+
+function scan(src, isStylesheet = false) {
   const hits = [];
   let off = false;
   const lines = stripComments(src).split("\n");
@@ -147,7 +183,10 @@ function scan(src) {
       .replace(/["']--[\w-]+["']\s*:\s*(["'`])[^"'`]*\1/g, " ");
     for (const kind of KINDS) {
       for (const re of RULES[kind]) {
-        for (const _ of t.matchAll(re)) hits.push({ kind, line: i + 1, text: t.length > 110 ? `${t.slice(0, 107)}...` : t });
+        for (const m of t.matchAll(re)) {
+          if (kind === "colours" && !isStylesheet && isIssueRef(t, m.index, m[0])) continue;
+          hits.push({ kind, line: i + 1, text: t.length > 110 ? `${t.slice(0, 107)}...` : t });
+        }
       }
     }
   }
@@ -172,20 +211,38 @@ try {
   if (e.code !== "ENOENT") fail(`Could not read ${opts.config}: ${e.message}`);
 }
 const dirs = opts.dirs.length ? opts.dirs : config.include?.length ? config.include : ["."];
+// An entry is a folder, or one file (an index.html beside src/).
+const isFile = new Map();
 for (const dir of dirs) {
-  if (!(await stat(join(root, dir)).then((st) => st.isDirectory(), () => false))) fail(`ds-check: there is no folder "${dir}" here. Check "include" in ${opts.config}.`);
+  const st = await stat(join(root, dir)).catch(() => null);
+  if (!st || !(st.isDirectory() || st.isFile())) fail(`ds-check: there is no folder or file "${dir}" here. Check "include" in ${opts.config}.`);
+  if (st.isFile() && !EXTENSIONS.has(extname(dir))) fail(`ds-check: "${dir}" is not a kind of file ds-check reads (${[...EXTENSIONS].join(" ")}). Check "include" in ${opts.config}.`);
+  if (st.isFile() && st.size > MAX_BYTES) fail(`ds-check: "${dir}" is over ${MAX_BYTES / 1000} kB, which ds-check takes for generated output and doesn't read. Check "include" in ${opts.config}.`);
+  isFile.set(dir, st.isFile());
 }
-const ignore = (config.ignore ?? []).map((p) => p.replace(/^\.\//, ""));
+// `ignore` is path prefixes. "docs/**" and "docs/*" are accepted as "docs/";
+// any other "*" would match nothing and say nothing, so it stops the run.
+// "[", "]", "(" and ")" are ordinary here: route folders are named with them.
+const ignore = (config.ignore ?? []).map((p) => p.replace(/^\.\//, "").replace(/\/\*{1,2}$/, "/"));
+const wild = ignore.find((p) => p.includes("*"));
+if (wild) fail(`ds-check: "ignore" takes folders and files, not patterns: "${wild}". Write the folder ("docs/") or the file's path. Check ${opts.config}.`);
+const ignored = (rel) => ignore.some((prefix) => rel === prefix || rel.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`));
 
 const totals = Object.fromEntries(KINDS.map((k) => [k, 0]));
 const files = {};
 const seen = new Set();
+// A file named in `include` is read even where a walk would skip it (a
+// *.test.* name, a public/ folder): naming it is asking for it.
+async function* one(path, root) {
+  const rel = relative(root, path).split(sep).join("/");
+  if (!ignored(rel)) yield [path, rel];
+}
 for (const dir of dirs) {
-  for await (const [path, rel] of walk(join(root, dir), root, ignore)) {
+  for await (const [path, rel] of isFile.get(dir) ? one(join(root, dir), root) : walk(join(root, dir), root, ignored)) {
     // Overlapping folders in `include` must not count a file twice.
     if (seen.has(rel)) continue;
     seen.add(rel);
-    const hits = scan(await readFile(path, "utf8").catch(() => ""));
+    const hits = scan(await readFile(path, "utf8").catch(() => ""), /\.s?css$/.test(path));
     if (!hits.length) continue;
     const counts = {};
     let listed = 0;
@@ -221,7 +278,7 @@ if (opts.update) {
 if (!config.baseline) {
   const worst = Object.entries(files).map(([f, c]) => [f, Object.values(c).reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]).slice(0, 10);
   if (worst.length) console.log(`\nMost hits:\n${worst.map(([f, n]) => `  ${pad(n)}  ${f}`).join("\n")}`);
-  console.log(`\nNo baseline yet. Run "npx ds-check --update" and commit ${opts.config}.`);
+  console.log(`\nNo baseline yet. Run "npx --no -- ds-check --update" and commit ${opts.config}.`);
   process.exit(0);
 }
 
@@ -239,12 +296,12 @@ if (up.length) {
       .filter(([, now, was]) => now > was)
       .sort((a, b) => b[1] - b[2] - (a[1] - a[2]));
     for (const [f, now, was] of rose.slice(0, 15)) console.error(`  ${f}: ${was} to ${now}`);
-    console.error(`  See them all: npx ds-check --list ${kind}`);
+    console.error(`  See them all: npx --no -- ds-check --list ${kind}`);
   }
   console.error(`\nds-check failed. Replace the new values with tokens. If one really has no token (a colour that is data, a brand asset), mark its line "ds-check-ignore" and say why.`);
   process.exit(1);
 }
 if (down.length) {
-  console.error(`\nLower than the baseline: ${down.join(", ")}. Good. Run "npx ds-check --update" and commit ${opts.config} in this pull request, so the next one can't add them back.`);
+  console.error(`\nLower than the baseline: ${down.join(", ")}. Good. Run "npx --no -- ds-check --update" and commit ${opts.config} in this pull request, so the next one can't add them back.`);
   process.exit(1);
 }

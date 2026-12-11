@@ -1,19 +1,20 @@
 # MisterBeardy Design System — how to build with it
 
-A small React kit (26 components) with a flat, calm, Apple-HIG-grouped-list
+A small React kit (39 components) with a flat, calm, Apple-HIG-grouped-list
 visual language. Inline styles reading CSS custom properties — **no utility
 classes, no provider, no build step required.**
 
 ## Setup (do this once)
 
-1. **Import the stylesheet.** Everything visual comes from `styles.css` and its
-   `@import` closure (`tokens/*.css` + `_ds_bundle.css`). Without it, components
-   render as unstyled boxes — the tokens they read are undefined.
+1. **Load the stylesheet.** Everything visual comes from `components/bundle.css`
+   (the tokens and the component rules, joined). Without it, components render
+   as unstyled boxes — the tokens they read are undefined.
 2. **Tint the page.** Set the app background to `var(--bg)` (a warm off-white
    `#f6f5f3`, never pure white). The system is deliberately **flat — no
    shadows**; depth comes entirely from the `--surface`/`--bg` contrast plus 1px
-   borders. (Only four things float over the page and carry a shadow token:
-   a `Sheet`, a `Popover`, a `Dialog` and a `Toast`. The translucent `TabBar` has none.)
+   borders. (Only what floats over the page carries a shadow token: a `Sheet`, a
+   `Popover`, a `Dialog`, an open `Menu` and a `Toast`. A `Tooltip` and the
+   translucent `TabBar` have none.)
    A `Group` or `Card` on a white page looks like it's floating; the
    fix is the page background, not a shadow.
 3. **Dark mode** is `[data-theme="dark"]` on a root element — every token has a
@@ -38,19 +39,25 @@ CSS). Components carry their own look; you compose them and space them.
 | Surfaces | `--bg` `--surface` `--surface-alt` `--border` `--border-soft` `--hairline` |
 | Text | `--text-ink` `--text-muted` |
 | Accent slot (per-app) | `--accent` `--accent-soft` `--accent-text` `--on-accent` (text or glyph on a solid accent) |
-| On-colours | `--on-success` `--on-warning` `--on-danger` `--on-neutral` (glyph on that solid fill) |
-| Status (app-agnostic) | `--success[-soft/-text]` `--warning[-soft/-text]` `--danger[-soft/-text]` |
+| On-colours | `--on-success` `--on-warning` `--on-danger` `--on-info` `--on-neutral` (glyph on that solid fill) |
+| Status (app-agnostic) | `--success[-soft/-text]` `--warning[-soft/-text]` `--danger[-soft/-text]` `--info[-soft/-text]` (information that isn't an outcome: a hint, a note, "new") |
 | Data (categories, series) | `--data-1`…`--data-6` (in that order), `--on-data` (glyph on a data fill) |
 | Ramp (counts, density) | `--ramp-1` (least) … `--ramp-7` (most) |
 | Fonts | `--font-display` (Space Grotesk), `--font-mono` (JetBrains Mono) |
 | Type shorthands | `--type-display` `--type-heading` `--type-subhead` `--type-body` `--type-label` `--type-section` `--type-row-label` `--type-row-sub` `--type-row-value` `--type-stat` `--type-stat-label` `--type-message-title` `--type-message` `--type-page-sub` `--type-tab` |
 | Spacing | `--space-1`…`--space-6` |
 | Chrome | `--header-height` (a sticky offset under `PageHeader`), `--tabbar-height` (the room a list leaves above `TabBar`) |
+| Page | `--page-narrow` `--page` `--page-wide` (the three column widths `PageShell` offers), `--page-gutter` |
+| Breakpoints | `--bp-tablet` `--bp-desktop` (write the number in a media query: a custom property doesn't work there) |
+| Layers | `--layer-sticky` `--layer-sheet` `--layer-dialog` `--layer-popover` `--layer-toast` (an overlay's `z-index`, never a number of your own) |
 | Radius | `--radius-sm` `--radius-md` `--radius-lg` `--radius-card` `--radius-pill` `--radius-xl` |
 | Tracking | `--tracking-caps` `--tracking-label` `--tracking-stat` |
 
 **The `--accent` is a slot** — each app overrides `--accent`/`--accent-soft`/
 `--accent-text` with its own hue; everything else is identical across apps.
+**Designing for a named app? Use its row in `guidelines/registry.md`**: its
+accent, and the order it takes the data colours in. How an app is put on the
+system is in `guidelines/adopting.md`.
 Status tokens are **never** overridden, so a "PAID" chip reads the same
 everywhere. Color lives on small elements (a `GlyphTile`, a `Chip`), never as a
 surface wash — that keeps color meaningful. (One exception: a `Banner`, whose
@@ -63,18 +70,22 @@ tint is the message.)
   padding so separators inset to the label edge — don't wrap rows in a padded div.
 - **`GlyphTile` carries color, holds an `Icon`** at 13px (never an emoji — the
   system bans emoji in chrome). `Icon name=…` draws the house glyphs: `check`
-  `close` `plus` `chevron-right` `chevron-down` `alert` `info` `inbox` `search`
-  `calendar` `pin` `map` `bolt` `ruler` `thermometer` `trophy`; 16px beside text. `tone` = semantic state; `data={1…6}` = a category
+  `close` `plus` `more` `chevron-right` `chevron-left` `chevron-down` `alert`
+  `info` `inbox` `search` `calendar` `pin` `map` `bolt` `ruler` `thermometer`
+  `trophy`; 16px beside text. `tone` = semantic state; `data={1…6}` = a category
   from the data palette. Charts colour series with `var(--data-1)` …
   `var(--data-6)` in that order and counts with `var(--ramp-1)` (least) …
   `var(--ramp-7)` (most); never the accent or a status colour for data.
 - **`Switch`** is on/off *now* (track goes `--success`, not accent). **`Segmented`**
   is "one of a few peers" (3–4 max). **`Chip`** is `mono` uppercase for status.
 - One headline metric per screen sets `accent` on `StatTile`/`StatStrip`.
-- **Elevation is three components, nothing else.** `Dialog` is a centred modal panel for a confirmation or a short form, the only thing that dims the page. `Sheet` is a panel over live
+- **A panel over the page is one of three components.** `Dialog` is a centred modal
+  panel for a confirmation or a short form, the only thing that dims the page.
+  `Sheet` is a panel over live
   content (a map, a video): translucent, never dims what's behind, not modal.
   `Popover` is a small panel anchored to its trigger (`trigger={<Button …/>}`),
-  focus trapped, Escape closes. Everything else stays flat — no shadows.
+  focus trapped, Escape closes. An open `Menu` and a `Toast` take the Popover's
+  shadow; a `Tooltip` has none. Everything else stays flat — no shadows.
 - **Forms are grouped lists.** Each input is a `Field` row in a `Group`
   (`<Field label="Trip name"><Input … /></Field>`; also `Select`, `Textarea`);
   Field draws the control bare and wires the label, `aria-invalid` and
@@ -95,15 +106,24 @@ tint is the message.)
   `Sheet` because the list runs under it, with `--accent-text` on the current
   tab and nothing else; the scrolling area above needs
   `calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px))` at its foot.
+- **A desktop page is three more.** `PageShell` is the column the page sits in
+  (its width, gutter and section gap; it draws nothing), `PageHeading` is the
+  page's title and actions, and `SideNav` is the places in one part of the app
+  down its side (it becomes a plain list on a phone).
+- **Records compared down a column are a `Table`**; a list of things you tap
+  into stays a `Group` of `Row`s. `Tabs` split one page into sections; a
+  `Menu` is a list of actions behind a button; a `Badge` is a count or a dot
+  on a control, never a word (that is a `Chip`).
 
 ## Where the truth lives
 
-- `styles.css` → `tokens/*.css` (the token definitions) and `_ds_bundle.css`
-  (the rules that need real selectors: Row separators and hover, the focus
-  rings, the Switch and Checkbox inputs, the Sheet's and TabBar's glass, the
-  Toolbar's sideways scroll, the Skeleton's pulse, and touch targets).
-- Per component: `components/core/<Name>/<Name>.prompt.md` (usage + intent, hand
-  written) and `<Name>.d.ts` (the props contract).
+- `components/bundle.css`: the token definitions plus the rules that need real
+  selectors (Row separators and hover, the focus rings, the Switch and Checkbox
+  inputs, the Sheet's and TabBar's glass, the Toolbar's sideways scroll, the
+  Skeleton's pulse, and touch targets). `tokens.css` and `tokens.json` list the
+  tokens on their own.
+- Per component: `components/<Name>/README.md` (usage and intent, hand
+  written) and `components/index.d.ts` (every `<Name>Props`, the props contract).
 
 ## One idiomatic snippet
 

@@ -57,7 +57,7 @@
 
   /* The glyph on a solid status fill (GlyphTile tone=…) and the Switch knob
      when on. Glyphs are marks, so 3:1 is their floor: white clears it on
-     every light fill (warning is the tightest at 3.4). --on-neutral sits on
+     every light fill (warning is the tightest at 3.3). --on-neutral sits on
      the neutral tile, which is filled with --text-muted. */
   --on-success:   #ffffff;
   --on-warning:   #ffffff;

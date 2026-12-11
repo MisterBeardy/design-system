@@ -32,7 +32,20 @@
     "ErrorState": "components/core/ErrorState.prompt.md",
     "PageHeader": "components/core/PageHeader.prompt.md",
     "Toolbar": "components/core/Toolbar.prompt.md",
-    "TabBar": "components/core/TabBar.prompt.md"
+    "TabBar": "components/core/TabBar.prompt.md",
+    "Badge": "components/core/Badge.prompt.md",
+    "Dialog": "components/core/Dialog.prompt.md",
+    "Menu": "components/core/Menu.prompt.md",
+    "PageHeading": "components/core/PageHeading.prompt.md",
+    "PageShell": "components/core/PageShell.prompt.md",
+    "Progress": "components/core/Progress.prompt.md",
+    "SearchField": "components/core/SearchField.prompt.md",
+    "SideNav": "components/core/SideNav.prompt.md",
+    "Slider": "components/core/Slider.prompt.md",
+    "Swatches": "components/core/Swatches.prompt.md",
+    "Table": "components/core/Table.prompt.md",
+    "Tabs": "components/core/Tabs.prompt.md",
+    "Tooltip": "components/core/Tooltip.prompt.md"
   },
   "overrides": {
     "Input": {
@@ -52,6 +65,45 @@
     },
     "Toolbar": {
       "cardMode": "column"
+    },
+    "Dialog": {
+      "cardMode": "single",
+      "primaryStory": "Confirm",
+      "viewport": "700x420"
+    },
+    "Table": {
+      "cardMode": "column"
+    },
+    "Tooltip": {
+      "cardMode": "single",
+      "primaryStory": "IconButton",
+      "viewport": "700x160"
+    },
+    "PageHeading": {
+      "cardMode": "column"
+    },
+    "PageShell": {
+      "cardMode": "column"
+    },
+    "SideNav": {
+      "cardMode": "column"
+    },
+    "Badge": {
+      "cardMode": "column"
+    },
+    "Slider": {
+      "cardMode": "column"
+    },
+    "Swatches": {
+      "cardMode": "column"
+    },
+    "Tabs": {
+      "cardMode": "column"
+    },
+    "Menu": {
+      "cardMode": "single",
+      "primaryStory": "InvoiceActions",
+      "viewport": "700x320"
     }
   },
   "readmeHeader": ".design-sync/conventions.md",

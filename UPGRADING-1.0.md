@@ -66,12 +66,12 @@ v0.6.0 skips everything marked before 0.6.0 or earlier.
 
 ## 2. Move the pin
 
-Install the latest release by its tag (v1.6.0 as this is written; the newest
+Install the latest release by its tag (v1.7.0 as this is written; the newest
 is at the top of `CHANGELOG.md`). This one command both installs it and
 rewrites the pin in `package.json`:
 
 ```sh
-npm install github:MisterBeardy/design-system#v1.6.0
+npm install github:MisterBeardy/design-system#v1.7.0
 ```
 
 (`pnpm add` or `yarn add` with the same argument, if you use those.)
@@ -84,7 +84,7 @@ Don't only edit the tag in `package.json` and run `npm install`. For a
 GitHub dependency, npm keeps the commit recorded in `package-lock.json`,
 reports "up to date", and leaves you on the old version. Check what you
 have with `npm ls @misterbeardy/design-system`: it should say the version
-you asked for (`1.6.0`).
+you asked for (`1.7.0`).
 
 To try 1.0 before it's released, install a beta instead (`#v1.0.0-beta.1`);
 the steps are the same.

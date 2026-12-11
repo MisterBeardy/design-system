@@ -43,5 +43,5 @@ It is bridged, not ripped out.
 ## Keeping it that way
 
 - **Deploys pin a release tag**: `github:MisterBeardy/design-system#vX.Y.Z`. A `file:` link is for local work and breaks cloud builds. `CHANGELOG.md` has the Upgrading notes for each release.
-- **`ds-check` runs in CI.** It ships with the package and counts four kinds of hard-coded value in the app's source: colours written out, Tailwind's own palette classes, numeric font sizes and numeric radii. It fails when a count goes up, and when one goes down until `npx ds-check --update` records the new baseline, so a gain is locked in by the change that made it. A real exception takes a `ds-check-ignore` comment that says why.
+- **`ds-check` runs in CI.** It ships with the package and counts four kinds of hard-coded value in the app's source: colours written out, Tailwind's own palette classes, numeric font sizes and numeric radii. It fails when a count goes up, and when one goes down until `npx --no -- ds-check --update` records the new baseline, so a gain is locked in by the change that made it. A real exception takes a `ds-check-ignore` comment that says why.
 - **The app's CLAUDE.md records it**: how the package is installed, the accent key, the dark-mode bridge, the framework bridge, and which of the two stylesheets it imports.

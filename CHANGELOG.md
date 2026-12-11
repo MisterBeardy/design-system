@@ -20,8 +20,8 @@ under its version (see `CONTRIBUTING.md`).
   short form of `ADOPTING.md`. Both are for whoever designs for one named app.
 - **`ds-vendor`, for an app that can't install the package** (#166): a
   Python app or a static site. `ds-vendor <folder>` copies the stylesheets,
-  `fonts/` and the icons the app names into the folder at the package's own
-  paths, heads each stylesheet with the version, and writes a `vendor.json`
+  `fonts/`, the icons the app names and, with `--registry`,
+  `app-registry.js` into the folder at the package's own paths, heads each stylesheet with the version, and writes a `vendor.json`
   of hashes. Run again with a newer tag, it moves the folder to that
   release. `ds-vendor --check <folder>` is the CI step: it fails when a file
   was edited by hand or is missing, when the folder holds a file that isn't

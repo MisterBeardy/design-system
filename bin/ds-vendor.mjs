@@ -5,6 +5,7 @@
 //
 //   npx --yes -p github:MisterBeardy/design-system#vX.Y.Z ds-vendor static/vendor/design-system
 //   npx --yes -p github:MisterBeardy/design-system#vX.Y.Z ds-vendor static/vendor/design-system --icons check,close
+//   npx --yes -p github:MisterBeardy/design-system#vX.Y.Z ds-vendor static/vendor/design-system --registry
 //   npx --yes -p github:MisterBeardy/design-system#vX.Y.Z ds-vendor --check static/vendor/design-system
 //
 // The folder gets the same paths the package has, so the files find each
@@ -15,6 +16,10 @@
 // Icons: the ones already in <folder>/icons are refreshed, and --icons adds
 // more by name ("--icons all" for every one). A first run without --icons
 // copies none. To drop an icon, delete its file and run ds-vendor again.
+//
+// --registry also copies app-registry.js, for a page that works out an
+// accent in the browser (accentCssFor). Once it is in the folder a later run
+// refreshes it, like an icon.
 //
 // vendor.json, written beside the files, records the version and a hash of
 // each file. Running ds-vendor again moves the folder to the version being
@@ -38,6 +43,7 @@ import { fileURLToPath } from "node:url";
 const PKG = fileURLToPath(new URL("..", import.meta.url));
 const MANIFEST = "vendor.json";
 const ENTRIES = ["styles.css", "styles-without-fonts.css"];
+const REGISTRY = "app-registry.js";
 
 function fail(message) {
   console.error(message);
@@ -45,11 +51,12 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const opts = { check: false, icons: null, folder: null, help: false };
+  const opts = { check: false, icons: null, registry: false, folder: null, help: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--help" || a === "-h") opts.help = true;
     else if (a === "--check") opts.check = true;
+    else if (a === "--registry") opts.registry = true;
     else if (a === "--icons") {
       const v = argv[++i];
       if (v == null || v.startsWith("--")) fail('--icons needs a list of names, like "--icons check,close", or "--icons all".');
@@ -59,7 +66,7 @@ function parseArgs(argv) {
     else opts.folder = a;
   }
   if (!opts.help && opts.folder == null) fail("Which folder? For example: ds-vendor static/vendor/design-system");
-  if (opts.check && opts.icons) fail("--icons chooses what to copy; it has no meaning with --check.");
+  if (opts.check && (opts.icons || opts.registry)) fail("--icons and --registry choose what to copy; they have no meaning with --check.");
   return opts;
 }
 
@@ -80,7 +87,7 @@ async function fromPackage(path) {
 }
 
 // What the folder should hold for this version: path -> bytes.
-async function produce(version, iconNames) {
+async function produce(version, iconNames, registry) {
   const header = Buffer.from(`/* vendored from @misterbeardy/design-system v${version} — do not hand-edit; refresh with ds-vendor */\n`);
   const out = new Map();
   // The two entry points and every stylesheet they import, however deep.
@@ -98,6 +105,7 @@ async function produce(version, iconNames) {
     }
   }
   for (const [p, buf] of css) out.set(p, Buffer.concat([header, buf]));
+  if (registry) out.set(REGISTRY, Buffer.concat([header, await fromPackage(REGISTRY)]));
   for (const f of (await readdir(join(PKG, "fonts"))).filter((f) => !f.startsWith("."))) out.set(`fonts/${f}`, await fromPackage(`fonts/${f}`));
   for (const name of iconNames) out.set(`icons/${name}.svg`, await fromPackage(`icons/${name}.svg`));
   return out;
@@ -203,7 +211,7 @@ if (opts.check) {
     const names = iconsIn(Object.keys(listed));
     const unknown = names.filter((n) => !available.includes(n));
     for (const n of unknown) problems.push(`icons/${n}.svg is not an icon of v${pkg.version}`);
-    const want = await produce(pkg.version, names.filter((n) => available.includes(n)));
+    const want = await produce(pkg.version, names.filter((n) => available.includes(n)), Object.hasOwn(listed, REGISTRY));
     for (const [p, buf] of want) {
       if (!(p in listed)) problems.push(`${p} is part of v${pkg.version} and ${MANIFEST} doesn't list it`);
       else if (listed[p] !== sha(buf)) problems.push(`${p} in ${MANIFEST} is not v${pkg.version}'s file`);
@@ -236,7 +244,7 @@ if (badKept.length) {
     `If it is the app's own icon, keep it outside this folder; if the system renamed it, delete it and name the new one with --icons. Nothing was changed.`);
 }
 
-const want = await produce(pkg.version, wanted);
+const want = await produce(pkg.version, wanted, opts.registry || present.some((f) => f.path === REGISTRY));
 // First, what an earlier version put here and this one doesn't have. A disk
 // that ignores case would otherwise lose a file the system only re-cased.
 const wantedLower = new Set([...want.keys()].map((p) => p.toLowerCase()));

@@ -188,7 +188,9 @@ declared on a descendant, and every descendant then inherits the broken value.
   each stylesheet headed with the version it came from, and a `vendor.json`
   with a hash of every file. Link `styles.css` from the page and commit the
   whole folder. Icons are copied by name: `--icons` adds some (`--icons all`
-  for every one), and a later run refreshes the ones already there.
+  for every one), and a later run refreshes the ones already there. A page
+  that works out an accent in the browser adds `--registry` once, which
+  copies `app-registry.js` too.
 - **To move to a new release, run the same command with the new tag.** It
   rewrites what changed and removes what the system no longer has.
 - **Never edit the copy.** Overrides (the accent block, the app's own rules)

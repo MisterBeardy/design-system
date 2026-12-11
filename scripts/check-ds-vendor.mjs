@@ -132,6 +132,19 @@ try {
   expect(r.status === 0 && "icons/search.svg" in hm.files && Object.keys(hm.files).filter((p) => p.startsWith("icons/")).length === 1, "a hand-made folder is refreshed and keeps the icons it had");
   expect(run("--check", "hand").status === 0, "and then passes --check");
 
+  // The registry comes only when asked for, then stays.
+  expect(!existsSync(join(dir, "v/app-registry.js")), "app-registry.js is not copied unless asked for");
+  r = run("reg", "--registry");
+  const regText = await read("reg/app-registry.js");
+  expect(r.status === 0 && regText.startsWith("/* vendored from @misterbeardy/design-system v") && regText.slice(regText.indexOf("\n") + 1) === readFileSync(join(root, "app-registry.js"), "utf8"), "--registry copies app-registry.js under the version line");
+  const reg = await import(join(dir, "reg/app-registry.js"));
+  expect(typeof reg.accentCssFor === "function" && reg.accentCssFor("idrovewhere").includes("--accent"), "the copied registry still loads and answers");
+  expect(run("--check", "reg").status === 0, "--check passes with the registry in the folder");
+  await writeFile(join(dir, "reg/app-registry.js"), regText.replace("256", "12"));
+  expect(run("--check", "reg").status === 1, "--check fails on an edited registry");
+  r = run("reg");
+  expect(r.status === 0 && (await read("reg/app-registry.js")) === regText, "a later run refreshes the registry without being told");
+
   // --icons all, and names that don't exist.
   r = run("all", "--icons", "all");
   const iconCount = (await readdir(join(root, "icons"))).filter((f) => f.endsWith(".svg")).length;

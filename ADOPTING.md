@@ -396,7 +396,7 @@ Uses @misterbeardy/design-system (github.com/MisterBeardy/design-system).
 - Before UI work, read node_modules/@misterbeardy/design-system/readme.md —
   especially "Visual language" — and the .prompt.md beside each component used.
 - Never copy tokens; never hardcode a color that exists as a token.
-- CI runs `npx ds-check`; ds-check.json holds the baseline. Lower it, never raise it.
+- CI runs `npx --no -- ds-check`; ds-check.json holds the baseline. Lower it, never raise it.
 ```
 
 ## 8. Show it off: the presskit
@@ -456,23 +456,31 @@ and fails when any count goes up:
 It is a ratchet, not a gate. The app starts from whatever it has today:
 
 ```sh
-npx ds-check            # prints the counts and, before there is a baseline, the ten worst files
-npx ds-check --update   # writes ds-check.json; commit it
+npx --no -- ds-check            # prints the counts and, before there is a baseline, the ten worst files
+npx --no -- ds-check --update   # writes ds-check.json; commit it
 ```
+
+Write it that way every time. `--no` stops npx from downloading: without it,
+when the package isn't installed (a failed `npm ci`, a fresh clone), npx
+fetches whatever package is called `ds-check` on the public registry and runs
+it. The `--` goes with it: once `--no` is there, npx (npm 10) takes the
+flags that follow for itself, so `npx --no ds-check --update` runs a plain
+check and never writes the baseline.
 
 Then add one step to the app's CI, after `npm ci`:
 
 ```yaml
-- run: npx ds-check
+- run: npx --no -- ds-check
 ```
 
 From then on a pull request can lower a count but not raise it. A failure
 names the kind, the files that went up and the tokens to use instead.
-`npx ds-check --list colours` prints every line that has one, with its file
+`npx --no -- ds-check --list colours` prints every line that has one, with
+its file
 and line number (add a folder to narrow it: `--list colours src/app`).
 
 A count that went down fails as well, until the new baseline is committed:
-run `npx ds-check --update` in the pull request that did the work. That is
+run `npx --no -- ds-check --update` in the pull request that did the work. That is
 what locks the gain in; otherwise the next pull request could add the same
 number back.
 
@@ -487,6 +495,13 @@ What it leaves alone, and how to tell it about the rest:
   `*.test.*`, `*.spec.*`, `*.stories.*`, `*.min.*`, hidden folders and
   symbolic links. A `tests/` or `e2e/` folder is checked unless you list it
   in `ignore`.
+- **An issue number in a sentence.** `#138` is a legal colour, but in a
+  string or in JSX text it is nearly always a reference ("fixed in #138",
+  "(#1390)"). A short all-digit `#` after a plain word, or in brackets of its
+  own, is not counted. It still is after `=`, a comma, a quote or a
+  function's bracket, anywhere in a declaration's value (`"#333"`,
+  `border: 1px solid #333`, `linear-gradient(#111, #222)`), and always in a
+  `.css` or `.scss` file. Where it can't tell, it counts.
 - **Real exceptions.** A colour that is data (a team's kit colour from an
   API), or a brand asset. Put `ds-check-ignore` in a comment on that line and
   say why, or wrap a block in `ds-check-disable` and `ds-check-enable`
@@ -498,12 +513,17 @@ What it leaves alone, and how to tell it about the rest:
   { "include": ["src", "app"], "ignore": ["docs/", "src/emails/"] }
   ```
 
-  `include` is what the baseline covers. A folder named there that doesn't
-  exist stops the check with an error, so a renamed `src/` can't pass as
-  "nothing found".
+  `include` is what the baseline covers: folders, or single files
+  (`"index.html"`). An entry that doesn't exist stops the check with an
+  error, so a renamed `src/` can't pass as "nothing found". `ignore` is
+  folders and file paths, matched from the start of the path. `"docs/**"`
+  is read as `"docs/"`; any other `*` (`"**/*.html"`) stops the check,
+  because it would match nothing and say nothing. A named file over 600 kB
+  stops it too.
 
 The counts come from patterns, not a parser, so they are close, not exact.
 That is enough for a ratchet, which only needs the same answer for the same
 code. An app that doesn't install the package with npm (it copies the CSS in)
 runs the script from a checkout or with
-`npx --package=github:MisterBeardy/design-system#vX.Y.Z ds-check`.
+`npx --yes --package=github:MisterBeardy/design-system#vX.Y.Z -- ds-check`
+(there the download is the point, and it names this repository and a tag).

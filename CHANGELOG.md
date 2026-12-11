@@ -19,8 +19,37 @@ under its version (see `CONTRIBUTING.md`).
   `npm run build`, so it can't disagree with the registry. The second is the
   short form of `ADOPTING.md`. Both are for whoever designs for one named app.
 
+### Upgrading
+
+- **`ds-check` stops counting issue numbers as colours** (below), so an
+  app's `colours` count can fall when it moves to this release, and a count
+  under the baseline fails until it is recorded. Run
+  `npx --no -- ds-check --update` in the pull request that moves the pin and
+  commit `ds-check.json`. Of the seven apps that run it today only
+  IdleAirportManager changes (27 to 22).
+- **Run the check as `npx --no -- ds-check`**, in CI and by hand (#164).
+  Plain `npx ds-check` downloads and runs whatever package has that name on
+  the public registry when this one isn't installed. Change the CI step in
+  any app that still has the short form.
+- **A `*` in `ds-check.json`'s `ignore` now stops the check**, except a
+  trailing `"docs/**"` or `"docs/*"`, which is read as `"docs/"`. Neither
+  form ever matched anything, so an app that has `"docs/**"` today will see
+  its counts fall now that the folder is really left out: record them with
+  `--update` in the same pull request. None of the seven apps has one.
+
 ### Fixed
 
+- **`ds-check` no longer counts an issue number as a colour** (#165).
+  `"Fixed in #138"` or `(#1390)` in a string or in JSX text was a hit,
+  because `#138` is also a legal colour. A short all-digit `#` after a plain
+  word, or in brackets of its own, is now left out, outside `.css` and
+  `.scss` files. `"#333"`, `border: 1px solid #333` and
+  `linear-gradient(#111, #222)` still count, and so does anything it can't
+  tell apart.
+- **`ds-check.json`'s `include` takes single files** (#165), such as an
+  `index.html` beside `src/`. It used to stop with "there is no folder".
+- **`ds-check`'s own messages and `ADOPTING.md` give the command as
+  `npx --no -- ds-check`** (#164), and say why.
 - **Docs.** `elevation.md` had its Layers section twice; `Popover`'s anchored
   example passed Button an `icon` prop it doesn't have; `UPGRADING-1.0.md`
   told an app to pin v1.1.0, and now says to read the later releases'

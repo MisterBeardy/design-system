@@ -175,23 +175,62 @@ declared on a descendant, and every descendant then inherits the broken value.
 - Replicate the other component shapes from `guidelines/*.card.html` and the
   inline styles in `components/core/*.jsx`, always via tokens.
 
-**Static HTML / no npm**
-- Vendor `styles.css` + `tokens/*.css` + `components/core/core.css` into the
-  project, **and the `fonts/` folder next to `tokens/`** (`fonts.css` points at
-  `../fonts/`; without them the page silently uses system faces), with a header comment: `/* vendored from @misterbeardy/design-system
-  vX.Y.Z — do not hand-edit; refresh from the repo */`. Rebuild component
-  shapes from `guidelines/grouped-list.card.html`, which is plain HTML against
-  the same classes and tokens.
-- This is the one sanctioned copy. Recording the version is what makes it
-  refreshable instead of drift.
+**Static HTML / no npm** (a Python app, a static site)
+- Copy the system in with `ds-vendor`, which ships with the package. It needs
+  Node on the machine that runs it, not in the app:
+
+  ```sh
+  npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-vendor static/vendor/design-system --icons check,close
+  ```
+
+  The folder gets `styles.css`, `styles-without-fonts.css`, `tokens/*.css`,
+  `components/core/core.css` and `fonts/` at the same paths the package has,
+  each stylesheet headed with the version it came from, and a `vendor.json`
+  with a hash of every file. Link `styles.css` from the page and commit the
+  whole folder. Icons are copied by name: `--icons` adds some (`--icons all`
+  for every one), and a later run refreshes the ones already there.
+- **To move to a new release, run the same command with the new tag.** It
+  rewrites what changed and removes what the system no longer has.
+- **Never edit the copy.** Overrides (the accent block, the app's own rules)
+  go in the app's stylesheet, loaded after it. CI holds that:
+
+  ```yaml
+  - uses: actions/setup-node@v4
+    with: { node-version: 22 }
+  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-vendor --check static/vendor/design-system
+  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-check
+  ```
+
+  `--check` fails when a file in the folder was edited or is missing, when
+  the folder holds a file that isn't the system's, or when the folder is at
+  another version than the tag in the command, so the two move together in
+  one pull request.
+- `ds-check` (section 10) is the same ratchet the npm apps run. It reads the
+  app's templates, stylesheets and scripts (`.html`, `.j2`, `.jinja`, `.css`,
+  `.js` and the rest of its list) and skips any folder named `vendor` or
+  `design-system`, so keep the copy in a folder with one of those names. It
+  passes without checking anything until there is a baseline, so write one
+  once and commit `ds-check.json`:
+
+  ```sh
+  npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-check --update
+  ```
+
+  Where section 10 says `npx --no -- ds-check`, an app without the package
+  installed uses this longer form.
+- Build component shapes from `guidelines/plain-html.md` and
+  `guidelines/grouped-list.card.html`: plain HTML against the same classes
+  and tokens, with `core.css` drawing Button, Input, Select, Card and Chip.
+- This is the one sanctioned copy. Recording the version and the hashes is
+  what makes it refreshable instead of drift.
 
 **A screen that is touched, or read from a distance** (a workbench tablet, a
 kiosk, a wall dashboard): set `data-density="comfortable"` on `<html>`, or on
 that page's wrapper, instead of redefining `--type-*` in the app. It raises the
 small type and draws controls at 44px; `guidelines/density.md` lists what
-changes. Both stylesheets above include it. An app that still imports the
-token files one by one, or vendors them, adds `tokens/density.css` after the
-others.
+changes. Both stylesheets above include it, and so does a folder written by
+`ds-vendor`. An app that still imports the token files one by one adds
+`tokens/density.css` after the others.
 
 ## 3. Accent override
 

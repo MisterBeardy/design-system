@@ -4,7 +4,7 @@ category: Foundations
 
 # Adopting — putting an app on the system
 
-Every app installs the same package, `@misterbeardy/design-system`. Tokens are never copied into an app: copying is the drift the package exists to prevent. The one allowed copy is a throwaway HTML mock, or a static site that vendors the CSS with a header naming the version it came from.
+Every app installs the same package, `@misterbeardy/design-system`. Tokens are never copied into an app: copying is the drift the package exists to prevent. The one allowed copy is a throwaway HTML mock, or an app that can't use npm (a Python app, a static site), which gets its copy from the package's `ds-vendor` command: that writes the files with the version they came from, and its `--check` fails CI when the copy is edited by hand.
 
 This is the short form, for deciding how a design will be built. `ADOPTING.md` in the package has every step, with the code.
 

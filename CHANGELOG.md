@@ -11,6 +11,14 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-11
+
+A new command, `ds-vendor`, for the apps that can't install the package with
+npm, and two new guidelines. Nothing is removed and no component changes.
+Every app that runs `ds-check` should read **Upgrading**: the command in CI
+becomes `npx --no -- ds-check`, a `colours` count can fall and need
+`--update`, and a `*` in `ignore` now stops the check.
+
 ### Added
 
 - **Two guidelines: `registry.md` and `adopting.md`.** The first is
@@ -21,14 +29,15 @@ under its version (see `CONTRIBUTING.md`).
 - **`ds-vendor`, for an app that can't install the package** (#166): a
   Python app or a static site. `ds-vendor <folder>` copies the stylesheets,
   `fonts/`, the icons the app names and, with `--registry`,
-  `app-registry.js` into the folder at the package's own paths, heads each stylesheet with the version, and writes a `vendor.json`
-  of hashes. Run again with a newer tag, it moves the folder to that
-  release. `ds-vendor --check <folder>` is the CI step: it fails when a file
-  was edited by hand or is missing, when the folder holds a file that isn't
-  the system's, or when the folder and the tag in the command are at
-  different versions. `ADOPTING.md` ("Static HTML / no npm") has the
-  commands. gh-dashboard and infra-console, which copied v1.3.0 by hand, can
-  run it over the folder they have.
+  `app-registry.js` into the folder at the package's own paths, heads each
+  stylesheet and `app-registry.js` with the version, and writes a
+  `vendor.json` of hashes. Run again with a newer tag, it moves the folder
+  to that release. `ds-vendor --check <folder>` is the CI step: it fails
+  when a file was edited by hand or is missing, when the folder holds a
+  file that isn't the system's, or when the folder and the tag in the
+  command are at different versions. `ADOPTING.md` ("Static HTML / no npm")
+  has the commands. gh-dashboard and infra-console, which copied v1.3.0 by
+  hand, can run it over the folder they have.
 
 ### Upgrading
 
@@ -1109,7 +1118,8 @@ The Apple HIG grouped-list language becomes the default UX.
 - `styles.css` imports `typography.css` first, so its Google Fonts `@import`
   stays valid.
 
-[Unreleased]: https://github.com/MisterBeardy/design-system/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/MisterBeardy/design-system/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/MisterBeardy/design-system/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/MisterBeardy/design-system/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/MisterBeardy/design-system/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/MisterBeardy/design-system/compare/v1.3.0...v1.4.0

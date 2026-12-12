@@ -14,8 +14,8 @@ const [open, setOpen] = useState(false);
 
 It holds anything: a filter, a short form, a menu made of `Row`s in a
 `Group`. It floats, so it takes `--shadow-popover` — the same shadow as the
-`Toast`, and the system's only other one. Everything that doesn't float stays
-flat.
+`Dialog`, an open `Menu` and the `Toast`. Everything that doesn't float
+stays flat.
 
 Give it the `trigger`; it adds `aria-expanded` and `aria-haspopup`, and you
 own the trigger's `onClick`. The panel sits under the trigger, aligned to its

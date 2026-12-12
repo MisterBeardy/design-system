@@ -393,9 +393,9 @@ version, because it's what most conversions are:
   colour never collapses into the accent.
 - Short tab rows and year/range pickers become `Segmented`; a row of five or more page sections becomes `Tabs`. Settings checkboxes
   become `Switch`.
-- Cards stay flat. The one sanctioned elevation and the one sanctioned
-  translucency are the same thing: a panel floating over live content
-  (`.ds-glass`). Vibrancy is a signal, not a texture.
+- Cards stay flat. Only what floats over the page takes a shadow (`Sheet`,
+  `Popover`, `Menu`, `Dialog`, `Toast`), and translucency is only for a
+  panel over live content (`.ds-glass`). Vibrancy is a signal, not a texture.
 
 An app that only bridges tokens has adopted the palette, not the design. The
 palette was never the hard part.

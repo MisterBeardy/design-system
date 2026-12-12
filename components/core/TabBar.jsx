@@ -38,8 +38,8 @@ export function TabBar({
         display: "flex",
         minHeight: "var(--tabbar-height)",
         paddingBottom: "env(safe-area-inset-bottom, 0px)",
-        // No shadow. The Sheet is the system's one elevation; this bar is part
-        // of the frame, and a hairline is all an edge needs.
+        // No shadow. The Sheet floats above the content; this bar is part of
+        // the frame, and a hairline is all an edge needs.
         borderTop: "var(--hairline) solid var(--border)",
         ...style,
       }}

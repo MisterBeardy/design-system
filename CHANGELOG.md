@@ -11,6 +11,41 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A margin class on a system button works again** (#163). Since 1.5.0 the
+  rule that keeps an app's global `button { … }` styles off the system's
+  buttons also set `margin: 0`. That rule is not in a cascade layer, so it
+  beat every utility class that is: with Tailwind 4, `ml-auto`, `mt-4` or
+  `mx-2` on a `Button`, a `Row` that is a button, a `Segmented` option, a
+  tab, a swatch or a `SideNav` item did nothing. The rule no longer sets
+  margin. A `Menu` item keeps its own `margin: 0`: it is a full-width row of
+  the menu. See **Upgrading**.
+
+### Documentation
+
+- **The docs name every component that takes a shadow** (#161). `Sheet` uses
+  `--shadow-sheet`; `Popover`, `Dialog`, an open `Menu` and `Toast` use
+  `--shadow-popover`. `guidelines/elevation.md`, the comment in
+  `tokens/materials.css`, `readme.md`, and the notes on `Popover`, `Sheet`
+  and `TabBar` each left some out, or called the Sheet "the one elevation".
+- **`readme.md` says where the design tools are now** (#161): the App Theme
+  Kit, Accent Registry, Palette Check, Theme Spec and the three applied
+  examples are in a private Claude artifact since Claude Design moved, not in
+  the mirror `/design-sync` writes to.
+
+### Upgrading
+
+- **Margin on the system's buttons is the app's again.** A margin class on one
+  that did nothing since 1.5.0 now applies, so search for margin classes on
+  `Button` and the other components above (`className="ml-auto"`) and look at
+  those screens: a button may move to where the class always said it should
+  be. An app with a global `button { margin: … }` rule gets that margin on
+  the system's buttons too (not on a `Menu` item); scope the rule or drop
+  it. `height`, `min-width`
+  and `min-height` are still put back to `auto` on these buttons: set those
+  with `style`.
+
 ## [1.7.0] — 2026-12-11
 
 A new command, `ds-vendor`, for the apps that can't install the package with

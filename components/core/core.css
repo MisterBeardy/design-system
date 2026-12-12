@@ -27,11 +27,16 @@
    what the app asked for. Background is reset only on Row: every other
    system button sets its own inline, and Row's hover tint comes from a rule
    further down that out-ranks this one. Outline is left alone, so the focus
-   rings below are untouched. */
+   rings below are untouched.
+
+   Margin is left alone too (#163). This rule is unlayered, so a `margin: 0`
+   here beat every utility class a framework keeps in a cascade layer:
+   Tailwind 4's `ml-auto` or `mt-4` on a Button did nothing. Where a button
+   sits is the app's to say, so an app's own `button { margin: … }` reaches
+   these buttons as well (a Menu item aside: it sets its own further down). */
 :is(.ds-button, .ds-row, .ds-segment, .ds-tab, .ds-tabs-tab, .ds-swatch, .ds-sidenav-item, .ds-menu-item):is(button) {
   -webkit-appearance: none;
   appearance: none;
-  margin: 0;
   min-width: auto;
   min-height: auto;
   height: auto;

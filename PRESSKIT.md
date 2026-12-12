@@ -6,6 +6,12 @@ notes a person should read. The site imports it from there. This file is
 the format and the routine; the importer lives in the lookwhatibuilt.today
 repo.
 
+The same presskit is also the copy and pictures for the app's own landing
+page, the page a visitor sees at the app's address before signing in. That
+page is not built yet (design-system issue #169). Four fields below exist for
+it and say so: `action`, `news`, `hero`, and `dark` on an image. Fill them
+in now; the site's importer ignores a field it doesn't know.
+
 ## When to make one
 
 Three moments, and the prompt below names which one it is:
@@ -14,12 +20,14 @@ Three moments, and the prompt below names which one it is:
   scratch, or from whatever marketing copy and screenshots the repo already
   has.
 - **After a design-system upgrade.** The app looks different now, so every
-  screenshot is out of date. Re-take them all, and set `hue` and `chroma` from
-  the registry. The copy stays as it is unless it describes the old look.
+  screenshot is out of date. Re-take them all, light and dark where the app has
+  both, and set `hue` and `chroma` from the registry. The copy stays as it is unless it describes the old look.
   Leave `updated` alone: a new look isn't a new feature.
 - **After shipping a feature worth showing off.** Add screenshots of it, with a
-  `feature` title, name it in `details`, and set `updated` to the day it shipped.
-  Re-take other screenshots only where the feature changed them.
+  `feature` title, name it in `details`, set `updated` to the day it shipped,
+  and add a line to the top of `news`, dated the same day, dropping the oldest
+  line if that makes six. Re-take other screenshots only where
+  the feature changed them.
 
 ## The prompt
 
@@ -87,9 +95,14 @@ presskit/
   "hue": 256,                            // the app's accent, from app-registry.js
   "chroma": 0.15,
   "tagline": "Optional single punchy line.",
+  "action": "Open the map",              // optional: the words on the landing page's main button
+  "news": [                              // optional: what's new, newest first
+    { "date": "2026-11-11", "text": "Trips can be shared with a link." }
+  ],
+  "hero": { "file": "idrovewhere-hero.png", "dark": "idrovewhere-hero-dark.png", "alt": "A map of the United States with driven roads drawn in blue." },  // optional
   "images": [
-    { "file": "idrovewhere-map.png",   "orientation": "landscape", "caption": "Living map of every drive.", "feature": "Every drive, on one map" },
-    { "file": "idrovewhere-stats.png", "orientation": "landscape", "caption": "Lifetime dashboard.",        "feature": "The numbers" }
+    { "file": "idrovewhere-map.png",   "dark": "idrovewhere-map-dark.png",   "orientation": "landscape", "caption": "Living map of every drive.", "feature": "Every drive, on one map" },
+    { "file": "idrovewhere-stats.png", "dark": "idrovewhere-stats-dark.png", "orientation": "landscape", "caption": "Lifetime dashboard.",        "feature": "The numbers" }
   ]
 }
 ```
@@ -134,10 +147,39 @@ presskit/
     every morning and quietly logs the streak."*
   - *"A step counter that is quietly, gently disappointed in you. Syncs from
     the watch and never, ever congratulates you."*
+- **`action`** is the label on the landing page's main button, the one that
+  takes a visitor into the app: a verb and what they get, in two to four words
+  ("Open the map", "Start a quote"). Leave it out and the page says "Open the
+  app". An app with no `url` gets "Get it on the App Store" if it has
+  `appStore`, otherwise "Join the TestFlight" if it has `testflight`, and no
+  button at all if it has neither.
+- **`news`** is the landing page's "What's new" list: up to five entries,
+  newest first, each a `date` (YYYY-MM-DD, the day the change shipped) and one
+  sentence of `text` saying what a person can now do or see. A sixth entry
+  pushes the oldest out. Take them from changes that really merged,
+  never from plans. It is looser than `updated`: a fix a person would notice
+  belongs here, though it doesn't move `updated`. Leave `news` out and the
+  page has no such section.
 - **`images`**: the 4 to 8 screens that between them cover the most important
   features, not just the prettiest, main view first. Each has `file`,
   `orientation` (`"portrait"` or `"landscape"`) and `caption`. Features that
   don't fit go in `details`.
+- **`dark`**, on an image, is the file name of the same screen in the dark
+  theme: same view, same data, same window size as `file`, which is the
+  light one. The landing page shows whichever matches the reader's theme; the
+  site shows `file`. Give every
+  image a `dark` when the app has a dark theme; an app with one theme leaves
+  it out, and the page shows `file` in both.
+- **`hero`** is one optional picture for the top of the landing page, in
+  place of the first screenshot: a wider or tidier view of the app, or artwork,
+  for when the main screen doesn't read well at a glance. It has `file`,
+  optionally `dark`, and `alt`, a sentence describing the picture for someone
+  who can't see it. The file goes in `shots/` with the rest; if it is a
+  screenshot the rules there apply, and artwork is allowed here and nowhere
+  else. It appears only on the landing page: the site's card and story page
+  use `images`, so the main view stays first in `images` even when `hero`
+  shows the same screen. Leave `hero` out and the first image opens the
+  page.
 - **`feature`**, on an image, is a short title for what it shows ("Today's
   verdict"). The story page walks through the screenshots as you scroll;
   screenshots in a row with the same `feature` make one step, where the title
@@ -155,12 +197,16 @@ real populated data.
 | iOS      | simulator or device, portrait                              | `portrait`  | `<slug>-<view>.png`       |
 | watchOS  | watch simulator                                            | `portrait`  | `<slug>-watch-<view>.png` |
 
+The dark version of a shot has the same name with `-dark` before the
+extension (`<slug>-<view>-dark.png`), and is taken straight after the light
+one: switch the theme and nothing else.
+
 Take each one in a state that shows its feature working: not empty, and not a
 case that hides the point (a "shows its working" screen on a day with nothing
 to show). If the right state can't be reached now, take the best there is and
 say in `NOTES.md` what to re-take and when. If you can't take screenshots at
 all, fill in `images` anyway and list in `NOTES.md` each screen to grab, its
-orientation and its file name.
+orientation and its file name, dark versions and the hero included.
 
 ### NOTES.md
 
@@ -180,6 +226,7 @@ node import-presskit.js /path/to/app-repo/presskit --dry-run  # preview, write n
 
 `--scan` lists the presskits in the sibling repos and what changed in each.
 The admin page's "scan repos" button does the same and imports one per click. The importer matches on `slug` and copies the
-screenshots. Anything set by hand on the site (`want`, `hue`, `chroma`,
+screenshots. It does not yet read `action`, `news`, `hero` or an image's
+`dark`, and does not copy the hero or dark files; that waits on the landing page. Anything set by hand on the site (`want`, `hue`, `chroma`,
 `updated`, `path`, a screenshot's `feature`) is kept when the presskit
 leaves it out.

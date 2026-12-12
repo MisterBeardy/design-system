@@ -11,6 +11,24 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+### Added
+
+- **Presskit: four fields for an app's landing page** (#169). `PRESSKIT.md`
+  now describes `action` (the words on the page's main button), `news` (a
+  "What's new" list of dated sentences), `hero` (one picture for the top of
+  the page) and `dark` on an image (the same screen in the dark theme, named
+  `<slug>-<view>-dark.png`). All four are optional and nothing reads them yet:
+  the landing page they are for is not built, and the site's importer ignores
+  them. No app has to change its presskit.
+
+### Upgrading
+
+- **The next presskit refresh is bigger** (#169). An app that follows the
+  prompt in `PRESSKIT.md` after this release takes each screenshot twice,
+  light and dark, if it has both themes, and a new-feature refresh also adds
+  a line to `news`. Nothing
+  breaks if it doesn't: all four new fields are optional.
+
 ## [1.7.1] — 2026-12-12
 
 A fix for margin classes on the system's buttons, and corrected docs. No

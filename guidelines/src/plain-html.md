@@ -91,7 +91,7 @@ A control inside a `Field` row in a `Group` is drawn bare, because the Group is 
 
 ## Changing how one looks
 
-These rules carry the weight of an id, on purpose: an app's own `button { … }`, `input { … }` or a utility class doesn't restyle a system control by accident. To change one control, use its `style` attribute. To change them all, change the token (`--accent`, `--radius-md`, `--type-button`). A property the system doesn't set, such as `margin` or `width` on a button, is yours to set from any stylesheet.
+These rules carry the weight of an id, on purpose: an app's own `button { … }`, `input { … }` or a utility class doesn't restyle a system control by accident. To change one control, use its `style` attribute. To change them all, change the token (`--accent`, `--radius-md`, `--type-button`). A property the system doesn't set, such as `margin` or `width` on a button, is yours to set from any stylesheet, a utility class included (`ml-auto`, `mt-4`, `w-full`). A real `<button>` also has its `height`, `min-width` and `min-height` put back to `auto`, so a class for one of those does nothing: use `style`, or size the element around it.
 
 Three things get past that weight, so avoid them:
 

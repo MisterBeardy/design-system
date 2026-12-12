@@ -3,17 +3,19 @@ category: Components
 ---
 <!-- Generated from guidelines/src/elevation.md by scripts/build-guidelines.mjs, with values from tokens/*.css. Edit that file, not this one, then run npm run build. -->
 
-# Elevation — the three things that float
+# Elevation — the things that float
 
-The system is flat. A card is `surface` with a 1px `border` on a tinted `bg`, and that contrast is the only depth there is. Three components break the plane, and they are the only consumers of the shadow tokens.
+The system is flat. A card is `surface` with a 1px `border` on a tinted `bg`, and that contrast is the only depth there is. Five components break the plane, and they are the only parts of an app's UI that use the shadow tokens.
 
 | Component | Where | Token |
 |---|---|---|
 | `Sheet` | Bottom edge, over live content: a map, a canvas, a video | `--shadow-sheet`, `--radius-xl` corners |
-| `Popover` | Anchored to the control that opened it | `--shadow-popover` (the Toast's too) |
+| `Popover` | Anchored to the control that opened it | `--shadow-popover` |
+| `Menu`, while open | Anchored to its button | `--shadow-popover` |
 | `Dialog` | The middle of the page, over a dim | `--shadow-popover`, `--radius-lg` corners, `--scrim` behind |
+| `Toast` | The bottom of the window, over everything | `--shadow-popover` |
 
-The shadow is load-bearing in all three: it says the surface is above the content rather than printed on it. Nowhere else in the system gets one.
+The shadow is load-bearing in all five: it says the surface is above the content rather than printed on it. Nothing else takes a shadow token: a `Tooltip` and the `TabBar` have no shadow at all. (The thumb of a `Switch` has a small one of its own, which is the drawing of a control, not elevation.)
 
 ## Layers
 
@@ -50,7 +52,7 @@ Translucency is spent twice, and on one argument: the content behind is live and
 - The sheet never dims what's behind it. If the content behind doesn't matter, the panel should be a screen, a `Group` or a `Card` instead.
 - `solid` gives the opaque version, for content that must stay legible over busy video.
 - A reader who asks their system for reduced transparency gets the opaque version automatically. That's correct rather than degraded: an opaque panel over a map is still a panel above the map.
-- The `TabBar` shares the recipe but not the shadow: it's part of the frame, not something floating above it, so the Sheet stays the one elevation.
+- The `TabBar` shares the recipe but not the shadow: it's part of the frame, not something floating above it, so of the two only the Sheet floats.
 - The recipe is `--bg` at 88% fading to 76% down the panel, behind a `backdrop-filter` of `blur(var(--glass-blur))` (24px) and `saturate(var(--glass-saturate))` (180%). The fade is deliberate: a flat translucency reads as a dirty window, a graded one as a material with an edge.
 - `.ds-glass` carries the same recipe for app code that needs the material elsewhere.
 

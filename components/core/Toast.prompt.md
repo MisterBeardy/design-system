@@ -29,8 +29,8 @@ one word.
 
 It sits at the bottom centre of the viewport, clear of the home indicator,
 over everything. It's a surface card with a 1px border and `--shadow-popover`,
-one of the two places the system uses a shadow: the shadow says "this is
-floating above the page", which the Toast is. In dark mode the shadow barely
+the shadow the `Popover`, the `Dialog` and an open `Menu` take too: it says
+"this is floating above the page", which the Toast is. In dark mode the shadow barely
 shows, so the border does most of that work.
 
 It's announced to screen readers through a live region that's always in the

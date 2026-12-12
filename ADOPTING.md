@@ -180,7 +180,7 @@ declared on a descendant, and every descendant then inherits the broken value.
   Node on the machine that runs it, not in the app:
 
   ```sh
-  npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-vendor static/vendor/design-system --icons check,close
+  npx --yes -p github:MisterBeardy/design-system#v1.7.1 ds-vendor static/vendor/design-system --icons check,close
   ```
 
   The folder gets `styles.css`, `styles-without-fonts.css`, `tokens/*.css`,
@@ -199,8 +199,8 @@ declared on a descendant, and every descendant then inherits the broken value.
   ```yaml
   - uses: actions/setup-node@v4
     with: { node-version: 22 }
-  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-vendor --check static/vendor/design-system
-  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-check
+  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.1 ds-vendor --check static/vendor/design-system
+  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.1 ds-check
   ```
 
   `--check` fails when a file in the folder was edited or is missing, when
@@ -215,7 +215,7 @@ declared on a descendant, and every descendant then inherits the broken value.
   once and commit `ds-check.json`:
 
   ```sh
-  npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-check --update
+  npx --yes -p github:MisterBeardy/design-system#v1.7.1 ds-check --update
   ```
 
   Where section 10 says `npx --no -- ds-check`, an app without the package
@@ -393,9 +393,9 @@ version, because it's what most conversions are:
   colour never collapses into the accent.
 - Short tab rows and year/range pickers become `Segmented`; a row of five or more page sections becomes `Tabs`. Settings checkboxes
   become `Switch`.
-- Cards stay flat. The one sanctioned elevation and the one sanctioned
-  translucency are the same thing: a panel floating over live content
-  (`.ds-glass`). Vibrancy is a signal, not a texture.
+- Cards stay flat. Only what floats over the page takes a shadow (`Sheet`,
+  `Popover`, `Menu`, `Dialog`, `Toast`), and translucency is only for a
+  panel over live content (`.ds-glass`). Vibrancy is a signal, not a texture.
 
 An app that only bridges tokens has adopted the palette, not the design. The
 palette was never the hard part.

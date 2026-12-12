@@ -180,7 +180,7 @@ declared on a descendant, and every descendant then inherits the broken value.
   Node on the machine that runs it, not in the app:
 
   ```sh
-  npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-vendor static/vendor/design-system --icons check,close
+  npx --yes -p github:MisterBeardy/design-system#v1.7.1 ds-vendor static/vendor/design-system --icons check,close
   ```
 
   The folder gets `styles.css`, `styles-without-fonts.css`, `tokens/*.css`,
@@ -199,8 +199,8 @@ declared on a descendant, and every descendant then inherits the broken value.
   ```yaml
   - uses: actions/setup-node@v4
     with: { node-version: 22 }
-  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-vendor --check static/vendor/design-system
-  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-check
+  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.1 ds-vendor --check static/vendor/design-system
+  - run: npx --yes -p github:MisterBeardy/design-system#v1.7.1 ds-check
   ```
 
   `--check` fails when a file in the folder was edited or is missing, when
@@ -215,7 +215,7 @@ declared on a descendant, and every descendant then inherits the broken value.
   once and commit `ds-check.json`:
 
   ```sh
-  npx --yes -p github:MisterBeardy/design-system#v1.7.0 ds-check --update
+  npx --yes -p github:MisterBeardy/design-system#v1.7.1 ds-check --update
   ```
 
   Where section 10 says `npx --no -- ds-check`, an app without the package

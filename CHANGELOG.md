@@ -11,6 +11,13 @@ under its version (see `CONTRIBUTING.md`).
 
 ## [Unreleased]
 
+## [1.7.1] — 2026-12-12
+
+A fix for margin classes on the system's buttons, and corrected docs. No
+component gains or loses a prop. An app that puts a margin class on a
+`Button`, or has a global `button { margin: … }` rule, should read
+**Upgrading**: a button may move.
+
 ### Fixed
 
 - **A margin class on a system button works again** (#163). Since 1.5.0 the
@@ -1153,7 +1160,8 @@ The Apple HIG grouped-list language becomes the default UX.
 - `styles.css` imports `typography.css` first, so its Google Fonts `@import`
   stays valid.
 
-[Unreleased]: https://github.com/MisterBeardy/design-system/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/MisterBeardy/design-system/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/MisterBeardy/design-system/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/MisterBeardy/design-system/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/MisterBeardy/design-system/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/MisterBeardy/design-system/compare/v1.4.0...v1.5.0

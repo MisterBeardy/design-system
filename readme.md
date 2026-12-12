@@ -12,8 +12,9 @@ Manager**, **ParametricChaos**, **WhatWillIThinkOfNext**, and the
 
 Real screens and copy for the three repos above were pulled directly from
 their source (components, schema, tokens.css) rather than invented. The
-applied examples built from them live in the Claude Design project
-**lookwhatibuilt.today**, not in this repository.
+applied examples built from them are not in this repository: they are in a
+private Claude artifact, **Unified app design theme** (see "Not in this
+repository" below).
 
 ## Philosophy
 Every app shares the same **bones** — type system, spacing scale, radius
@@ -59,11 +60,11 @@ preserved as the accent rather than replaced.
   close together to choose between deliberately.
 - **Shadows**: none by default. Cards are flat — depth comes from border +
   surface/bg contrast, not elevation. The exception is something floating
-  over the page: `Sheet` takes `--shadow-sheet`, `Popover`, `Dialog` and `Toast`
-  `--shadow-popover` (`tokens/materials.css`). In dark mode the shadow barely shows against the
-  dark page, so the Toast's 1px border carries the separation. Chrome windows / device frames (used
-  only for presenting mockups, not part of the UI itself) carry their own
-  drop shadow.
+  over the page: `Sheet` takes `--shadow-sheet`; `Popover`, `Dialog`, an open
+  `Menu` and `Toast` take `--shadow-popover` (`tokens/materials.css`). In
+  dark mode the shadow barely shows against the dark page, so the Toast's 1px
+  border carries the separation. Chrome windows / device frames (used only for
+  presenting mockups, not part of the UI itself) carry their own drop shadow.
 - **Buttons**: primary (solid accent), secondary (bordered neutral), soft
   (accent-tinted), ghost (text-only), danger (solid danger fill, for the last
   step of a destructive action). One primary action per view, max.
@@ -105,7 +106,7 @@ changes colour, and per-app accents are untouched.
 | `Slider` | A number where the rough amount matters more than the exact figure. Always shows its value. |
 | `Swatches` | One colour from a few (a theme, a livery). The chosen one's name goes beside it in text. |
 | `Field` | A form is a grouped list whose rows take input: label left, bare control right, help or error under it. |
-| `Sheet` | The one elevation and the one translucent surface: a panel over live content, which it never dims. |
+| `Sheet` | The one floating translucent surface: a panel over live content, which it never dims. |
 | `Popover` | A small panel anchored to the control that opened it. Floats, so it takes the popover shadow. |
 | `Dialog` | A question or short task in the middle of the page that must be answered first. The only thing that dims the page. |
 | `Menu` | Actions behind a button. Verbs, about seven at most, the destructive one last under a separator. |
@@ -321,7 +322,12 @@ bridging, and bridging existing frameworks (Tailwind, shadcn, MUI) — live in
 - Not in this repository: the interactive tools (**App Theme Kit**, **Accent
   Registry**, **Palette Check**), the printable **Theme Spec**, and the three
   real-app applied examples (**That'll Be 5 Bucks**, **OneOfUs Beer**, **Idle
-  Airport Manager**) live in the Claude Design project **lookwhatibuilt.today**.
+  Airport Manager**). They were made in Claude Design and, since that moved
+  to Claude on 10 December 2026, are in a private Claude artifact named
+  **Unified app design theme**. It is a separate artifact from the mirror
+  `/design-sync` writes to (**lookwhatibuilt.today**), nothing syncs it, and
+  it dates from before 1.0: `app-registry.js` and `guidelines/registry.md`
+  here are the current accent registry, and `ds-check` the current check.
 
 ## Adding, keeping or removing a token
 
@@ -338,7 +344,6 @@ under **Upgrading** in `CHANGELOG.md`.
   aren't the same thing — but if the two ever sit side by side, the 2px will be
   visible. Worth revisiting if it reads as sloppy rather than considered.
 - There are no full click-through recreations composed from the `components/`
-  primitives yet; the three real-app examples exist only in the Claude Design
-  project.
+  primitives yet; the three real-app examples exist only in that artifact.
 - Four apps haven't been pulled from their repos yet: iDroveWhere,
   ParametricChaos, WhatWillIThinkOfNext, and lookwhatibuilt.today.

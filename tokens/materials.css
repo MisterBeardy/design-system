@@ -20,13 +20,14 @@
      system's two translucent surfaces, both over live content.
      --shadow-sheet is the Sheet's alone (the TabBar carries no shadow: it's
      part of the frame, and a hairline is all an edge needs), and
-     --shadow-popover the Popover's and the Toast's. The .ds-glass class
+     --shadow-popover the Popover's, the Dialog's, an open Menu's and the
+     Toast's. The .ds-glass class
      is for app code that needs the same material outside those. */
   --glass-blur:       24px;
   --glass-saturate:   180%;
-  /* The floating sheet is the ONE elevation in the system. Cards stay flat —
-     see readme.md "Shadows". A shadow here is load-bearing: it's what says the
-     sheet is above the map rather than printed on it. */
+  /* The Sheet's own shadow, cast upwards from the bottom edge. Cards stay
+     flat — see readme.md "Shadows". A shadow here is load-bearing: it's what
+     says the sheet is above the map rather than printed on it. */
   --shadow-sheet:     0 -4px 20px rgb(0 0 0 / 0.15);
   --shadow-popover:   0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 

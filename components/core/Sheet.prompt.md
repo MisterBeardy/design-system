@@ -9,8 +9,9 @@ Sheet — a panel over live content.
 </Sheet>
 ```
 
-**This is the system's one elevation, and its one translucent surface.** Use it
-only where content behind it is live and still matters: a map, a canvas, a
+**This is the system's one floating translucent surface, with a shadow of its
+own (`--shadow-sheet`).** Use it only where content behind it is live and
+still matters: a map, a canvas, a
 video. Vibrancy is a signal, not a texture — a translucent panel over a
 static page is decoration, and that content belongs in a `Group`, a `Card` or
 a screen of its own.

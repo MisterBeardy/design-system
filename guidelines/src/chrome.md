@@ -78,9 +78,9 @@ behind it is the top of a list you've already scrolled past. A translucent
 make {{size:--type-tab}}px labels swim over it, and a reader who has asked their system for
 reduced transparency gets the opaque version without asking.
 
-Unlike the `Sheet`, the tab bar carries **no shadow**. The `Sheet` is the
-system's one elevation; the tab bar is part of the frame, and a hairline is
-all an edge needs.
+Unlike the `Sheet`, the tab bar carries **no shadow**. The `Sheet` floats
+above the content; the tab bar is part of the frame, and a hairline is all an
+edge needs.
 
 ## The accent
 

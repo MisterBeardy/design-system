@@ -21,7 +21,7 @@ function anchorRect(anchor) {
 
 // A small surface anchored to the control that opened it: a filter, a form,
 // a menu of rows. It floats, so it takes --shadow-popover — the same shadow as
-// the Toast, the system's only two.
+// the Dialog, an open Menu and the Toast.
 //
 // With an `anchor` it sits beside that box instead of under the trigger, so
 // the thing being edited stays in view. Below `narrow` px wide it becomes a

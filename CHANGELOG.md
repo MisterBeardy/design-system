@@ -19,14 +19,17 @@ under its version (see `CONTRIBUTING.md`).
   the page) and `dark` on an image (the same screen in the dark theme, named
   `<slug>-<view>-dark.png`). All four are optional and nothing reads them yet:
   the landing page they are for is not built, and the site's importer ignores
-  them. No app has to change its presskit.
+  them. No app has to change its presskit. `news` holds only the major
+  features from the app's own changelog (or from merged pull requests where
+  it has none): something a person can newly do or see, on for everybody and
+  live. Fixes, speed-ups, tuning and new switches stay out.
 
 ### Upgrading
 
 - **The next presskit refresh is bigger** (#169). An app that follows the
   prompt in `PRESSKIT.md` after this release takes each screenshot twice,
-  light and dark, if it has both themes, and a new-feature refresh also adds
-  a line to `news`. Nothing
+  light and dark, if it has both themes, and a new-feature refresh adds
+  a line to `news` if the feature passes the test given there. Nothing
   breaks if it doesn't: all four new fields are optional.
 
 ## [1.7.1] — 2026-12-12

@@ -25,9 +25,9 @@ Three moments, and the prompt below names which one it is:
   Leave `updated` alone: a new look isn't a new feature.
 - **After shipping a feature worth showing off.** Add screenshots of it, with a
   `feature` title, name it in `details`, set `updated` to the day it shipped,
-  and add a line to the top of `news`, dated the same day, dropping the oldest
-  line if that makes six. Re-take other screenshots only where
-  the feature changed them.
+  and add a line to the top of `news` if it passes the test under `news`
+  below, dated by the rule there, dropping the oldest line if that makes six.
+  Re-take other screenshots only where the feature changed them.
 
 ## The prompt
 
@@ -154,12 +154,43 @@ presskit/
   `appStore`, otherwise "Join the TestFlight" if it has `testflight`, and no
   button at all if it has neither.
 - **`news`** is the landing page's "What's new" list: up to five entries,
-  newest first, each a `date` (YYYY-MM-DD, the day the change shipped) and one
+  newest first, each a `date` (YYYY-MM-DD, the day everybody could first use it) and one
   sentence of `text` saying what a person can now do or see. A sixth entry
-  pushes the oldest out. Take them from changes that really merged,
-  never from plans. It is looser than `updated`: a fix a person would notice
-  belongs here, though it doesn't move `updated`. Leave `news` out and the
-  page has no such section.
+  pushes the oldest out. Leave `news` out and the page has no such section.
+
+  It comes from the app's changelog (`CHANGELOG.md` or `changelog.md` in
+  the repo, or its GitHub Releases if that is where the app keeps one), and
+  only the major features in it, not every change.
+  Read the changelog from the newest entry down and keep an entry only when
+  all three are true:
+
+  - a person using the app can now do or see something they couldn't before:
+    a new screen, mode, tool, export, platform or kind of content;
+  - it is on for everybody, not behind a flag or a rule that is off;
+  - it is live. Plans and work in progress don't count, and an entry under
+    the changelog's "Unreleased" counts only if people can already use it.
+
+  Leave out fixes, speed-ups, refactors, tests, tooling, dependency and
+  design-system upgrades, tuning and rebalancing, a new setting or switch on
+  something that already existed, and the parts of a feature that landed
+  before a person could see it. It is stricter than `updated`: anything that
+  belongs in `news` also moves `updated`, but not everything that moves
+  `updated` belongs here.
+
+  Several changelog entries that build one feature ("part 1" to "part 4") are
+  one line. Write the sentence fresh in
+  plain words; don't copy the changelog's line, and leave out issue numbers,
+  file names and flag names. The `date` is the day everybody could first use
+  the feature: the release's or the heading's date, or the day it merged
+  (from git) where the changelog gives none and the app deploys on merge. A
+  feature that sat behind a flag takes the day the flag came off. Where none
+  of those gives a day, use the day it went live as best git shows it, and
+  say in `NOTES.md` that the date is a guess. Fewer than
+  five lines is fine, and so is none: don't pad the list with
+  smaller changes.
+
+  An app with no changelog takes its lines from merged pull requests, by the
+  same test; say so in `NOTES.md`.
 - **`images`**: the 4 to 8 screens that between them cover the most important
   features, not just the prettiest, main view first. Each has `file`,
   `orientation` (`"portrait"` or `"landscape"`) and `caption`. Features that

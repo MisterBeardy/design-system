@@ -24,7 +24,7 @@ under its version (see `CONTRIBUTING.md`).
 ### Fixed
 
 - **The conventions header the design agent reads names the guideline paths
-  the artifact has.** It pointed at `guidelines/registry.md` and
+  the artifact has** (#181). It pointed at `guidelines/registry.md` and
   `guidelines/adopting.md`; the Design System artifact keeps them under
   `guidelines/guidelines/`. Apps see no change.
 

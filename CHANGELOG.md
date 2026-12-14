@@ -21,6 +21,13 @@ under its version (see `CONTRIBUTING.md`).
   the landing page they are for is not built, and the site's importer ignores
   them. No app has to change its presskit.
 
+### Fixed
+
+- **The conventions header the design agent reads names the guideline paths
+  the artifact has.** It pointed at `guidelines/registry.md` and
+  `guidelines/adopting.md`; the Design System artifact keeps them under
+  `guidelines/guidelines/`. Apps see no change.
+
 ### Upgrading
 
 - **The next presskit refresh is bigger** (#169). An app that follows the

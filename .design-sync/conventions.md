@@ -55,9 +55,9 @@ CSS). Components carry their own look; you compose them and space them.
 
 **The `--accent` is a slot** — each app overrides `--accent`/`--accent-soft`/
 `--accent-text` with its own hue; everything else is identical across apps.
-**Designing for a named app? Use its row in `guidelines/registry.md`**: its
+**Designing for a named app? Use its row in `guidelines/guidelines/registry.md`**: its
 accent, and the order it takes the data colours in. How an app is put on the
-system is in `guidelines/adopting.md`.
+system is in `guidelines/guidelines/adopting.md`.
 Status tokens are **never** overridden, so a "PAID" chip reads the same
 everywhere. Color lives on small elements (a `GlyphTile`, a `Chip`), never as a
 surface wash — that keeps color meaningful. (One exception: a `Banner`, whose

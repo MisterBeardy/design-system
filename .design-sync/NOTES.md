@@ -83,7 +83,9 @@ SideNav, Slider, Swatches, Table, Tabs, Tooltip).
   `guidelines/*.md` are, via `cfg.guidelinesGlob="guidelines/*.md"`. They land at
   `guidelines/guidelines/*.md` in the bundle (the glob preserves the package-relative
   subpath) with a generated `guidelines/index.md` — the double-nesting is cosmetic; the
-  index links resolve correctly. The `category:` frontmatter sets each card's group in
+  index links resolve correctly. But a guideline path written by hand into
+  `conventions.md` must use the doubled form (`guidelines/guidelines/registry.md`):
+  that is the path the artifact has. The `category:` frontmatter sets each card's group in
   the DS pane.
 - **Both forms are generated.** `guidelines/*.md` and `guidelines/*.card.html` are
   written by `npm run build` from `guidelines/src/`, with every token value filled in
